@@ -18,9 +18,9 @@
 
 > 完整版资源包 `dsh-go-mod-port-kit-full.zip`（约 284MB，另含 `release/` 中的 APK 与
 > KSU zip）超过 GitHub 单文件 100MB 硬限制，**不能直接提交进 git**。源码压缩包
-> `app-mod/dsh-go-mod-port-kit-source.zip` 已在仓库中；需要完整版时，把 Release 中的
-> `DSH-Go-2.0.0-phonebridge.apk` 与 `dsh-go-ksu-1.4.8.zip` 放进解压后的 `release/`
-> 目录再重新 zip 即可，与 `dsh-go-mod-port-kit-full.zip` 内容一致。
+> `app-mod/dsh-go-mod-port-kit-source.zip` 已在仓库中；需要完整版时，把 `dsh-go通道.zip`
+> 内的 `DSH-Go-2.0.0-phonebridge.apk` 与 `ksu模块通道.zip` 内的 `dsh-go-ksu-1.4.8.zip`
+> 放进解压后的 `release/` 目录再重新 zip 即可，与 `dsh-go-mod-port-kit-full.zip` 内容一致。
 
 ## 2. 推送仓库
 
@@ -38,20 +38,32 @@ git push -u origin main
 
 ## 3. 创建 Release 并上传资产
 
-Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级），共 4 个：
+Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级），共 3 个：
 
-- `DSH-Go-2.0.0-phonebridge.apk` — 283,643,934 字节（2.0.0 / versionCode 12172115；脱敏后用同一 debug 证书重签，可覆盖安装手机上同版本）
-- `dsh-go-phone-1.0.6.tgz` — 81,060 字节（由 `plugin/` `npm pack` 生成）
-- `dsh-go-ksu-1.4.8.zip` — 2,746,170 字节
-- `dsh-stage-release.apk` — 70,764 字节
-- `SHA256SUMS` — 上述 4 个文件的校验值
+- `dsh-go通道.zip` — 281,643,680 字节。App 通道包，内含：
+  - `DSH-Go-2.0.0-phonebridge.apk` — 283,643,934 字节（2.0.0 / versionCode 12172115；脱敏后用同一 debug 证书重签，可覆盖安装手机上同版本）
+  - `dsh-stage-release.apk` — 70,764 字节（LSPosed 虚拟屏保活，保守/发布版）
+- `ksu模块通道.zip` — 2,733,005 字节。KSU 通道包，内含：
+  - `dsh-go-ksu-1.4.8.zip` — 2,746,170 字节（内部已集成 release 版 `dsh-stage.apk`）
+- `dsh-go-phone-1.0.6.tgz` — 81,060 字节（电脑端插件，由 `plugin/` `npm pack` 生成）
+- `SHA256SUMS` — 上述 3 个资产的校验值
+
+重新生成通道压缩包（`-j` 表示不保留目录层级，文件直接放在 zip 根）：
+
+```sh
+cd release-v2.0.0-phonebridge
+zip -6 -j 'dsh-go通道.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
+zip -6 -j 'ksu模块通道.zip' dsh-go-ksu-1.4.8.zip
+sha256sum 'dsh-go通道.zip' 'ksu模块通道.zip' dsh-go-phone-1.0.6.tgz > SHA256SUMS
+```
+
+创建 Release：
 
 ```sh
 gh release create v2.0.0-phonebridge \
-  release-v2.0.0-phonebridge/DSH-Go-2.0.0-phonebridge.apk \
+  release-v2.0.0-phonebridge/'dsh-go通道.zip' \
+  release-v2.0.0-phonebridge/'ksu模块通道.zip' \
   release-v2.0.0-phonebridge/dsh-go-phone-1.0.6.tgz \
-  release-v2.0.0-phonebridge/dsh-go-ksu-1.4.8.zip \
-  release-v2.0.0-phonebridge/dsh-stage-release.apk \
   --title "DSH Go 手机桥 v2.0.0-phonebridge" \
   --notes-file RELEASE_NOTES.md
 ```
@@ -66,13 +78,20 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 
 期望值：
 
-| 文件 | SHA-256 |
-| --- | --- |
-| `DSH-Go-2.0.0-phonebridge.apk` | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
-| `dsh-go-phone-1.0.6.tgz` | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
-| `dsh-go-ksu-1.4.8.zip` | `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c` |
-| `dsh-stage-release.apk` | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
-| `app-mod/dsh-go-mod-port-kit-source.zip` | `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b` |
+| 文件 | 大小（字节） | SHA-256 |
+| --- | --- | --- |
+| `dsh-go通道.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
+| `ksu模块通道.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
+| `dsh-go-phone-1.0.6.tgz` | 81,060 | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
+
+压缩包内文件期望值：
+
+| 文件 | 大小（字节） | SHA-256 |
+| --- | --- | --- |
+| `DSH-Go-2.0.0-phonebridge.apk` | 283,643,934 | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
+| `dsh-stage-release.apk` | 70,764 | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
+| `dsh-go-ksu-1.4.8.zip` | 2,746,170 | `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c` |
+| `app-mod/dsh-go-mod-port-kit-source.zip` | — | `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b` |
 
 有变动时先更新 `README.md`、`RELEASE_NOTES.md` 与本文件的哈希，再重新生成 `MANIFEST.sha256`
 （`find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > MANIFEST.sha256`）。
@@ -84,4 +103,4 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 - [ ] 校验 `app-mod/dsh-go-mod-port-kit-source.zip` 内部的 `MANIFEST.sha256` 通过（`sha256sum -c MANIFEST.sha256 --quiet`）。
 - [ ] CI（`.github/workflows/plugin-ci.yml`）通过。
 - [ ] App 修改版按 AGPL-3.0 提供对应源码：本仓库 `app-mod/` + 官方 v2.0.0 基线，在 Release notes 中说明。
-- [ ] 确认 `release-v2.0.0-phonebridge/` 内 4 个资产 SHA-256 与上表一致。
+- [ ] 确认 `release-v2.0.0-phonebridge/` 内 3 个资产 SHA-256 与上表一致。

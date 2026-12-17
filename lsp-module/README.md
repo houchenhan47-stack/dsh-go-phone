@@ -117,7 +117,7 @@ cd ksu-module
 | --- | --- |
 | `dsh-stage-lite.apk` | `c0c71916e1fd399e0eeca30a3b8cd1d048670c95c7730fb7f244f4aacaca99bd` |
 | `dsh-stage-release.apk` | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
-| `dsh-go-ksu-1.4.8.zip` | `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c` |
+| `dsh-go-ksu-1.4.8.zip` | `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c` |
 
 ## 启用 / 排障（LSPosed 2.2.2，无管理器 UI 时）
 

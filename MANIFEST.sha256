@@ -171,9 +171,9 @@ dd218ee23565f503a9d5fc48a03751b27388b3359c6cb1a5a3b95b5485fa0a25  ./app-mod/scri
 3d053adf94dcce3a76f3b7127b33817977711516845058473c87b3a7e278a578  ./app-mod/scripts/pack-kit.sh
 2c36803142bab3e69bca0944c7666d670768a26c9f91db5e539e3caee30c2962  ./app-mod/scripts/verify-kit.sh
 d8b7fc9a1628f86c15f5b2db9ad86ef6cd13d196014c0d903f7df1dc20ee7067  ./docs/ARCHITECTURE.md
-98e61f50ac82b26881d53cda31b136644723f22d4ade6463c6d6c4a9e3e1dc21  ./docs/BUILDING.md
+54b1334f00e36ae4258ca2a7c007fd6e4e16803613312f1e1a087dd9b5b10156  ./docs/BUILDING.md
 fcc5a9bfe380d3e8c2037746e5825b17c915977c48309e0d402f050b1df37472  ./docs/PROTOCOL.md
-beee4e367214507031c1fcb04618bf0d9ce6a62009b65c4f78bba29cdad9beb9  ./docs/PUBLISHING.md
+bbd9b67e7ab0abbb2cc58e7c6188f61ea42c39fbe668d810f3ff5d1ce630a0c6  ./docs/PUBLISHING.md
 4f937fa1429cf8442c15616b173976c33bc193ec65ebd671d791950855404a59  ./docs/screenshots/panel.png
 76074456b443874ab50e20479e0792eec6b39f4186ece35df9f489859c3309b0  ./docs/screenshots/screen-off-virtual-display.jpg
 09d61f3895f9ef8046067d0495fe571315b9813e3da130d0941075981e1e70f2  ./docs/screenshots/ui-home.png
@@ -229,7 +229,7 @@ ad15c6f8553906652de80ec84d6318289508e1df9de45df8cc2e92ca500cc2f4  ./lsp-module/L
 9ba5a1398038055f1ced60e2ee0ece185f4fa858f2b6d54e802cb0ae87389953  ./lsp-module/meta/META-INF/xposed/java_init.list
 ee751eab280b5fa9f616ba87ed74995b1fdb302a6fa8980103393ed04a191ada  ./lsp-module/meta/META-INF/xposed/module.prop
 9eec28886f411e97b83706b08ee7d886d0de99dd2b8498ecea86208e10cfc712  ./lsp-module/meta/META-INF/xposed/scope.list
-45e3308123f66470bebd1394e2521ae64b6c3923796a06c834348bd935a7a200  ./lsp-module/README.md
+031401f32983010634322c46bc122c08a1a1c3f82cc5f5ae822e41d323ebd62e  ./lsp-module/README.md
 344d2e43af0b4adafcab347907bce2907c837e1939b87cdc733c40075e8f456b  ./lsp-module/res/drawable/bridge_icon.png
 dc69e1143594355cc86e32f537d264524a79d9e53d1ee6593fefdaf352600afe  ./lsp-module/res/drawable/ic_launcher_background.xml
 639bbb83236f6b7ce35253054503a28abd9a1e4bbd80311c09c2c50a619cfd2d  ./lsp-module/res/drawable/ic_launcher_foreground.xml
@@ -262,5 +262,5 @@ a39a013f6ba1de688ca49e796185dd5a0d4999f5de2372e173ad185d317cefab  ./plugin/tests
 8ba29986d074d4e43035779cfcd57e098f5cfc13e7b6137061352fab8b224f16  ./plugin/tests/test-send-file.mjs
 6cfba498021cbea3a45fbeed2d37a3bfdedf6b88a05a38259530fced1fcfe830  ./plugin/tests/test-tunnel.mjs
 5e53175f445f19a2d9c8c02cd1bee10da7359e242be6058e6ec3d992c0eceb70  ./plugin/tests/vdtest.sh
-53ae6b0395165b3784d7176aaadceeedfcd098dfbfcaf61e3bf1d93222db9b6f  ./README.md
-0d90b24759e6c63a171bead31b2721b8fb5008c61f1aaf9a2137ac11a66ab7c0  ./RELEASE_NOTES.md
+12594e07d38dbac1aa945ecd6a6f669e31de19318ff479e1b50fb61f46c710f1  ./README.md
+c12ebeb236c416d87be010ea14eff837c5e89f86c9db7a7604621a6933080699  ./RELEASE_NOTES.md
