@@ -1,7 +1,7 @@
 # dsh-go-ksu 模块源码快照（1.4.8）
 
 本目录是手机桥 KSU 独立通道模块的源码，对应 GitHub Releases 中的
-`dsh-go-ksu-1.4.8.zip`（sha256 `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c`）。
+`dsh-go-ksu-1.4.8.zip`（sha256 `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c`）。
 虚拟屏 helper 与 LSPosed 保活模块位于同级目录 `../lsp-module/`（旧布局 `stage/` 仍兼容）。
 
 ## 主要功能
@@ -18,11 +18,13 @@
 
 ```bash
 cd ksu-module
-VERSION=1.4.8 ./build.sh lite      # 先构建 ../lsp-module 生成 dist/dsh-stage-lite.apk
+VERSION=1.4.8 ./build.sh release   # 先构建 ../lsp-module 生成 dist/dsh-stage-release.apk
 ```
 
 前置：Go 工具链、Android NDK（`ANDROID_NDK_ROOT`），以及已构建好的
-`lsp-module/dist/dsh-stage-lite.apk` 与 `lsp-module/screen-helper/classes.dex`。
+`lsp-module/dist/dsh-stage-release.apk` 与 `lsp-module/screen-helper/classes.dex`。
+
+模块内置的是 **release（保守/发布）版** `dsh-stage`；个人激进版 `lite` 不随发布包分发。
 
 ## 与 App 修改版的配合
 

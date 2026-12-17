@@ -38,21 +38,19 @@ git push -u origin main
 
 ## 3. 创建 Release 并上传资产
 
-Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级），共 5 个：
+Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级），共 4 个：
 
 - `DSH-Go-2.0.0-phonebridge.apk` — 283,643,934 字节（2.0.0 / versionCode 12172115；脱敏后用同一 debug 证书重签，可覆盖安装手机上同版本）
 - `dsh-go-phone-1.0.6.tgz` — 81,060 字节（由 `plugin/` `npm pack` 生成）
-- `dsh-go-ksu-1.4.8.zip` — 2,734,250 字节
-- `dsh-stage-lite.apk` — 70,764 字节
+- `dsh-go-ksu-1.4.8.zip` — 2,746,170 字节
 - `dsh-stage-release.apk` — 70,764 字节
-- `SHA256SUMS` — 上述 5 个文件的校验值
+- `SHA256SUMS` — 上述 4 个文件的校验值
 
 ```sh
 gh release create v2.0.0-phonebridge \
   release-v2.0.0-phonebridge/DSH-Go-2.0.0-phonebridge.apk \
   release-v2.0.0-phonebridge/dsh-go-phone-1.0.6.tgz \
   release-v2.0.0-phonebridge/dsh-go-ksu-1.4.8.zip \
-  release-v2.0.0-phonebridge/dsh-stage-lite.apk \
   release-v2.0.0-phonebridge/dsh-stage-release.apk \
   --title "DSH Go 手机桥 v2.0.0-phonebridge" \
   --notes-file RELEASE_NOTES.md
@@ -72,8 +70,7 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 | --- | --- |
 | `DSH-Go-2.0.0-phonebridge.apk` | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
 | `dsh-go-phone-1.0.6.tgz` | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
-| `dsh-go-ksu-1.4.8.zip` | `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c` |
-| `dsh-stage-lite.apk` | `c0c71916e1fd399e0eeca30a3b8cd1d048670c95c7730fb7f244f4aacaca99bd` |
+| `dsh-go-ksu-1.4.8.zip` | `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c` |
 | `dsh-stage-release.apk` | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
 | `app-mod/dsh-go-mod-port-kit-source.zip` | `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b` |
 
@@ -87,4 +84,4 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 - [ ] 校验 `app-mod/dsh-go-mod-port-kit-source.zip` 内部的 `MANIFEST.sha256` 通过（`sha256sum -c MANIFEST.sha256 --quiet`）。
 - [ ] CI（`.github/workflows/plugin-ci.yml`）通过。
 - [ ] App 修改版按 AGPL-3.0 提供对应源码：本仓库 `app-mod/` + 官方 v2.0.0 基线，在 Release notes 中说明。
-- [ ] 确认 `release-v2.0.0-phonebridge/` 内 5 个资产 SHA-256 与上表一致。
+- [ ] 确认 `release-v2.0.0-phonebridge/` 内 4 个资产 SHA-256 与上表一致。

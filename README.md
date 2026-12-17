@@ -4,6 +4,8 @@
 在 DSH 里执行手机 shell、看虚拟屏并注入触控、把电脑文件/文件夹拖拽发到手机、
 转发 TCP/UDP 端口，以及通过 KernelSU 模块获得不依赖 App 的 root 常驻通道。
 
+> **连接手机有两种通道**：**KernelSU 模块 `dsh_phone`（ksu 通道）** 或 **DSH Go 修改版 App（app 通道）**，两者互相独立，可以任选其一，也可以同时安装。
+
 > **这是一个 DeepSeek Harness（DSH）插件项目**：`plugin/` 就是可直接装进 DSH 的电脑端插件
 > `dsh-go-phone`（在 DSH 侧边栏提供「手机桥」面板，并向 agent 暴露 7 个工具）；
 > 其余组件都是为这个 DSH 插件服务的手机端配套，围绕 **DSH Go v2.0.0** 修改：
@@ -161,9 +163,9 @@ WS 地址（`ws://<host>/dsh-go/phone`，通过反向代理时用 `wss://`）。
 
 ### 4. LSPosed 模块 `dsh-stage`（可选，虚拟屏熄屏保活）
 
-从 Releases 下载 `dsh-stage-lite.apk`（个人使用版）或 `dsh-stage-release.apk`
-（范围收窄的发布版），安装后在 LSPosed 管理器中启用、作用域勾选「系统框架」并重启。
-KSU 模块 zip 已内置 lite 变体并会在开机时自动安装/回写 LSPosed 配置。
+从 Releases 下载 `dsh-stage-release.apk`（保守/发布版），安装后在 LSPosed 管理器中启用、作用域勾选「系统框架」并重启。
+KSU 模块 zip 已内置 **release 变体**并在开机时自动安装/回写 LSPosed 配置（`stage_heal`）。
+更激进的 `lite` 变体仅本地保留，暂不发布（源码 `lsp-module/` 仍可自行构建）。
 
 ## 手机端权限档位
 
@@ -183,8 +185,8 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 - **App**：以官方 DSH Go `v2.0.0`（commit `1d00824ab`）为基线应用 `app-mod/patches/`
   补丁，再按 `app-mod/runtime-fix/` 补齐 runtime 资产，最后用 Flutter 构建。
   完整步骤见 [app-mod/README.md](app-mod/README.md) 与 [docs/BUILDING.md](docs/BUILDING.md)。
-- **LSPosed 模块**：`cd lsp-module && ./build.sh lite`（JDK 17 + Android SDK platform-36 + build-tools 36.0.0）。
-- **KernelSU 模块**：先构建 `lsp-module`，再 `cd ksu-module && VERSION=1.4.8 bash build.sh lite`
+- **LSPosed 模块**：`cd lsp-module && ./build.sh release`（JDK 17 + Android SDK platform-36 + build-tools 36.0.0；个人激进版可用 `./build.sh lite`）。
+- **KernelSU 模块**：先构建 `lsp-module`，再 `cd ksu-module && VERSION=1.4.8 bash build.sh release`
   （Go + Android NDK 28.2.13676358）。
 
 > App 的完整源码不存放在本仓库：本仓库只包含相对官方 `v2.0.0` 的补丁与修改文件。
@@ -232,16 +234,15 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 | --- | --- | --- |
 | `dsh-go-phone-1.0.6.tgz` | 81,060 | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
 | `DSH-Go-2.0.0-phonebridge.apk` | 283,643,934 | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
-| `dsh-go-ksu-1.4.8.zip` | 2,734,250 | `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c` |
-| `dsh-stage-lite.apk` | 70,764 | `c0c71916e1fd399e0eeca30a3b8cd1d048670c95c7730fb7f244f4aacaca99bd` |
+| `dsh-go-ksu-1.4.8.zip` | 2,746,170 | `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c` |
 | `dsh-stage-release.apk` | 70,764 | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
 
 APK 为同一 debug 证书重签的脱敏版（仅替换内嵌构建路径字符串），versionName/versionCode 与证书指纹不变，可覆盖安装手机上同版本。
 
 Release 标签建议：`v2.0.0-phonebridge`（App 2.0.0 / versionCode 12172115 / 插件 1.0.6 /
-KSU 1.4.8 / dsh-stage 1.0.10）。Release 资产共 5 个：
+KSU 1.4.8 / dsh-stage 1.0.10）。Release 资产共 4 个：
 `DSH-Go-2.0.0-phonebridge.apk`、`dsh-go-phone-1.0.6.tgz`、`dsh-go-ksu-1.4.8.zip`、
-`dsh-stage-lite.apk`、`dsh-stage-release.apk`。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
+`dsh-stage-release.apk`（KSU zip 已内置 release 版 `dsh-stage.apk`；`lite` 激进版不发布）。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
 
 ## 已知限制
 
@@ -272,6 +273,9 @@ KSU 1.4.8 / dsh-stage 1.0.10）。Release 资产共 5 个：
 本项目的修改版 App 完全基于官方 DSH Go v2.0.0 源码制作，App 的架构、界面与绝大多数能力都
 来自官方；本仓库只包含相对官方基线的修改文件与补丁（见 `app-mod/` 与 [NOTICE.md](NOTICE.md)）。
 没有官方 DSH Go，就没有这个项目。
+
+> **AI 生成说明**：本模块（插件、KernelSU 模块、LSPosed 模块及 DSH Go 修改版补丁）使用 AI
+> 「许愿式」生成，过程中花费了大量 token。
 
 ## 许可
 

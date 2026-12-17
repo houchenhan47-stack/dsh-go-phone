@@ -23,10 +23,10 @@ if [ -z "${NDK:-}" ]; then
 fi
 [ -n "${NDK:-}" ] || { echo "error: NDK $NDK_VER not found — set ANDROID_NDK_HOME" >&2; exit 1; }
 CLANG="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
-STAGE_VARIANT="${1:-lite}"
+STAGE_VARIANT="${1:-release}"  # 默认 release（保守/发布版）；lite 为个人激进版
 # The virtual-display helper dex lives inside the dsh-stage APK. Default to the
 # freshly built one; an empty APK silently shipped a module without the helper.
-APK="${2:-${APK:-$LSP_DIR/dist/dsh-stage-lite.apk}}"
+APK="${2:-${APK:-$LSP_DIR/dist/dsh-stage-release.apk}}"
 VERSION="${VERSION:-1.2.0}"
 VERSION_CODE="${VERSION_CODE:-$(echo "$VERSION" | awk -F. '{print ($1*100+$2)*10+$3}')}"
 OUT="$ROOT/build"
@@ -92,9 +92,9 @@ if [ "$HAVE_STAGE" = 1 ]; then
   echo "   dsh-stage.apk $(wc -c <"$STAGE_APK") bytes + lsql"
 else
   echo "warning: 找不到 dsh-stage 产物（$STAGE_APK）" >&2
-  echo "         先跑 ../lsp-module/build.sh lite 生成它（需要 JDK + Android SDK）" >&2
+  echo "         先跑 ../lsp-module/build.sh release 生成它（需要 JDK + Android SDK）" >&2
   echo "         本次降级：跳过熄屏保活补丁，虚拟屏仅亮屏可用" >&2
-  echo "         需要完整功能时设 STAGE_APK=/path/to/dsh-stage-lite.apk 再构建" >&2
+  echo "         需要完整功能时设 STAGE_APK=/path/to/dsh-stage-release.apk 再构建" >&2
 fi
 cp "$ROOT/module/tools/set_server.sh" "$STAGE/tools/set_server.sh"
 

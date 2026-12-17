@@ -68,8 +68,8 @@ flutter build apk --release --flavor arm64 --no-pub
 
 ```sh
 cd lsp-module
-./build.sh lite      # -> dist/dsh-stage-lite.apk（个人用，全量 hook）
-./build.sh release   # -> dist/dsh-stage-release.apk（范围收窄，可发布）
+./build.sh release   # -> dist/dsh-stage-release.apk（默认/发布用，范围收窄）
+./build.sh lite      # -> dist/dsh-stage-lite.apk（个人激进版，全量 hook，不发布）
 ```
 
 `build.sh` 会生成 `src/com/dshgo/stage/BuildConfig.java`，随后
@@ -81,11 +81,11 @@ cd lsp-module
 
 ## 4. KernelSU 模块 `dsh_phone`
 
-先在 `lsp-module` 构建出 `dist/dsh-stage-lite.apk`，再：
+先在 `lsp-module` 构建出 `dist/dsh-stage-release.apk`，再：
 
 ```sh
 cd ksu-module
-VERSION=1.4.8 ./build.sh lite
+VERSION=1.4.8 ./build.sh release
 # -> build/dsh-go-ksu-1.4.8.zip
 ```
 

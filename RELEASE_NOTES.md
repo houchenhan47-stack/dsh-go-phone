@@ -9,7 +9,7 @@
 | DSH Go 修改版 App | 2.0.0（versionCode 12172115） | 基于官方 v2.0.0，含手机桥、自定义 Web 主机、虚拟屏修复、文件下载、TCP/UDP 隧道、runtime r17 |
 | 电脑端插件 `dsh-go-phone` | 1.0.6 | 7 个工具、虚拟屏、文件 job、TCP/UDP 隧道、内置 ADB（1.0.5 tgz 之后的源码改动一并纳入） |
 | KernelSU 模块 `dsh_phone` | 1.4.8 | root 常驻通道、文件保存、TCP/UDP 隧道、H.264 推流、ADB 自愈 |
-| LSPosed 模块 `dsh-stage` | 1.0.10 | 虚拟屏熄屏/锁屏保活（lite / release 两个变体） |
+| LSPosed 模块 `dsh-stage` | 1.0.10 | 虚拟屏熄屏/锁屏保活（发布包为 release 保守版） |
 
 ## 通道与适配
 
@@ -25,8 +25,7 @@
 | --- | --- | --- |
 | `dsh-go-phone-1.0.6.tgz` | 81,060 | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
 | `DSH-Go-2.0.0-phonebridge.apk` | 283,643,934 | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
-| `dsh-go-ksu-1.4.8.zip` | 2,734,250 | `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c` |
-| `dsh-stage-lite.apk` | 70,764 | `c0c71916e1fd399e0eeca30a3b8cd1d048670c95c7730fb7f244f4aacaca99bd` |
+| `dsh-go-ksu-1.4.8.zip` | 2,746,170 | `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c` |
 | `dsh-stage-release.apk` | 70,764 | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
 
 ## 源码（仓库标签）
@@ -78,7 +77,7 @@ APK Signature Scheme v2 重新签名（versionName `2.0.0` / versionCode `121721
 2. 安装 `DSH-Go-2.0.0-phonebridge.apk`（如签名不一致需先卸载旧版，会清数据）。
 3. 需要 root 常驻通道：刷入 `dsh-go-ksu-1.4.8.zip`，填写 `/data/adb/dsh-phone/config.json`
    后重启或 `killall dsh-bridge`。
-4. 需要虚拟屏熄屏保活：安装 `dsh-stage-lite.apk` 或 `dsh-stage-release.apk`，
+4. 需要虚拟屏熄屏保活：安装 `dsh-stage-release.apk`（或直接使用 KSU zip 内置的 release 版），
    在 LSPosed 中启用并勾选系统框架（KSU 模块自愈会自动完成）。
 
 ## 已知问题

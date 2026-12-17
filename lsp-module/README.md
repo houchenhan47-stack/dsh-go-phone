@@ -65,8 +65,8 @@ then `javac --release 17` → `d8 --min-api 34` → `aapt2 link` → `jar --upda
 ## Install
 
 ```sh
-adb push dist/dsh-stage-lite.apk /data/local/tmp/
-adb shell su -c 'pm install -r /data/local/tmp/dsh-stage-lite.apk'
+adb push dist/dsh-stage-release.apk /data/local/tmp/
+adb shell su -c 'pm install -r /data/local/tmp/dsh-stage-release.apk'
 # LSPosed manager -> 模块 -> dsh-stage -> enable, scope: 系统框架
 adb reboot
 ```
@@ -78,7 +78,7 @@ adb reboot
 ```sh
 L=$(ls -t /data/adb/lspd/log/modules_*.log | head -1)
 grep -a -E 'module loaded|system_server hooks|mapper candidate' "$L" | tail -3
-# module loaded: process=system systemServer=true variant=lite
+# module loaded: process=system systemServer=true variant=release
 # system_server hooks: functional=5 context=0 sdk=37
 
 dumpsys display | grep -oE 'DisplayInfo\{"dsh-background"[^}]*displayGroupId [0-9]+'
@@ -102,12 +102,12 @@ dumpsys display | grep -E 'DisplayDeviceInfo\{"dsh-background"' | grep -o 'state
      `modules` / `modules_state` / `scope` 三行按当前 `pm path` 写回；
    - 结果写 `/data/adb/dsh-phone/stage-heal.log`（成功为 `stage heal ok apk=...`）。
 
-KSU zip 由同级 `../ksu-module/build.sh` 生成，第一个参数选 LSPosed 模块变体（默认 `lite`），
+KSU zip 由同级 `../ksu-module/build.sh` 生成，第一个参数选 LSPosed 模块变体（默认 `release` 保守版），
 第二个参数可选 DSH Go APK 路径：
 
 ```sh
 cd ksu-module
-./build.sh lite      # 或 ./build.sh release
+./build.sh release   # 默认；个人激进版可用 lite
 # -> build/dsh-go-ksu-1.4.8.zip（含 dsh-stage.apk、tools/lsql、新 service.sh）
 ```
 

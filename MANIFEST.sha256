@@ -171,9 +171,9 @@ dd218ee23565f503a9d5fc48a03751b27388b3359c6cb1a5a3b95b5485fa0a25  ./app-mod/scri
 3d053adf94dcce3a76f3b7127b33817977711516845058473c87b3a7e278a578  ./app-mod/scripts/pack-kit.sh
 2c36803142bab3e69bca0944c7666d670768a26c9f91db5e539e3caee30c2962  ./app-mod/scripts/verify-kit.sh
 d8b7fc9a1628f86c15f5b2db9ad86ef6cd13d196014c0d903f7df1dc20ee7067  ./docs/ARCHITECTURE.md
-1e90393c51e90e90b5e298f259d6d0285ba1528643f907a1d078cae27cb6f402  ./docs/BUILDING.md
+98e61f50ac82b26881d53cda31b136644723f22d4ade6463c6d6c4a9e3e1dc21  ./docs/BUILDING.md
 fcc5a9bfe380d3e8c2037746e5825b17c915977c48309e0d402f050b1df37472  ./docs/PROTOCOL.md
-43705bc9a9d0638d81902be4811cb98a5588542c4c12d4534d169d1a534f07eb  ./docs/PUBLISHING.md
+beee4e367214507031c1fcb04618bf0d9ce6a62009b65c4f78bba29cdad9beb9  ./docs/PUBLISHING.md
 4f937fa1429cf8442c15616b173976c33bc193ec65ebd671d791950855404a59  ./docs/screenshots/panel.png
 76074456b443874ab50e20479e0792eec6b39f4186ece35df9f489859c3309b0  ./docs/screenshots/screen-off-virtual-display.jpg
 09d61f3895f9ef8046067d0495fe571315b9813e3da130d0941075981e1e70f2  ./docs/screenshots/ui-home.png
@@ -182,7 +182,7 @@ ffda1d75b0891174d16f8725ed2d8cee98127e0dcb408f22dc29008a90643c29  ./docs/screens
 92459d03313fd406d8b96f1f04fe23c8efde7adca0e140ffd79cf8f118f4cdf6  ./docs/TROUBLESHOOTING.md
 1d215d1810650b38f8e5850977d41681111f2cabaf8e5c955cd832391fefbcd9  ./.github/workflows/plugin-ci.yml
 0978675d76eea02c882acd9a473a2e9912c49bece93a0ceb527f6279819c2517  ./.gitignore
-f90592ab1c3e4aaf3500d5d17cf9ab087caa41774e20dc6d6f010b002727d0c3  ./ksu-module/build.sh
+8c24d199d892002baa2571b17e4ea5087a5a15ad58ba74ce7b6d00da3f8e68f2  ./ksu-module/build.sh
 6448726dd2b3c82f24c2942f478927678c832b9f7518a92d701e47378a624bcd  ./ksu-module/cmd/adbtest/main.go
 2f3141d451a963e6a66fbd4074c49bf30c7d47366e639b7d5847c6d75e4e1dd0  ./ksu-module/cmd/dsh-bridge/file.go
 6b0b9d46034a835ea2ad5280ac0ef1c68defb0fe726da8146c28a19e3f97dd9b  ./ksu-module/cmd/dsh-bridge/main.go
@@ -209,7 +209,7 @@ b75a2a100a537bc8aae8b08ac6d03b344fc295d12a4703d7d5c3cc4695747928  ./ksu-module/m
 959fddd8f328eea9e74f19d20c6a9baa3c6ff031d534bf8a69155f5a652fbe75  ./ksu-module/module/uninstall.sh
 c26679f77ffeb5e2ea91cee16044fc2d7cba9282ed63c69e39d4b37e2533414e  ./ksu-module/module/webroot/icon.png
 a15c3ee6b39baf4e08e7578f92cd368bee9cc88cd078c21cf05af42b042154ea  ./ksu-module/module/webroot/index.html
-9d03ac782161f851c363b5be2ea88190cae573e09e49eae3b03222d78711d695  ./ksu-module/README.md
+39c7356b077fcee3323b5d897a6057e1f3fa121d1a730d7bea9b189bb34ca29a  ./ksu-module/README.md
 3e959f113ec9f184345dc7e3c54307e6751cedffc6a9a3bab4c71be62050de6e  ./ksu-module/watchdog/watchdog.c
 9d4c787615f7fe77661b3f787f8597cfae23bf5dd479624c7a7e35f474402b77  ./LICENSE
 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0  ./licenses/AGPL-3.0.txt
@@ -229,7 +229,7 @@ ad15c6f8553906652de80ec84d6318289508e1df9de45df8cc2e92ca500cc2f4  ./lsp-module/L
 9ba5a1398038055f1ced60e2ee0ece185f4fa858f2b6d54e802cb0ae87389953  ./lsp-module/meta/META-INF/xposed/java_init.list
 ee751eab280b5fa9f616ba87ed74995b1fdb302a6fa8980103393ed04a191ada  ./lsp-module/meta/META-INF/xposed/module.prop
 9eec28886f411e97b83706b08ee7d886d0de99dd2b8498ecea86208e10cfc712  ./lsp-module/meta/META-INF/xposed/scope.list
-ae12e3d7159f2121b61bc1c80b506697fc61585f0de6acd910787b309534b237  ./lsp-module/README.md
+45e3308123f66470bebd1394e2521ae64b6c3923796a06c834348bd935a7a200  ./lsp-module/README.md
 344d2e43af0b4adafcab347907bce2907c837e1939b87cdc733c40075e8f456b  ./lsp-module/res/drawable/bridge_icon.png
 dc69e1143594355cc86e32f537d264524a79d9e53d1ee6593fefdaf352600afe  ./lsp-module/res/drawable/ic_launcher_background.xml
 639bbb83236f6b7ce35253054503a28abd9a1e4bbd80311c09c2c50a619cfd2d  ./lsp-module/res/drawable/ic_launcher_foreground.xml
@@ -262,5 +262,5 @@ a39a013f6ba1de688ca49e796185dd5a0d4999f5de2372e173ad185d317cefab  ./plugin/tests
 8ba29986d074d4e43035779cfcd57e098f5cfc13e7b6137061352fab8b224f16  ./plugin/tests/test-send-file.mjs
 6cfba498021cbea3a45fbeed2d37a3bfdedf6b88a05a38259530fced1fcfe830  ./plugin/tests/test-tunnel.mjs
 5e53175f445f19a2d9c8c02cd1bee10da7359e242be6058e6ec3d992c0eceb70  ./plugin/tests/vdtest.sh
-8e42b5395e4812353a0f4b789c82b1d58306d9672b0c3e93c0a008fc9a8a1a93  ./README.md
-c46ee73a9871d68621a4c7460715b4a34fa95b4995472ccd79cc8c428e78ffc0  ./RELEASE_NOTES.md
+53ae6b0395165b3784d7176aaadceeedfcd098dfbfcaf61e3bf1d93222db9b6f  ./README.md
+0d90b24759e6c63a171bead31b2721b8fb5008c61f1aaf9a2137ac11a66ab7c0  ./RELEASE_NOTES.md
