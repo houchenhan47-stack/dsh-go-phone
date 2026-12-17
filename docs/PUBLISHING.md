@@ -1,13 +1,13 @@
 # 发布到 GitHub（清单）
 
-本仓库目录已整理为可直接 `git init` 的结构；**本目录未执行任何 git commit / push**。
-以下命令请在本机手动执行（`<OWNER>` 换成你的 GitHub 用户名或组织）。
+本仓库已发布到 <https://github.com/houchenhan47-stack/dsh-go-mod>（默认分支 `main`）。
+以下命令保留作复现/重新发布参考；`<OWNER>` 已替换为 `houchenhan47-stack`。
 
 ## 1. 源码侧内容（进 git）
 
 | 路径 | 内容 |
 | --- | --- |
-| `plugin/` | 电脑端插件 `dsh-go-phone` 1.0.6 源码（`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`、`dsh-go-phone-1.0.6.tgz`） |
+| `plugin/` | 电脑端插件 `dsh-go-phone` 1.0.6 源码（`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`；tgz 由 `npm pack` 生成，属 Release 资产不进 git） |
 | `ksu-module/` | KernelSU 模块 `dsh_phone` 1.4.8 源码（Go bridge + watchdog + module 脚本 + helper dex） |
 | `lsp-module/` | LSPosed 模块 `dsh-stage` 1.0.10 源码（lite / release 两个变体） |
 | `app-mod/` | DSH Go 2.0.0 修改版补丁与源码材料（45 个修改文件、全量/per-file 补丁、1.6.1 参考、脚本、runtime-fix） |
@@ -25,12 +25,12 @@
 ## 2. 推送仓库
 
 ```sh
-cd <REPO_DIR>
+cd dsh-go-mod
 git init -b main
 git add .
 git status                       # 确认没有 apk/jks/keystore/build/dist 目录；仅资源包源码 zip 属于预期
 git commit -m "feat: DSH Go phone bridge suite (plugin 1.0.6, app-mod v2.0.0, ksu 1.4.8, lsp 1.0.10)"
-git remote add origin git@github.com:<OWNER>/dsh-go-mod.git
+git remote add origin https://github.com/houchenhan47-stack/dsh-go-mod.git
 git push -u origin main
 ```
 
