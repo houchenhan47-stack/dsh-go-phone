@@ -4,9 +4,10 @@
 在 DSH 里执行手机 shell、看虚拟屏并注入触控、把电脑文件/文件夹拖拽发到手机、
 转发 TCP/UDP 端口，以及通过 KernelSU 模块获得不依赖 App 的 root 常驻通道。
 
-> 本项目是围绕 **DSH Go v2.0.0** 的修改版与配套组件：
-> 电脑端插件 `dsh-go-phone`、DSH Go 修改版 App、KernelSU 模块 `dsh_phone`、
-> LSPosed 模块 `dsh-stage`（虚拟屏熄屏保活，可选）。
+> **这是一个 DeepSeek Harness（DSH）插件项目**：`plugin/` 就是可直接装进 DSH 的电脑端插件
+> `dsh-go-phone`（在 DSH 侧边栏提供「手机桥」面板，并向 agent 暴露 7 个工具）；
+> 其余组件都是为这个 DSH 插件服务的手机端配套，围绕 **DSH Go v2.0.0** 修改：
+> DSH Go 修改版 App、KernelSU 模块 `dsh_phone`、LSPosed 模块 `dsh-stage`（虚拟屏熄屏保活，可选）。
 
 > ### App 通道与 KSU 通道互相独立
 >
