@@ -18,8 +18,8 @@
 
 > 完整版资源包 `dsh-go-mod-port-kit-full.zip`（约 284MB，另含 `release/` 中的 APK 与
 > KSU zip）超过 GitHub 单文件 100MB 硬限制，**不能直接提交进 git**。源码压缩包
-> `app-mod/dsh-go-mod-port-kit-source.zip` 已在仓库中；需要完整版时，把 `dsh-go通道.zip`
-> 内的 `DSH-Go-2.0.0-phonebridge.apk` 与 `ksu模块通道.zip` 内的 `dsh-go-ksu-1.4.8.zip`
+> `app-mod/dsh-go-mod-port-kit-source.zip` 已在仓库中；需要完整版时，把 `dsh-go-channel.zip`
+> 内的 `DSH-Go-2.0.0-phonebridge.apk` 与 `ksu-channel.zip` 内的 `dsh-go-ksu-1.4.8.zip`
 > 放进解压后的 `release/` 目录再重新 zip 即可，与 `dsh-go-mod-port-kit-full.zip` 内容一致。
 
 ## 2. 推送仓库
@@ -40,10 +40,10 @@ git push -u origin main
 
 Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级），共 3 个：
 
-- `dsh-go通道.zip` — 281,643,680 字节。App 通道包，内含：
+- `dsh-go-channel.zip` — 281,643,680 字节。App 通道包，内含：
   - `DSH-Go-2.0.0-phonebridge.apk` — 283,643,934 字节（2.0.0 / versionCode 12172115；脱敏后用同一 debug 证书重签，可覆盖安装手机上同版本）
   - `dsh-stage-release.apk` — 70,764 字节（LSPosed 虚拟屏保活，保守/发布版）
-- `ksu模块通道.zip` — 2,733,005 字节。KSU 通道包，内含：
+- `ksu-channel.zip` — 2,733,005 字节。KSU 通道包，内含：
   - `dsh-go-ksu-1.4.8.zip` — 2,746,170 字节（内部已集成 release 版 `dsh-stage.apk`）
 - `dsh-go-phone-1.0.6.tgz` — 81,060 字节（电脑端插件，由 `plugin/` `npm pack` 生成）
 - `SHA256SUMS` — 上述 3 个资产的校验值
@@ -52,17 +52,17 @@ Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级）
 
 ```sh
 cd release-v2.0.0-phonebridge
-zip -6 -j 'dsh-go通道.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
-zip -6 -j 'ksu模块通道.zip' dsh-go-ksu-1.4.8.zip
-sha256sum 'dsh-go通道.zip' 'ksu模块通道.zip' dsh-go-phone-1.0.6.tgz > SHA256SUMS
+zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
+zip -6 -j 'ksu-channel.zip' dsh-go-ksu-1.4.8.zip
+sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.6.tgz > SHA256SUMS
 ```
 
 创建 Release：
 
 ```sh
 gh release create v2.0.0-phonebridge \
-  release-v2.0.0-phonebridge/'dsh-go通道.zip' \
-  release-v2.0.0-phonebridge/'ksu模块通道.zip' \
+  release-v2.0.0-phonebridge/'dsh-go-channel.zip' \
+  release-v2.0.0-phonebridge/'ksu-channel.zip' \
   release-v2.0.0-phonebridge/dsh-go-phone-1.0.6.tgz \
   --title "DSH Go 手机桥 v2.0.0-phonebridge" \
   --notes-file RELEASE_NOTES.md
@@ -80,8 +80,8 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 
 | 文件 | 大小（字节） | SHA-256 |
 | --- | --- | --- |
-| `dsh-go通道.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
-| `ksu模块通道.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
+| `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
+| `ksu-channel.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
 | `dsh-go-phone-1.0.6.tgz` | 81,060 | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
 
 压缩包内文件期望值：

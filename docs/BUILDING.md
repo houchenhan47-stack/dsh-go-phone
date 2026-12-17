@@ -103,11 +103,11 @@ App APK 不在本仓库构建产物中自动发布；KSU zip 与 LSPosed APK 分
 
 ```sh
 cd release-v2.0.0-phonebridge
-zip -6 -j 'dsh-go通道.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
-zip -6 -j 'ksu模块通道.zip' dsh-go-ksu-1.4.8.zip
-sha256sum 'dsh-go通道.zip' 'ksu模块通道.zip' dsh-go-phone-1.0.6.tgz > SHA256SUMS
+zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
+zip -6 -j 'ksu-channel.zip' dsh-go-ksu-1.4.8.zip
+sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.6.tgz > SHA256SUMS
 ```
 
-`dsh-go通道.zip` 只放 App 通道产物（DSH Go APK + `dsh-stage-release.apk`）；
-`ksu模块通道.zip` 只放 KSU 模块 zip（模块内已集成 release 版 `dsh-stage.apk`，无需再放 LSP 模块）。
+`dsh-go-channel.zip` 只放 App 通道产物（DSH Go APK + `dsh-stage-release.apk`）；
+`ksu-channel.zip` 只放 KSU 模块 zip（模块内已集成 release 版 `dsh-stage.apk`，无需再放 LSP 模块）。
 复制到 GitHub Release 前，用 `sha256sum` 更新 `README.md` 与 `RELEASE_NOTES.md` 中的校验值。
