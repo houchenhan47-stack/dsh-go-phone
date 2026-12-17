@@ -202,7 +202,7 @@ KSU 断开时回退到 App，不需要手动切换。
 ```json
 // ~/.dsh/profiles/<profile>/package.json
 {
-  "dependencies": { "dsh-go-phone": "link:/path/to/dsh-go-mod/plugin" },
+  "dependencies": { "dsh-go-phone": "link:/path/to/dsh-go-phone/plugin" },
   "dsh": { "profile": { "bundles": ["dsh-go-phone"] } }
 }
 ```

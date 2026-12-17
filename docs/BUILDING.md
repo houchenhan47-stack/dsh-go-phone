@@ -36,7 +36,7 @@ DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-tunnel.mjs   
 git clone <official dsh-go repo> /path/to/dsh-go-2.0
 cd /path/to/dsh-go-2.0
 git checkout 1d00824abdc13aaec5f3e96c2fbe6e873042e27c
-bash /path/to/dsh-go-mod/app-mod/scripts/apply-port.sh /path/to/dsh-go-2.0 /path/to/dsh-go-2.0.0-official.apk
+bash /path/to/dsh-go-phone/app-mod/scripts/apply-port.sh /path/to/dsh-go-2.0 /path/to/dsh-go-2.0.0-official.apk
 # 编译
 cd /path/to/dsh-go-2.0/app
 export JAVA_HOME=$HOME/dev/jdk-17

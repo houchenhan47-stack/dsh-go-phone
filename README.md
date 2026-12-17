@@ -1,4 +1,4 @@
-# DSH Go 手机桥（dsh-go-mod）
+# DSH Go 手机桥（dsh-go-phone）
 
 把电脑端的 **DeepSeek Harness（DSH）** 与一台安卓手机通过 WebSocket 直连：
 在 DSH 里执行手机 shell、看虚拟屏并注入触控、把电脑文件/文件夹拖拽发到手机、
@@ -47,7 +47,7 @@
 ## 仓库结构
 
 ```
-dsh-go-mod/
+dsh-go-phone/
 ├── plugin/              # 电脑端 DSH 插件 dsh-go-phone（Node ESM + 浏览器前端）
 │   ├── lib/index.js     # 插件后端：WS 手机桥、工具注册、文件 job、虚拟屏、隧道
 │   ├── lib/adb-wire.js  # 内置 ADB 协议客户端
@@ -115,7 +115,7 @@ dsh-go-mod/
 
 ```json
 {
-  "dependencies": { "dsh-go-phone": "link:/path/to/dsh-go-mod/plugin" },
+  "dependencies": { "dsh-go-phone": "link:/path/to/dsh-go-phone/plugin" },
   "dsh": { "profile": { "bundles": ["dsh-go-phone"] } }
 }
 ```

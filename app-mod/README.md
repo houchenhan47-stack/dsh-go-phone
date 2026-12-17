@@ -23,7 +23,7 @@
 ## 2. 文件夹结构
 
 ```
-dsh-go-mod/                            # 本仓库根目录
+dsh-go-phone/                          # 本仓库根目录
 ├── plugin/                           # 桌面端 dsh-go-phone 插件（最新工作树，含 tests/）
 ├── app-mod/                          # 本目录：DSH Go 2.0.0 补丁与移植资料
 │   ├── README.md                     # 本说明文档
@@ -353,27 +353,27 @@ git checkout <最新官方 tag/commit>
 优先使用脚本一键完成（基线是 v2.0.0，需要同版本官方 APK 提取 runtime）：
 
 ```bash
-bash /path/to/dsh-go-mod/app-mod/scripts/apply-port.sh <NEW_DSH> /path/to/dsh-go-2.0.0-arm64.apk
+bash /path/to/dsh-go-phone/app-mod/scripts/apply-port.sh <NEW_DSH> /path/to/dsh-go-2.0.0-arm64.apk
 ```
 
 或手动应用完整补丁（基线是 v2.0.0）：
 
 ```bash
-git apply --3way /path/to/dsh-go-mod/app-mod/patches/dsh-go-2.0.0-phonebridge-full.patch
+git apply --3way /path/to/dsh-go-phone/app-mod/patches/dsh-go-2.0.0-phonebridge-full.patch
 # 手动补齐 gradle wrapper（若 <NEW_DSH>/app/android/gradlew 不存在）
-cp -a /path/to/dsh-go-mod/app-mod/gradle-wrapper/* <NEW_DSH>/app/android/
+cp -a /path/to/dsh-go-phone/app-mod/gradle-wrapper/* <NEW_DSH>/app/android/
 ```
 
 桌面端插件（另一个仓库 `dsh-go-phone`）单独应用补丁，或直接以 `plugin/dsh-go-phone/` 中对应文件覆盖：
 
 ```bash
-git -C /path/to/dsh-go-phone apply --3way /path/to/dsh-go-mod/app-mod/patches/dsh-go-phone-plugin.patch
+git -C /path/to/dsh-go-phone apply --3way /path/to/dsh-go-phone/app-mod/patches/dsh-go-phone-plugin.patch
 ```
 
 或者按文件逐个应用：
 
 ```bash
-for p in /path/to/dsh-go-mod/app-mod/patches/per_file/*.patch; do
+for p in /path/to/dsh-go-phone/app-mod/patches/per_file/*.patch; do
   git apply --3way "$p" || echo "需要手工合并: $p"
 done
 ```
@@ -445,7 +445,7 @@ runtime/build-runtime.sh arm64-v8a
 **方案 C：使用本资料包脚本**
 
 ```bash
-bash /path/to/dsh-go-mod/app-mod/runtime-fix/fix-runtime.sh <NEW_DSH> /path/to/official-2.0.0-arm64.apk
+bash /path/to/dsh-go-phone/app-mod/runtime-fix/fix-runtime.sh <NEW_DSH> /path/to/official-2.0.0-arm64.apk
 ```
 
 脚本会提取 `assets/runtime/*`（含 manifest 与 `rootfs-arm64-v8a.tar.xz`）和 4 个 proot 相关 `.so` 到 `runtime/out/arm64-v8a/`，并校验 manifest 与 rootfs；`runtime-fix/assets/runtime/manifest.json` 和 `runtime-fix/jniLibs/` 是参考副本。
@@ -454,7 +454,7 @@ bash /path/to/dsh-go-mod/app-mod/runtime-fix/fix-runtime.sh <NEW_DSH> /path/to/o
 
 ```bash
 # 推荐：资料包脚本（自动定位工具链 + 补 wrapper + 校验 runtime + 重跑 l10n）
-bash /path/to/dsh-go-mod/app-mod/scripts/build-apk.sh <NEW_DSH>
+bash /path/to/dsh-go-phone/app-mod/scripts/build-apk.sh <NEW_DSH>
 
 # 或手动执行
 cd <NEW_DSH>/app

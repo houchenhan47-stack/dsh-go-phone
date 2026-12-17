@@ -1,6 +1,6 @@
 # 发布到 GitHub（清单）
 
-本仓库已发布到 <https://github.com/houchenhan47-stack/dsh-go-mod>（默认分支 `main`）。
+本仓库已发布到 <https://github.com/houchenhan47-stack/dsh-go-phone>（默认分支 `main`）。
 以下命令保留作复现/重新发布参考；`<OWNER>` 已替换为 `houchenhan47-stack`。
 
 ## 1. 源码侧内容（进 git）
@@ -25,12 +25,12 @@
 ## 2. 推送仓库
 
 ```sh
-cd dsh-go-mod
+cd dsh-go-phone
 git init -b main
 git add .
 git status                       # 确认没有 apk/jks/keystore/build/dist 目录；仅资源包源码 zip 属于预期
 git commit -m "feat: DSH Go phone bridge suite (plugin 1.0.6, app-mod v2.0.0, ksu 1.4.8, lsp 1.0.10)"
-git remote add origin https://github.com/houchenhan47-stack/dsh-go-mod.git
+git remote add origin https://github.com/houchenhan47-stack/dsh-go-phone.git
 git push -u origin main
 ```
 
