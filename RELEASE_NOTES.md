@@ -2,6 +2,18 @@
 
 发布日期：2026-12-17
 
+
+## 下载（按通道选择）
+
+> GitHub 的 Release 资产**文件名**只接受 ASCII 字符，中文会被平台强制去掉（例如上传 `dsh-go通道.zip` 会被存成 `dsh-go.zip`），所以资产名只能用英文。请按下面的中文说明选择你要的包：
+
+| 我要用的通道 | 下载（中文链接） | 里面有什么 |
+| --- | --- | --- |
+| **DSH Go 通道（修改版 App 直连电脑）** | [DSH Go 通道.zip](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/dsh-go-channel.zip) | DSH Go 修改版 App（`DSH-Go-2.0.0-phonebridge.apk`）+ 虚拟屏保活 LSP 模块（`dsh-stage-release.apk`） |
+| **KSU 模块通道（KernelSU 模块直连电脑，不需要装 App）** | [KSU 模块通道.zip](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/ksu-channel.zip) | KernelSU 模块 `dsh-go-ksu-1.4.8.zip`（内部已经内置虚拟屏保活 LSP 模块，不用另外装） |
+| 电脑端 DSH 插件（两条通道都要装） | [dsh-go-phone-1.0.6.tgz](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/dsh-go-phone-1.0.6.tgz) | 电脑端插件 `dsh-go-phone` 1.0.6 安装包 |
+
+
 ## 组件版本
 
 | 组件 | 版本 | 说明 |

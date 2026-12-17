@@ -262,5 +262,5 @@ a39a013f6ba1de688ca49e796185dd5a0d4999f5de2372e173ad185d317cefab  ./plugin/tests
 8ba29986d074d4e43035779cfcd57e098f5cfc13e7b6137061352fab8b224f16  ./plugin/tests/test-send-file.mjs
 6cfba498021cbea3a45fbeed2d37a3bfdedf6b88a05a38259530fced1fcfe830  ./plugin/tests/test-tunnel.mjs
 5e53175f445f19a2d9c8c02cd1bee10da7359e242be6058e6ec3d992c0eceb70  ./plugin/tests/vdtest.sh
-bc3db1fc2059f9845ab9d058fd261df4d0ab32b9f43a20130a64163b7700fd3d  ./README.md
-5d0e649c33da64a658bf823c97bc37e13fa2ccc5465c08a715a58e33706b4164  ./RELEASE_NOTES.md
+96a2af1f1e4dc105902883c34e6b34bce1202e290a52ddbbfc29da30d350609a  ./README.md
+b8f14a498ebb9c15e5e6e6b7f6f85a17728b98790b026a4a9ca068073b60aecb  ./RELEASE_NOTES.md

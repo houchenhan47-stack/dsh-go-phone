@@ -247,6 +247,8 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
   KSU 模块内部已集成 release 变体 `dsh-stage.apk`（70,764 字节）。
 - `dsh-go-phone-1.0.6.tgz`：电脑端 DSH 插件安装包（`plugin/` 的 `npm pack` 产物）。
 
+> 注：GitHub Release 的资产**文件名**被平台限制为 ASCII（中文会被自动去掉，例如 `dsh-go通道.zip` 会变成 `dsh-go.zip`），所以上面是英文文件名；下载页（Release 说明）里已用中文链接标注每个包对应哪个通道。
+
 APK 为同一 debug 证书重签的脱敏版（仅替换内嵌构建路径字符串），versionName/versionCode 与证书指纹不变，可覆盖安装手机上同版本。
 
 Release 标签：`v2.0.0-phonebridge`（App 2.0.0 / versionCode 12172115 / 插件 1.0.6 /
