@@ -285,6 +285,10 @@ KSU 1.4.8 / dsh-stage 1.0.10）。Release 资产共 3 个：`dsh-go-channel.zip`
 来自官方；本仓库只包含相对官方基线的修改文件与补丁（见 `app-mod/` 与 [NOTICE.md](NOTICE.md)）。
 没有官方 DSH Go，就没有这个项目。
 
+**特别感谢 VirtualStage 项目**（[Linoleic/VirtualStage](https://github.com/Linoleic/VirtualStage)）：
+本项目的虚拟屏息屏/锁屏保活（LSPosed 模块 `dsh-stage`）参考了 VirtualStage 的思路与实现——
+在主屏锁屏/熄屏时让隔离虚拟屏中的应用继续渲染与运行。感谢作者的开源分享。
+
 > **AI 生成说明**：本模块（插件、KernelSU 模块、LSPosed 模块及 DSH Go 修改版补丁）使用 AI
 > 「许愿式」生成，过程中花费了大量 token。由于是许愿式生成，项目可能存在不少不够完善、
 > 甚至隐藏问题的地方；发布者已尽自己最大能力去完善和测试，如遇到不足或问题，还请见谅勿怪。

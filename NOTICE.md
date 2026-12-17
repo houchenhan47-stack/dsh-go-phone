@@ -26,6 +26,9 @@ DSH Go，就没有这个项目。
   `app-mod/`”。完整对应源码可按该步骤复现。
 - **1.6.1 参考实现** — 最初从已安装的 DSH Go 修改版中提取的功能与界面结构参考，
   位于 `app-mod/reference_1.6.1/`，同样属于 DSH Go 衍生内容（AGPL-3.0）。
+- **VirtualStage** — <https://github.com/Linoleic/VirtualStage>  
+  本项目 LSPosed 模块 `dsh-stage` 的虚拟屏息屏/锁屏保活参考了 VirtualStage 的思路与实现
+  （在主屏锁屏/熄屏时保持隔离虚拟屏继续渲染与运行）。感谢作者的开源分享。
 - **LSPosed / libxposed API** — `lsp-module/libxposed-api.jar`、`api.aar` 为构建
   依赖（Apache-2.0），仅用于编译 LSPosed 模块。
 - **Gradle Wrapper** — `app-mod/gradle-wrapper/` 来自官方 DSH Go 源码树（Apache-2.0）。

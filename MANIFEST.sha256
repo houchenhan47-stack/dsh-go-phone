@@ -247,7 +247,7 @@ c8cbb4a32f34f019fb4f81771ad0d57927844b75521e32e8fa71d3c7d85e9d9b  ./lsp-module/s
 67c9b41d3b66f77fd3591f3d7e60edf4c51ee3ce93bfc26d0db88a0532b7092e  ./lsp-module/src/dshvd/DshVdMain.java
 f9fee2bf77e4d51620c4a4cc0ec58b8feac1d7a5c7388ab46ec685afd88d607b  ./lsp-module/tools/lsql
 e641198817e57b45774e76ce4a9463658be1ad35dc91b76dbfd322abeb4bd918  ./lsp-module/tools/lsql.c
-252306b61ecaa99154dbc222386ee5d34b4ddaa580562f5d4a3f13ea7c095364  ./NOTICE.md
+816cbca89ee71808134e77b548ecb1633e9db439339fa9c143eccb0295df46f0  ./NOTICE.md
 486559947bcbeaf671aa2a0276a1be8cd3d945991e725166bdcdb5ef8ca09d56  ./plugin/assets/icon.svg
 678fb54c24f3f874d54fa7877d9741c17a2ad3447dc5945c8f1542e93b96ee82  ./plugin/client/client.js
 a43c9be427b5bd8668c56c95d871d4dfa9b848b8914c02210c7c3b0722964452  ./plugin/cordis.patch.yml
@@ -262,5 +262,5 @@ a39a013f6ba1de688ca49e796185dd5a0d4999f5de2372e173ad185d317cefab  ./plugin/tests
 8ba29986d074d4e43035779cfcd57e098f5cfc13e7b6137061352fab8b224f16  ./plugin/tests/test-send-file.mjs
 6cfba498021cbea3a45fbeed2d37a3bfdedf6b88a05a38259530fced1fcfe830  ./plugin/tests/test-tunnel.mjs
 5e53175f445f19a2d9c8c02cd1bee10da7359e242be6058e6ec3d992c0eceb70  ./plugin/tests/vdtest.sh
-94ac7b77e0c406caa89211bb72371df11ddc1547e21c83bd89edab3702b2daab  ./README.md
+49f61e3070bea75de0ea4d42ecc7fbca92b3bc575356d6145a2d4fb299d50d3f  ./README.md
 b8f14a498ebb9c15e5e6e6b7f6f85a17728b98790b026a4a9ca068073b60aecb  ./RELEASE_NOTES.md
