@@ -1,0 +1,61 @@
+diff --git a/app/lib/l10n/parts/phone_bridge_en.arb b/app/lib/l10n/parts/phone_bridge_en.arb
+new file mode 100644
+index 000000000..f637cf978
+--- /dev/null
++++ b/app/lib/l10n/parts/phone_bridge_en.arb
+@@ -0,0 +1,55 @@
++{
++  "phoneBridgeTitle": "Phone bridge",
++  "phoneBridgeSubtitle": "Let DSH on the computer run commands on this phone at root, Shizuku/ADB, or app-user level. Switch it off to cut the link at once",
++  "phoneBridgePairCode": "Pairing code",
++  "phoneBridgeTokenUnset": "Not set",
++  "phoneBridgeStatus": "Link status",
++  "phoneBridgePhaseOff": "Off",
++  "phoneBridgePhaseConnecting": "Connecting",
++  "phoneBridgePhaseConnected": "Connected",
++  "phoneBridgePhaseRetrying": "Reconnecting",
++  "phoneBridgePhaseFailed": "Failed",
++  "phoneBridgeAudit": "Recent commands",
++  "phoneBridgeAuditEmpty": "No commands have run yet",
++  "phoneBridgeTokenTitle": "Phone bridge pairing code",
++  "phoneBridgeTokenHint": "Must match the token in the computer's dsh-go-phone plugin",
++  "phoneBridgeTokenInvalid": "The pairing code cannot be empty",
++  "phoneBridgeNoHost": "Set the web address under 远程主机 first",
++  "phoneBridgeDevice": "Device",
++  "phoneBridgeExecCount": "Ran",
++  "phoneBridgeCommands": "{count} commands",
++  "@phoneBridgeCommands": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "phoneBridgeTokenDialogHint": "This pairing code is only for the phone bridge; it is not the web launch token.",
++  "phoneBridgeRootCheck": "Root environment",
++  "phoneBridgeRootInstalled": "su found; commands prefer root",
++  "phoneBridgeRootMissing": "No su found; commands run as the app user",
++  "phoneBridgeRunMode": "Run as",
++  "phoneBridgeRunModeRoot": "root",
++  "phoneBridgeRunModePrivileged": "Shizuku / ADB",
++  "phoneBridgeRunModeUser": "App user",
++  "phoneBridgeTier": "Permission tier",
++  "phoneBridgeTierHint": "The highest permission the bridge may use: root needs su, the second tier needs Shizuku or ADB authorization, and the basic tier runs as the app",
++  "phoneBridgeTierDialogTitle": "Phone bridge permission tier",
++  "phoneBridgeTierAuto": "Auto",
++  "phoneBridgeTierRoot": "Root",
++  "phoneBridgeTierPrivileged": "Shizuku / ADB",
++  "phoneBridgeTierUser": "App user",
++  "phoneBridgeTierAutoHint": "Root when su exists, otherwise Shizuku/ADB when ready, otherwise the app user",
++  "phoneBridgeTierRootHint": "su only; fall back to the best available tier when su is missing or not ready",
++  "phoneBridgeTierPrivilegedHint": "Shizuku or wireless ADB shell, usually uid shell; picking this tier turns that shell capability on and connects it",
++  "phoneBridgeTierUserHint": "Ordinary commands with the app's own permissions only",
++  "phoneBridgeShellPermissionNotice": "Grant ADB / Shizuku access first",
++  "phoneBridgeWsTitle": "Custom WS address",
++  "phoneBridgeWsHint": "Leave empty to derive it from the web address; when publishing, enter the full ws(s) address",
++  "phoneBridgeWsUnset": "Follow the web address",
++  "phoneBridgeWsSet": "Set",
++  "phoneBridgeWsInvalid": "Invalid address; use ws://, wss://, or an http(s) address",
++  "phoneBridgeWsDialogTitle": "Custom WS address",
++  "phoneBridgeWsDialogHint": "e.g. wss://dsh.example.com/dsh-go/phone; leave empty to follow the web address"
++}

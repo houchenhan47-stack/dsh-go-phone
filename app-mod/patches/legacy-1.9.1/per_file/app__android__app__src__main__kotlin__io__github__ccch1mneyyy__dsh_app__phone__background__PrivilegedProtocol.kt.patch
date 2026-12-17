@@ -1,0 +1,17 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedProtocol.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedProtocol.kt
+index 0c7cd669c..926f40d9e 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedProtocol.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedProtocol.kt
+@@ -100,7 +100,12 @@ object Proto {
+     const val OP_PREVIEW = "preview"
+     const val PREVIEW_VERSION = "previewVersion"
+     const val PREVIEW_ENABLED = "previewEnabled"
++    const val PREVIEW_FPS = "previewFps"
++    const val PREVIEW_SHORT_SIDE = "previewShortSide"
++    const val PREVIEW_QUALITY = "previewQuality"
+     const val PREVIEW_AFTER_SEQUENCE = "previewAfterSequence"
++    /** Phone bridge opt-in: keep a public virtual display running while the phone is locked. */
++    const val ALLOW_LOCKED = "allowLocked"
+     const val PREVIEW_STATE = "previewState"
+     const val PREVIEW_GENERATION = "previewGeneration"
+     const val PREVIEW_SEQUENCE = "previewSequence"

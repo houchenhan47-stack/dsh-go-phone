@@ -1,0 +1,126 @@
+diff --git a/app/lib/phone/android_shell_channel.dart b/app/lib/phone/android_shell_channel.dart
+index d4e327c33..7a4c8aac8 100644
+--- a/app/lib/phone/android_shell_channel.dart
++++ b/app/lib/phone/android_shell_channel.dart
+@@ -1,3 +1,5 @@
++import 'dart:convert';
++
+ import 'package:flutter/services.dart';
+ 
+ Map<Object?, Object?> _map(Object? value) => value is Map ? value.cast<Object?, Object?>() : const {};
+@@ -106,6 +108,51 @@ class AndroidShellResult {
+   final String? errorCode;
+ }
+ 
++/// One command run through the Shizuku/ADB shell. [ok] is false when the shell
++/// refused or the transport failed; [stdout]/[stderr] then stay empty.
++class AndroidShellExecResult {
++  const AndroidShellExecResult({
++    required this.ok,
++    this.errorCode,
++    this.exitCode,
++    this.stdout = '',
++    this.stderr = '',
++    this.truncated = false,
++    this.timedOut = false,
++    this.durationMs = 0,
++    this.uid,
++    this.backend,
++  });
++
++  factory AndroidShellExecResult.fromMap(Map<Object?, Object?> value) {
++    final ok = value['ok'] == true;
++    final exit = value['exitCode'];
++    return AndroidShellExecResult(
++      ok: ok,
++      errorCode: _code(value['errorCode']),
++      exitCode: exit is int ? exit : null,
++      stdout: value['stdout'] is String ? value['stdout']! as String : '',
++      stderr: value['stderr'] is String ? value['stderr']! as String : '',
++      truncated: value['truncated'] == true,
++      timedOut: value['timedOut'] == true,
++      durationMs: value['durationMs'] is int ? value['durationMs']! as int : 0,
++      uid: _nonNegativeInt(value['uid']),
++      backend: _code(value['backend']),
++    );
++  }
++
++  final bool ok;
++  final String? errorCode;
++  final int? exitCode;
++  final String stdout;
++  final String stderr;
++  final bool truncated;
++  final bool timedOut;
++  final int durationMs;
++  final int? uid;
++  final String? backend;
++}
++
+ /// Setup only: opening/refreshing never authorizes, connects or runs a command.
+ /// Native reason/exception messages are deliberately not surfaced: they may
+ /// contain pairing input. The UI localizes stable error codes instead.
+@@ -129,6 +176,20 @@ class AndroidShellChannel {
+   Future<AndroidShellResult> configure({required bool enabled, required AndroidShellBackend backend}) =>
+       _result('configureAndroidShell', {'enabled': enabled, 'backend': backend.name});
+ 
++  /// Turns the shell on and connects it for the phone bridge, even while 手机操控
++  /// is off (the bridge is its own opt-in). Returns the status afterwards.
++  Future<AndroidShellStatus> prepareBridgeShell(AndroidShellBackend backend) async {
++    try {
++      final value = await _channel.invokeMethod<Object?>('phoneBridgePrepareShell', {'backend': backend.name});
++      if (value is! Map) return const AndroidShellStatus.unavailable('invalidResponse');
++      return AndroidShellStatus.fromMap(value.cast<Object?, Object?>());
++    } on MissingPluginException {
++      return const AndroidShellStatus.unavailable('nativeUnavailable');
++    } on PlatformException catch (error) {
++      return AndroidShellStatus.unavailable(_code(error.code) ?? 'invalidResponse');
++    }
++  }
++
+   Future<bool> requestPermission() => _bool('androidShellRequestPermission');
+ 
+   Future<AndroidShellResult> startPairing() => _result('androidShellStartPairing');
+@@ -147,6 +208,42 @@ class AndroidShellChannel {
+ 
+   Future<bool> stop() => _bool('androidShellStop');
+ 
++  /// Runs one command through the configured Shizuku/ADB shell. The native side
++  /// applies its own 2048-byte and 60-second bounds.
++  Future<AndroidShellExecResult> execute(String command, {int timeoutMs = 30000}) async {
++    final watch = Stopwatch()..start();
++    final text = command.trim();
++    if (text.isEmpty || utf8.encode(command).length > 2048) {
++      return const AndroidShellExecResult(ok: false, errorCode: 'invalidCommand');
++    }
++    final bounded = timeoutMs.clamp(1000, 60000);
++    try {
++      final value = await _channel.invokeMethod<Object?>('androidShellExecute', {
++        'command': text,
++        'timeoutMs': bounded,
++      });
++      final result = AndroidShellExecResult.fromMap(_map(value));
++      return result.durationMs > 0
++          ? result
++          : AndroidShellExecResult(
++              ok: result.ok,
++              errorCode: result.errorCode,
++              exitCode: result.exitCode,
++              stdout: result.stdout,
++              stderr: result.stderr,
++              truncated: result.truncated,
++              timedOut: result.timedOut,
++              durationMs: watch.elapsedMilliseconds,
++              uid: result.uid,
++              backend: result.backend,
++            );
++    } on MissingPluginException {
++      return const AndroidShellExecResult(ok: false, errorCode: 'nativeUnavailable');
++    } on PlatformException catch (error) {
++      return AndroidShellExecResult(ok: false, errorCode: _code(error.code) ?? 'invalidResponse');
++    }
++  }
++
+   bool _validPort(int? port) => port == null || (port >= 1 && port <= 65535);
+ 
+   Future<AndroidShellResult> _result(String method, [Map<String, Object?>? arguments]) async {

@@ -1,0 +1,121 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhonePlugin.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhonePlugin.kt
+index a8a3fd93a..8655693fd 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhonePlugin.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhonePlugin.kt
+@@ -3,6 +3,7 @@ package io.github.ccch1mneyyy.dsh_app.phone
+ import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
+ import io.github.ccch1mneyyy.dsh_app.R
+ import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundPreview
++import io.github.ccch1mneyyy.dsh_app.phone.bridge.PhoneBridgeScreen
+ import android.app.Activity
+ import android.app.Application
+ import android.content.Context
+@@ -29,6 +30,7 @@ import io.flutter.plugin.common.MethodCall
+ import io.flutter.plugin.common.MethodChannel
+ import io.flutter.plugin.common.PluginRegistry
+ import java.util.concurrent.Executors
++import java.util.concurrent.atomic.AtomicLong
+ 
+ /**
+  * Flutter bridge for phone control: MethodChannel `dsh/phone`, EventChannel `dsh/phone/events`.
+@@ -75,6 +77,21 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
+     private var skillInspection: SkillInspection? = null
+     private var skillSelectionRequest = Any()
+     private val privilegedActions = PrivilegedActionGate()
++    private val bridgeOwner = AtomicLong(9_000_000L)
++    private val bridgeScreen by lazy {
++        PhoneBridgeScreen(
++            context = appContext,
++            background = control.background,
++            shellExec = { command ->
++                val result = control.shell.execute(
++                    bridgeOwner.incrementAndGet(), command, 8_000, { true },
++                ) { _, _ -> Decision.ALLOW_ONCE }
++                if (result["ok"] == true) mapOf("ok" to true, "output" to (result["stdout"] ?: ""))
++                else mapOf("ok" to false, "error" to (result["errorCode"] ?: "shellUnavailable"))
++            },
++            ensureMode = { mode -> control.background.setBackgroundMode(mode) },
++        )
++    }
+ 
+     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+         appContext = binding.applicationContext
+@@ -281,6 +298,21 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
+                     result.success(mapOf("ok" to false, "errorCode" to "disabled"))
+                 } else async(result, shortControl = true) { control.shell.configure(enabled, backend!!) }
+             }
++            // The phone bridge is an independent opt-in: a computer-facing bridge must be
++            // able to use the privileged tier even when 手机操控 itself is off (it cannot be
++            // switched on while the app is attached to a remote Web host). The tier choice
++            // in the bridge settings is the consent; this never grants the OS permission.
++            "phoneBridgePrepareShell" -> {
++                val backend = (call.arguments as? Map<*, *>)?.get("backend") as? String
++                if (backend !in setOf("shizuku", "adb")) {
++                    result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
++                } else async(result, shortControl = true) {
++                    val configured = control.shell.configure(true, backend!!)
++                    if (configured["ok"] != true) configured
++                    else if (configured["ready"] == true) configured
++                    else control.shell.connect()
++                }
++            }
+             "androidShellRequestPermission" -> async(result) { control.shell.requestShizukuPermission() }
+             "androidShellStartPairing" -> async(result) { control.shell.startAdbPairing() }
+             "androidShellPair" -> {
+@@ -299,6 +331,56 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
+                 else async(result) { control.shell.connect(port) }
+             }
+             "androidShellStop" -> { control.shell.cancelAll(); result.success(true) }
++            "androidShellExecute" -> {
++                val args = call.arguments as? Map<*, *>
++                val command = args?.get("command") as? String
++                val timeout = ((args?.get("timeoutMs") as? Number)?.toLong() ?: 30_000L).coerceIn(1_000L, 60_000L)
++                if (command == null || command.isEmpty()) result.success(mapOf("ok" to false, "errorCode" to "invalidArguments"))
++                else async(result) {
++                    control.shell.execute(bridgeOwner.incrementAndGet(), command, timeout, { true }) { _, _ -> Decision.ALLOW_ONCE }
++                }
++            }
++            "phoneBridgeScreenStatus" -> result.success(bridgeScreen.status())
++            "phoneBridgeScreenStart" -> {
++                val args = call.arguments as? Map<*, *>
++                val pkg = args?.get("packageName") as? String
++                val side = (args?.get("shortSide") as? Number)?.toInt() ?: 720
++                val tier = args?.get("tier") as? String ?: ""
++                val backend = args?.get("backend") as? String ?: ""
++                val fps = (args?.get("fps") as? Number)?.toInt() ?: 15
++                val previewSide = (args?.get("previewShortSide") as? Number)?.toInt() ?: side
++                val quality = (args?.get("quality") as? Number)?.toInt() ?: 65
++                if (pkg == null) result.success(mapOf("ok" to false, "error" to "invalidArguments"))
++                else async(result) { bridgeScreen.start(pkg, side, tier, backend, fps, previewSide, quality) }
++            }
++            "phoneBridgeScreenStop" -> async(result) { bridgeScreen.stop() }
++            "phoneBridgeScreenFrame" -> {
++                val after = (call.argument<Any?>("after") as? Number)?.toLong() ?: -1L
++                async(result) { bridgeScreen.frame(after) }
++            }
++            "phoneBridgeScreenInput" -> {
++                val args = call.arguments as? Map<*, *>
++                val action = args?.get("action") as? String
++                if (action == null) result.success(mapOf("ok" to false, "error" to "invalidArguments"))
++                else {
++                    fun num(key: String) = (args[key] as? Number)?.toDouble()
++                    val x = num("x"); val y = num("y"); val x2 = num("x2"); val y2 = num("y2")
++                    val duration = (args["durationMs"] as? Number)?.toInt()
++                    val key = args["key"] as? String
++                    val text = args["text"] as? String
++                    async(result) { bridgeScreen.input(action, x, y, x2, y2, duration, key, text) }
++                }
++            }
++            "phoneBridgeScreenTouch" -> {
++                val args = call.arguments as? Map<*, *>
++                val input = args?.get("input") as? String
++                if (input == null) result.success(mapOf("ok" to false, "error" to "invalidArguments"))
++                else {
++                    val x = (args["x"] as? Number)?.toDouble() ?: 0.0
++                    val y = (args["y"] as? Number)?.toDouble() ?: 0.0
++                    async(result, shortControl = true) { bridgeScreen.touch(input, x, y) }
++                }
++            }
+             "acknowledgeTaskInterruption" -> async(result) {
+                 (call.argument<Any?>("batchToken") as? String)?.let(control::acknowledgeTaskInterruption) == true
+             }

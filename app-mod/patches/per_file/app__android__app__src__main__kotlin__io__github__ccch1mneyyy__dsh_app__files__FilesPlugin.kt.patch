@@ -1,0 +1,163 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/FilesPlugin.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/FilesPlugin.kt
+index 950077537..4e646bcd5 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/FilesPlugin.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/files/FilesPlugin.kt
+@@ -98,6 +98,7 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
+             "listOutputs" -> background(result) { listOutputs(call.argument<Int>("depth") ?: 3) }
+             "open" -> open(call, result)
+             "saveToDownloads" -> save(call, result)
++            "saveToPath" -> saveToPath(call, result)
+             "pdfInfo" -> pdf(result) { info(call.argument<String>("path") ?: "") }
+             "pdfPage" -> pdf(result) {
+                 render(call.argument<String>("path") ?: "", call.argument<Int>("page") ?: 0, call.argument<Int>("width") ?: 1080)
+@@ -169,6 +170,150 @@ class FilesPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
+         saveOrAsk(file, name, mime, result, asked = false)
+     }
+ 
++    /**
++     * Save to a caller-chosen phone path. `/sdcard/...`, `/storage/emulated/0/...`
++     * and relative paths are written to shared storage (directly when All files
++     * access is granted, otherwise through MediaStore on Android 10+). Other
++     * absolute paths are tried directly as the app user.
++     */
++    private fun saveToPath(call: MethodCall, result: MethodChannel.Result) {
++        val file = File(call.argument<String>("path") ?: "")
++        if (!file.isFile) return result.error("missing", "no such file", null)
++        val name = safeName(call.argument<String>("name") ?: file.name)
++        val mime = mimeOf(call.argument<String>("mime"), name)
++        val dest = (call.argument<String>("dest") ?: "").trim()
++        if (dest.isEmpty()) return save(call, result)
++        thread(name = "dsh-files", isDaemon = true) {
++            val outcome = runCatching { saveToChosenPath(file, name, mime, dest) }
++            main.post {
++                outcome.fold(
++                    onSuccess = { result.success(it) },
++                    onFailure = { fail(result, it) },
++                )
++            }
++        }
++    }
++
++    private fun saveToChosenPath(file: File, name: String, mime: String, rawDest: String): String {
++        val normalized = rawDest.replace('\\', '/').trim()
++        if (normalized.isEmpty()) throw FilesError("invalid-dest", "empty destination")
++        val sharedPrefixes = listOf("/storage/emulated/0/", "/sdcard/", "/mnt/sdcard/", "/storage/self/primary/")
++        var relative: String? = null
++        for (prefix in sharedPrefixes) {
++            if (normalized.startsWith(prefix)) { relative = normalized.removePrefix(prefix); break }
++        }
++        if (normalized == "/sdcard" || normalized == "/storage/emulated/0" || normalized == "/mnt/sdcard" || normalized == "/storage/self/primary") relative = ""
++        if (relative == null && !normalized.startsWith("/")) relative = normalized
++        if (relative != null) return saveShared(file, name, mime, relative)
++        var target = File(normalized)
++        if (normalized.endsWith("/") || target.isDirectory) target = File(target, name)
++        val parent = target.parentFile ?: throw FilesError("invalid-dest", "no parent directory: $normalized")
++        if (!parent.exists() && !parent.mkdirs()) throw FilesError("permission", "cannot create directory ${parent.absolutePath}")
++        val temp = File(parent, ".${target.name}.${System.nanoTime()}.part")
++        try {
++            file.inputStream().use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
++            if (!temp.renameTo(target)) {
++                temp.copyTo(target, overwrite = true)
++                temp.delete()
++            }
++        } catch (e: Exception) {
++            temp.delete()
++            throw e
++        }
++        return target.absolutePath
++    }
++
++    private fun saveShared(file: File, name: String, mime: String, rawRelative: String): String {
++        var relative = rawRelative.trim().trimStart('/')
++        if (relative.isEmpty() || rawRelative.endsWith("/")) relative = if (relative.isEmpty()) name else "$relative$name"
++        val parts = relative.split('/').filter { it.isNotEmpty() && it != "." }
++        if (parts.isEmpty() || parts.any { it == ".." }) throw FilesError("invalid-dest", "invalid path: $rawRelative")
++        val joined = parts.joinToString("/")
++        val direct = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
++            && (Environment.isExternalStorageManager() || canWriteShared())
++        if (direct) {
++            val target = File(Environment.getExternalStorageDirectory(), joined)
++            val parent = target.parentFile ?: throw FilesError("invalid-dest", "invalid path: $joined")
++            if (!parent.exists() && !parent.mkdirs()) throw FilesError("permission", "cannot create directory ${parent.absolutePath}")
++            val temp = File(parent, ".${target.name}.${System.nanoTime()}.part")
++            try {
++                file.inputStream().use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
++                if (!temp.renameTo(target)) {
++                    temp.copyTo(target, overwrite = true)
++                    temp.delete()
++                }
++            } catch (e: Exception) {
++                temp.delete()
++                throw e
++            }
++            MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mime), null)
++            return "/sdcard/$joined"
++        }
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return saveSharedMediaStore(file, mime, parts)
++        if (!canWriteShared()) throw FilesError("permission", "storage permission denied")
++        val target = File(Environment.getExternalStorageDirectory(), joined)
++        val parent = target.parentFile ?: throw FilesError("invalid-dest", "invalid path: $joined")
++        if (!parent.exists() && !parent.mkdirs()) throw FilesError("permission", "cannot create directory ${parent.absolutePath}")
++        val temp = File(parent, ".${target.name}.${System.nanoTime()}.part")
++        file.inputStream().use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
++        if (!temp.renameTo(target)) { temp.copyTo(target, overwrite = true); temp.delete() }
++        MediaScannerConnection.scanFile(context, arrayOf(target.absolutePath), arrayOf(mime), null)
++        return "/sdcard/$joined"
++    }
++
++    private fun saveSharedMediaStore(file: File, mime: String, parts: List<String>): String {
++        val top = parts[0].lowercase()
++        val fileName = parts.last()
++        val dirParts = parts.dropLast(1)
++        val collection: Uri
++        val relativePath: String
++        when (top) {
++            Environment.DIRECTORY_DOWNLOADS.lowercase() -> {
++                collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
++                relativePath = (dirParts.ifEmpty { listOf(Environment.DIRECTORY_DOWNLOADS) }).joinToString("/") + "/"
++            }
++            Environment.DIRECTORY_DCIM.lowercase(), Environment.DIRECTORY_PICTURES.lowercase() -> {
++                collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
++                relativePath = (dirParts.ifEmpty { listOf(top) }).joinToString("/") + "/"
++            }
++            Environment.DIRECTORY_MOVIES.lowercase() -> {
++                collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
++                relativePath = (dirParts.ifEmpty { listOf(Environment.DIRECTORY_MOVIES) }).joinToString("/") + "/"
++            }
++            Environment.DIRECTORY_MUSIC.lowercase() -> {
++                collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
++                relativePath = (dirParts.ifEmpty { listOf(Environment.DIRECTORY_MUSIC) }).joinToString("/") + "/"
++            }
++            else -> {
++                collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
++                relativePath = (if (dirParts.isEmpty()) listOf(top) else dirParts).joinToString("/") + "/"
++            }
++        }
++        val resolver = context.contentResolver
++        val values = ContentValues().apply {
++            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
++            put(MediaStore.MediaColumns.MIME_TYPE, mime)
++            put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
++            put(MediaStore.MediaColumns.IS_PENDING, 1)
++        }
++        val uri = resolver.insert(collection, values) ?: throw IOException("MediaStore refused the file")
++        try {
++            resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
++                ?: throw IOException("cannot write $uri")
++            if (resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null) <= 0) {
++                throw IOException("cannot publish file")
++            }
++        } catch (e: Exception) {
++            resolver.delete(uri, null, null)
++            throw e
++        }
++        val shown = resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use {
++            if (it.moveToFirst()) it.getString(0) else null
++        } ?: fileName
++        val dir = relativePath.trimEnd('/')
++        return "/sdcard/$dir/$shown"
++    }
++
+     /**
+      * Saves on a worker thread. Android 8–9 need the storage permission for the
+      * public Downloads directory, so it is asked for first; on 10+ it is asked

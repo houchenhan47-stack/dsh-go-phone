@@ -1,0 +1,209 @@
+diff --git a/app/lib/l10n/gen/app_localizations_zh.dart b/app/lib/l10n/gen/app_localizations_zh.dart
+index df86ac02a..738da552f 100644
+--- a/app/lib/l10n/gen/app_localizations_zh.dart
++++ b/app/lib/l10n/gen/app_localizations_zh.dart
+@@ -16589,6 +16589,146 @@ class L10nZh extends L10n {
+   String get phonePrivilegedRootRiskBody =>
+       'Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。';
+ 
++  @override
++  String get phoneBridgeTitle => '手机桥';
++
++  @override
++  String get phoneBridgeSubtitle => '让电脑上的 DSH 在这台手机上执行命令，可选 root、Shizuku/ADB 或普通应用权限。关掉开关就立刻断开';
++
++  @override
++  String get phoneBridgePairCode => '配对码';
++
++  @override
++  String get phoneBridgeTokenUnset => '未填写';
++
++  @override
++  String get phoneBridgeStatus => '连接状态';
++
++  @override
++  String get phoneBridgePhaseOff => '已关闭';
++
++  @override
++  String get phoneBridgePhaseConnecting => '正在连接';
++
++  @override
++  String get phoneBridgePhaseConnected => '已连接';
++
++  @override
++  String get phoneBridgePhaseRetrying => '正在重连';
++
++  @override
++  String get phoneBridgePhaseFailed => '连接失败';
++
++  @override
++  String get phoneBridgeAudit => '最近执行的命令';
++
++  @override
++  String get phoneBridgeAuditEmpty => '还没有执行过命令';
++
++  @override
++  String get phoneBridgeTokenTitle => '手机桥配对码';
++
++  @override
++  String get phoneBridgeTokenHint => '与电脑端 DSH 插件 dsh-go-phone 配置的 token 一致';
++
++  @override
++  String get phoneBridgeTokenInvalid => '配对码不能为空';
++
++  @override
++  String get phoneBridgeNoHost => '先在远程主机里填网页版链接';
++
++  @override
++  String get phoneBridgeDevice => '设备';
++
++  @override
++  String get phoneBridgeExecCount => '已执行';
++
++  @override
++  String phoneBridgeCommands(int count) {
++    return '$count 条命令';
++  }
++
++  @override
++  String get phoneBridgeTokenDialogHint => '这个配对码只用于手机桥，和网页版启动令牌不是同一个。';
++
++  @override
++  String get phoneBridgeRootCheck => 'Root 环境';
++
++  @override
++  String get phoneBridgeRootInstalled => '检测到 su，命令优先以 root 执行';
++
++  @override
++  String get phoneBridgeRootMissing => '未检测到 su，命令以普通应用权限执行';
++
++  @override
++  String get phoneBridgeRunMode => '执行身份';
++
++  @override
++  String get phoneBridgeRunModeRoot => 'root';
++
++  @override
++  String get phoneBridgeRunModePrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeRunModeUser => '普通用户';
++
++  @override
++  String get phoneBridgeTier => '权限档位';
++
++  @override
++  String get phoneBridgeTierHint => '选择手机桥可用的最高权限；root 需要 su，第二档需要 Shizuku 或 ADB 授权，普通档只能以应用身份运行';
++
++  @override
++  String get phoneBridgeTierDialogTitle => '手机桥权限档位';
++
++  @override
++  String get phoneBridgeTierAuto => '自动';
++
++  @override
++  String get phoneBridgeTierRoot => 'Root';
++
++  @override
++  String get phoneBridgeTierPrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeTierUser => '普通用户';
++
++  @override
++  String get phoneBridgeTierAutoHint => '有 su 时用 root，否则在 Shizuku/ADB 就绪时用它，最后回退普通用户';
++
++  @override
++  String get phoneBridgeTierRootHint => '只用 su；手机没有 su 或未就绪时自动降级到可用档位';
++
++  @override
++  String get phoneBridgeTierPrivilegedHint => '走 Shizuku 或无线 ADB 的 shell，uid 通常是 shell；选择这一档会自动开启并连接该 shell 能力';
++
++  @override
++  String get phoneBridgeTierUserHint => '只能以 App 自身权限执行普通命令';
++
++  @override
++  String get phoneBridgeShellPermissionNotice => '需授权 ADB / Shizuku 权限';
++
++  @override
++  String get phoneBridgeWsTitle => '自定义 WS 地址';
++
++  @override
++  String get phoneBridgeWsHint => '留空则从网页版链接推导；发布给别人用时填写完整 ws(s) 地址';
++
++  @override
++  String get phoneBridgeWsUnset => '跟随网页版链接';
++
++  @override
++  String get phoneBridgeWsSet => '已设置';
++
++  @override
++  String get phoneBridgeWsInvalid => '地址无效，需要 ws://、wss:// 或 http(s) 地址';
++
++  @override
++  String get phoneBridgeWsDialogTitle => '自定义 WS 地址';
++
++  @override
++  String get phoneBridgeWsDialogHint => '例如 wss://dsh.example.com/dsh-go/phone；留空表示跟随网页版链接';
++
+   @override
+   String phoneKeepTitle(String mode) {
+     String _temp0 = intl.Intl.selectLogic(mode, {
+@@ -25634,6 +25774,11 @@ class L10nZh extends L10n {
+   @override
+   String get statePasteFailed => '读不到剪贴板，请重试或手动输入';
+ 
++  @override
++  String stateHostWebLabel(String name) {
++    return '$name · 网页';
++  }
++
+   @override
+   String get systemActionsTitle => '系统操作';
+ 
+@@ -32757,6 +32902,45 @@ class L10nZh extends L10n {
+   @override
+   String get webTargetTabMissing => '没找到这个标签页，可能它的插件没开';
+ 
++  @override
++  String get webCustomLinkTitle => '网页版链接';
++
++  @override
++  String get webCustomLinkRowHint => '输入任意网页版地址，直接在本 App 打开';
++
++  @override
++  String get webCustomLinkField => '网页版地址';
++
++  @override
++  String get webCustomLinkDialogHint => '粘贴 DSH 网页版地址，可带 ?token=…。地址只保存在本机。';
++
++  @override
++  String get webCustomLinkOpen => '打开';
++
++  @override
++  String get webCustomLinkInvalid => '地址无效，需要以 http:// 或 https:// 开头';
++
++  @override
++  String get webCustomLinkKeywords => '网址,链接,网页,地址,url,自定义';
++
++  @override
++  String get webHostNoToken => '地址里没有 token：请在链接末尾加上 ?token=…';
++
++  @override
++  String get webHostSwitcher => '网页主机';
++
++  @override
++  String get webHostSwitcherHint => '直接连接你填写的 DSH 网页版地址';
++
++  @override
++  String get webHostConnect => '保存并连接';
++
++  @override
++  String get remoteCustomWebTitle => '自定义 Web UI 地址';
++
++  @override
++  String get remoteCustomWebHint => '填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。';
++
+   @override
+   String get workshopTitle => '创意工坊';
+ 

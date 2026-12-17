@@ -1,0 +1,21 @@
+diff --git a/app/android/gradle.properties b/app/android/gradle.properties
+index 4fbca9ee7..7f21cc839 100644
+--- a/app/android/gradle.properties
++++ b/app/android/gradle.properties
+@@ -1,12 +1,13 @@
+-org.gradle.jvmargs=-Xmx2560m -XX:MaxMetaspaceSize=768m -XX:ReservedCodeCacheSize=256m -XX:+HeapDumpOnOutOfMemoryError
+-org.gradle.parallel=true
++org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m -XX:ReservedCodeCacheSize=192m
++org.gradle.parallel=false
+ org.gradle.caching=true
+ android.useAndroidX=true
+ # This newDsl flag was added by the Flutter template
+ android.newDsl=false
+ # This builtInKotlin flag was added by the Flutter template
+ android.builtInKotlin=false
+-kotlin.daemon.jvmargs=-Xmx1g
++kotlin.daemon.jvmargs=-Xmx1792m
++org.gradle.workers.max=2
+ # Flutter's plugin otherwise fills defaultConfig's abiFilters with every ABI it
+ # supports, and a flavor's filter only adds to that: the arm64 APK carried
+ # armeabi-v7a and x86_64 plugin libraries with no Flutter engine beside them.

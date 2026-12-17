@@ -1,0 +1,28 @@
+diff --git a/app/lib/state/read_list_identity.dart b/app/lib/state/read_list_identity.dart
+index 64b54bfd0..f7054c2f9 100644
+--- a/app/lib/state/read_list_identity.dart
++++ b/app/lib/state/read_list_identity.dart
+@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:path_provider/path_provider.dart';
+ 
+ import '../runtime/local_paths.dart';
++import '../remote/web/web_host_target.dart';
+ import '../runtime/runtime_bridge.dart';
+ import '../runtime/runtime_state.dart';
+ import 'account_state.dart';
+@@ -218,6 +219,15 @@ final readListIdentityProvider = Provider<ReadListIdentity?>((ref) {
+       if ((connection?.workingDirectory?.length ?? 0) > 4096) return null;
+       final resolved = ref.watch(_resolvedDirectoriesProvider).observe(config.digest, connection);
+       return ReadListIdentity.of([config.digest, resolved]);
++    case HostKind.web:
++      final target = WebHostTarget.parse(ref.watch(settingsProvider.select((s) => s.customWebUrl)));
++      if (target == null) return null;
++      return ReadListIdentity.of([
++        'web',
++        target.baseUri.toString(),
++        target.token.hashCode.toString(),
++        epoch,
++      ]);
+     case HostKind.relay:
+       final account = ref.watch(relayAccountProvider);
+       if (account.isLoading || account.hasError) return null;

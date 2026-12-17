@@ -1,0 +1,39 @@
+diff --git a/app/lib/ui/phone/android_shell_page.dart b/app/lib/ui/phone/android_shell_page.dart
+index 4fdac30bb..f0c1606df 100644
+--- a/app/lib/ui/phone/android_shell_page.dart
++++ b/app/lib/ui/phone/android_shell_page.dart
+@@ -44,7 +44,10 @@ String androidShellErrorText(L10n l10n, String code) => switch (code) {
+ 
+ /// Setup is separate from screen control; only its master switch gates enabling.
+ class AndroidShellPage extends ConsumerStatefulWidget {
+-  const AndroidShellPage({super.key});
++  const AndroidShellPage({super.key, this.notice});
++
++  /// Optional grey bottom notice shown once the page opens.
++  final String? notice;
+ 
+   @override
+   ConsumerState<AndroidShellPage> createState() => _AndroidShellPageState();
+@@ -73,6 +76,22 @@ class _AndroidShellPageState extends ConsumerState<AndroidShellPage> {
+       },
+     );
+     unawaited(_refresh());
++    final notice = widget.notice;
++    if (notice != null) {
++      WidgetsBinding.instance.addPostFrameCallback((_) {
++        if (!mounted) return;
++        final messenger = ScaffoldMessenger.maybeOf(context);
++        messenger?.hideCurrentSnackBar();
++        messenger?.showSnackBar(
++          SnackBar(
++            content: Text(notice, style: const TextStyle(color: Colors.white)),
++            backgroundColor: Colors.grey.shade700,
++            behavior: SnackBarBehavior.floating,
++            duration: const Duration(seconds: 4),
++          ),
++        );
++      });
++    }
+   }
+ 
+   @override

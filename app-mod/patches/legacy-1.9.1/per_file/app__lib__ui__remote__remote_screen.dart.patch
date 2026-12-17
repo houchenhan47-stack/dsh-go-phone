@@ -1,0 +1,374 @@
+diff --git a/app/lib/ui/remote/remote_screen.dart b/app/lib/ui/remote/remote_screen.dart
+index 4efa76c3f..e2385a456 100644
+--- a/app/lib/ui/remote/remote_screen.dart
++++ b/app/lib/ui/remote/remote_screen.dart
+@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ 
+ import '../../l10n/l10n.dart';
++import '../../phone/android_shell_channel.dart';
++import '../../remote/phone/phone_bridge.dart';
+ import '../../remote/relay/relay_backend.dart';
++import '../../remote/web/web_host_target.dart';
+ import '../../runtime/local_footprint.dart';
+ import '../../runtime/runtime_state.dart';
+ import '../../state/account_api.dart' show AccountProfile;
+@@ -13,6 +16,8 @@ import '../../state/app_info.dart';
+ import '../../state/connection_state.dart';
+ import '../../state/device_hub_state.dart';
+ import '../../state/hosts_state.dart';
++import '../../state/phone_bridge_state.dart';
++import '../../state/settings_state.dart';
+ import '../account/account_widgets.dart' show AccountAvatar;
+ import '../common/app_dialog.dart';
+ import '../common/ask_ai.dart';
+@@ -22,8 +27,11 @@ import '../settings/settings_widgets.dart';
+ import '../shell/page_frame.dart';
+ import '../theme/app_icons.dart';
+ import '../theme/theme.dart';
++import '../phone/android_shell_page.dart';
++import '../web/custom_web_link.dart';
+ import '../web/web_view_page.dart';
+ import 'devices_page.dart';
++import 'phone_bridge_page.dart';
+ import 'host_key_dialog.dart';
+ import 'host_status.dart';
+ import 'link_progress.dart';
+@@ -134,12 +142,210 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+     if (nothingHere && ref.read(activeHostProvider).isLocal) await _use(HostRef.ssh(saved.id));
+   }
+ 
++  /// The phone bridge's pairing code: the token the computer's dsh-go-phone
++  /// plugin was configured with. Kept apart from the web launch token.
++  Future<void> _editPhoneBridgeToken() async {
++    final l10n = context.l10n;
++    final controller = TextEditingController(text: ref.read(settingsProvider).phoneBridgeToken);
++    String? error;
++    final raw = await showDialog<String>(
++      context: context,
++      builder: (dialogContext) => StatefulBuilder(
++        builder: (context, setState) {
++          void submit() {
++            final text = controller.text.trim();
++            if (text.isEmpty) {
++              setState(() => error = l10n.phoneBridgeTokenInvalid);
++              return;
++            }
++            Navigator.pop(dialogContext, text);
++          }
++
++          return AlertDialog(
++            title: Text(l10n.phoneBridgeTokenTitle),
++            content: Column(
++              mainAxisSize: MainAxisSize.min,
++              crossAxisAlignment: CrossAxisAlignment.stretch,
++              children: [
++                TextField(
++                  controller: controller,
++                  autofocus: true,
++                  autocorrect: false,
++                  enableSuggestions: false,
++                  textInputAction: TextInputAction.done,
++                  onSubmitted: (_) => submit(),
++                  onChanged: (_) {
++                    if (error != null) setState(() => error = null);
++                  },
++                  decoration: InputDecoration(
++                    labelText: l10n.phoneBridgePairCode,
++                    hintText: l10n.phoneBridgeTokenHint,
++                    errorText: error,
++                  ),
++                ),
++                const SizedBox(height: 12),
++                Text(l10n.phoneBridgeTokenDialogHint, style: Theme.of(context).textTheme.bodySmall),
++              ],
++            ),
++            actions: [
++              TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.commonCancel)),
++              FilledButton(onPressed: submit, child: Text(l10n.commonSave)),
++            ],
++          );
++        },
++      ),
++    );
++    if (raw == null) return;
++    await ref.read(phoneBridgeProvider.notifier).setToken(raw);
++  }
++
++  String _tierLabel(L10n l10n, PhoneBridgeTier tier) => switch (tier) {
++    PhoneBridgeTier.auto => l10n.phoneBridgeTierAuto,
++    PhoneBridgeTier.root => l10n.phoneBridgeTierRoot,
++    PhoneBridgeTier.privileged => l10n.phoneBridgeTierPrivileged,
++    PhoneBridgeTier.user => l10n.phoneBridgeTierUser,
++  };
++
++  String _tierHint(L10n l10n, PhoneBridgeTier tier) => switch (tier) {
++    PhoneBridgeTier.auto => l10n.phoneBridgeTierAutoHint,
++    PhoneBridgeTier.root => l10n.phoneBridgeTierRootHint,
++    PhoneBridgeTier.privileged => l10n.phoneBridgeTierPrivilegedHint,
++    PhoneBridgeTier.user => l10n.phoneBridgeTierUserHint,
++  };
++
++  /// Which permission identity the bridge may borrow: root, Shizuku/ADB, or
++  /// only this app's own user.
++  Future<void> _editPhoneBridgeTier() async {
++    final l10n = context.l10n;
++    final current = ref.read(settingsProvider).phoneBridgeTier;
++    final picked = await showDialog<PhoneBridgeTier>(
++      context: context,
++      builder: (dialogContext) => SimpleDialog(
++        title: Text(l10n.phoneBridgeTierDialogTitle),
++        children: [
++          for (final tier in PhoneBridgeTier.values)
++            SimpleDialogOption(
++              onPressed: () => Navigator.pop(dialogContext, tier),
++              child: Row(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Icon(
++                    tier == current ? AppIcons.verified : AppIcons.permissions,
++                    size: 20,
++                    color: tier == current ? Theme.of(context).colorScheme.primary : null,
++                  ),
++                  const SizedBox(width: 12),
++                  Expanded(
++                    child: Column(
++                      crossAxisAlignment: CrossAxisAlignment.start,
++                      children: [
++                        Text(_tierLabel(l10n, tier), style: Theme.of(context).textTheme.bodyLarge),
++                        const SizedBox(height: 2),
++                        Text(_tierHint(l10n, tier), style: Theme.of(context).textTheme.bodySmall),
++                      ],
++                    ),
++                  ),
++                ],
++              ),
++            ),
++        ],
++      ),
++    );
++    if (picked == null || picked == current) return;
++    if (picked == PhoneBridgeTier.privileged) {
++      final before = await const AndroidShellChannel().status();
++      if (!_shellHasPrivilegedSource(before)) {
++        if (!mounted) return;
++        final navigator = Navigator.of(context);
++        unawaited(
++          navigator
++              .push<void>(
++                MaterialPageRoute<void>(
++                  builder: (_) => AndroidShellPage(notice: l10n.phoneBridgeShellPermissionNotice),
++                ),
++              )
++              .then((_) async {
++                if (!mounted) return;
++                final after = await const AndroidShellChannel().status();
++                if (!mounted || !_shellHasPrivilegedSource(after)) return;
++                await ref.read(phoneBridgeProvider.notifier).setTier(PhoneBridgeTier.privileged);
++              }),
++        );
++        return;
++      }
++    }
++    await ref.read(phoneBridgeProvider.notifier).setTier(picked);
++  }
++
++  bool _shellHasPrivilegedSource(AndroidShellStatus shell) =>
++      shell.supported && ((shell.shizuku.running && shell.shizuku.granted) || shell.adb.paired);
++
++  /// Optional full WS address, for a published plugin pointed at another host.
++  Future<void> _editPhoneBridgeWsUrl() async {
++    final l10n = context.l10n;
++    final controller = TextEditingController(text: ref.read(settingsProvider).phoneBridgeWsUrl);
++    String? error;
++    final raw = await showDialog<String>(
++      context: context,
++      builder: (dialogContext) => StatefulBuilder(
++        builder: (context, setState) {
++          void submit() {
++            final text = controller.text.trim();
++            if (text.isNotEmpty && phoneBridgeEndpoint('', customWsUrl: text) == null) {
++              setState(() => error = l10n.phoneBridgeWsInvalid);
++              return;
++            }
++            Navigator.pop(dialogContext, text);
++          }
++
++          return AlertDialog(
++            title: Text(l10n.phoneBridgeWsDialogTitle),
++            content: Column(
++              mainAxisSize: MainAxisSize.min,
++              crossAxisAlignment: CrossAxisAlignment.stretch,
++              children: [
++                TextField(
++                  controller: controller,
++                  autofocus: true,
++                  autocorrect: false,
++                  enableSuggestions: false,
++                  keyboardType: TextInputType.url,
++                  textInputAction: TextInputAction.done,
++                  onSubmitted: (_) => submit(),
++                  onChanged: (_) {
++                    if (error != null) setState(() => error = null);
++                  },
++                  decoration: InputDecoration(
++                    labelText: l10n.phoneBridgeWsTitle,
++                    hintText: l10n.phoneBridgeWsDialogHint,
++                    errorText: error,
++                  ),
++                ),
++              ],
++            ),
++            actions: [
++              TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.commonCancel)),
++              FilledButton(onPressed: submit, child: Text(l10n.commonSave)),
++            ],
++          );
++        },
++      ),
++    );
++    if (raw == null) return;
++    await ref.read(phoneBridgeProvider.notifier).setWsUrl(raw);
++  }
++
+   @override
+   Widget build(BuildContext context) {
+     final l10n = context.l10n;
+     final ssh = ref.watch(hostsProvider.select((s) => s.ssh));
+     final readFailed = ref.watch(hostsProvider.select((s) => s.readError != null));
+     final active = ref.watch(activeHostProvider);
++    final webTarget = WebHostTarget.parse(ref.watch(settingsProvider).customWebUrl);
++    final bridge = ref.watch(phoneBridgeProvider).status;
++    final phoneToken = ref.watch(settingsProvider.select((s) => s.phoneBridgeToken));
++    final phoneTier = ref.watch(settingsProvider.select((s) => s.phoneBridgeTier));
++    final phoneWsUrl = ref.watch(settingsProvider.select((s) => s.phoneBridgeWsUrl));
+     final (signedIn, refreshing) = ref.watch(
+       relayAccountProvider.select((a) => (a.value?.signedIn ?? false, a.value?.refreshing ?? false)),
+     );
+@@ -188,11 +394,86 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+             ),
+           ],
+         ),
++        SettingsSection(
++          title: l10n.remoteCustomWebTitle,
++          footer: Text(l10n.remoteCustomWebHint),
++          children: [
++            if (webTarget != null)
++              _WebHostRow(
++                target: webTarget,
++                active: active == HostRef.web,
++                onTap: () => unawaited(_use(HostRef.web)),
++                onEdit: () => unawaited(openCustomWebLink(context, ref)),
++              )
++            else
++              SettingsTile(
++                icon: AppIcons.webApp,
++                tinted: false,
++                title: l10n.webCustomLinkTitle,
++                subtitle: l10n.webCustomLinkRowHint,
++                onTap: () => unawaited(openCustomWebLink(context, ref)),
++              ),
++          ],
++        ),
++        SettingsSection(
++          title: l10n.phoneBridgeTitle,
++          footer: Text(l10n.phoneBridgeSubtitle),
++          children: [
++            SettingsSwitchTile(
++              key: const ValueKey('phone-bridge-enabled'),
++              icon: AppIcons.command,
++              title: l10n.phoneBridgeTitle,
++              subtitle: l10n.phoneBridgeSubtitle,
++              value: bridge.phase != PhoneBridgePhase.off,
++              onChanged: (value) => unawaited(ref.read(phoneBridgeProvider.notifier).setEnabled(value)),
++            ),
++            SettingsTile(
++              key: const ValueKey('phone-bridge-token'),
++              icon: AppIcons.lock,
++              tinted: false,
++              title: l10n.phoneBridgePairCode,
++              subtitle: l10n.phoneBridgeTokenHint,
++              value: Text(phoneToken.isEmpty ? l10n.phoneBridgeTokenUnset : '••••••'),
++              onTap: () => unawaited(_editPhoneBridgeToken()),
++            ),
++            SettingsTile(
++              key: const ValueKey('phone-bridge-tier'),
++              icon: AppIcons.permissions,
++              tinted: false,
++              title: l10n.phoneBridgeTier,
++              subtitle: _tierHint(l10n, phoneTier),
++              value: Text(_tierLabel(l10n, phoneTier)),
++              onTap: () => unawaited(_editPhoneBridgeTier()),
++            ),
++            SettingsTile(
++              key: const ValueKey('phone-bridge-ws'),
++              icon: AppIcons.link,
++              tinted: false,
++              title: l10n.phoneBridgeWsTitle,
++              subtitle: l10n.phoneBridgeWsHint,
++              value: Text(phoneWsUrl.isEmpty ? l10n.phoneBridgeWsUnset : l10n.phoneBridgeWsSet),
++              onTap: () => unawaited(_editPhoneBridgeWsUrl()),
++            ),
++            if (bridge.phase != PhoneBridgePhase.off)
++              SettingsTile(
++                key: const ValueKey('phone-bridge-status'),
++                icon: AppIcons.terminal,
++                tinted: false,
++                title: phoneBridgePhaseLabel(l10n, bridge.phase),
++                subtitle: bridge.detail.isNotEmpty
++                    ? bridge.detail
++                    : bridge.live && bridge.deviceName.isNotEmpty
++                    ? bridge.deviceName
++                    : l10n.phoneBridgeNoHost,
++                onTap: () => push(const PhoneBridgePage()),
++              ),
++          ],
++        ),
+         SettingsSection(
+           title: l10n.remoteConnectionSettings,
+           children: [
+             // Only meaningful once there is a host to come back to.
+-            if (ssh.isNotEmpty || signedIn)
++            if (ssh.isNotEmpty || signedIn || webTarget != null)
+               SettingsSwitchTile(
+                 key: const ValueKey('remote-auto-connect'),
+                 spot: Spots.remoteAutoConnect,
+@@ -536,6 +817,38 @@ class _SshRow extends ConsumerWidget {
+   }
+ }
+ 
++class _WebHostRow extends ConsumerWidget {
++  const _WebHostRow({required this.target, required this.active, required this.onTap, required this.onEdit});
++
++  final WebHostTarget target;
++  final bool active;
++  final VoidCallback onTap;
++  final VoidCallback onEdit;
++
++  @override
++  Widget build(BuildContext context, WidgetRef ref) {
++    final l10n = context.l10n;
++    final view = active ? watchHostStatus(ref, HostRef.web) : null;
++    return Semantics(
++      selected: active,
++      inMutuallyExclusiveGroup: true,
++      child: SettingsTile(
++        icon: hostKindIcon(HostKind.web),
++        tinted: false,
++        title: l10n.webHostSwitcher,
++        subtitle: target.baseUri.host,
++        onTap: onTap,
++        value: view == null ? null : _HostState(view),
++        trailing: _EdgeIconButton(
++          icon: const Icon(AppIcons.configure, size: 20),
++          tooltip: l10n.commonEdit,
++          onPressed: onEdit,
++        ),
++      ),
++    );
++  }
++}
++
+ // ── DSH Remote hosts ─────────────────────────────────────────────────────────
+ 
+ /// The signed-in account's hosts (the account itself is [_AccountCard]).

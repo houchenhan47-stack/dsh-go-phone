@@ -1,0 +1,2708 @@
+diff --git a/README.md b/README.md
+index b4a0acc..c9269ee 100644
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,8 @@
+ # dsh-go-phone
+ 
+ DSH 的「手机桥」插件：电脑上的 DSH 通过自己的网页服务器直连一台安卓手机，
+-在侧边栏提供连接状态、配对码和设备管理页，并向 agent 暴露四个工具：
+-`phone_exec` / `phone_status` / `phone_screen` / `phone_tunnel`。
++在侧边栏提供连接状态、配对码和设备管理页，并向 agent 暴露五个工具：
++`phone_exec` / `phone_status` / `phone_screen` / `phone_tunnel` / `phone_send_file`。
+ 
+ > 0.7.0 起移除 `phone_install` 与 `phone_push`：这两件事改用手机侧自己的包管理器
+ > 和 `phone_exec` 完成，插件只保留「执行、看屏、看状态、转发端口」四件事。
+@@ -33,12 +33,33 @@ DSH 的「手机桥」插件：电脑上的 DSH 通过自己的网页服务器
+ 会显示手机实际生效的档位、是否检测到 su、第二档是否就绪。手机端每次切换档位
+ 会重连手机桥，让电脑端拿到新的能力上报。
+ 
+-## 装 APK / 传文件（0.7.0 起不再内置）
++## 传文件与安装 App
+ 
+-`phone_install` / `phone_push` 已移除。需要时用 `phone_exec` 直接做，例如：
++`phone_install` / `phone_push` 已移除。
++
++### 发送文件到手机：`phone_send_file`
++
++手机桥现在内置大文件发送功能，不再受命令长度限制：
++
++- `phone_send_file({ path: '/abs/path/on/pc', dest: '/sdcard/Documents/a.apk', target: 'auto' })`
++  - `path`：电脑上的文件绝对路径；
++  - `dest`：手机保存路径，可填绝对路径（如 `/sdcard/Documents/a.apk`）或相对 `/sdcard` 的路径（如 `Documents/a.apk`）；以 `/` 结尾视为目录并拼接原文件名；省略时默认 `Download/DSH-Go/<文件名>`；
++  - `target`：`auto` / `app` / `ksu`。
++- 流程：插件通过 `GET /dsh-go/phone/download?ticket=…` 临时提供文件（30 分钟有效，支持 Range/206），经手机桥 WebSocket 发 `file-offer`；手机 App 用自己的 HTTP 通道流式下载到临时文件，再调用 `saveToPath` 保存到 `dest`（无 `dest` 时保存到 `Download/DSH-Go`），并回传 `file-progress` / `file-result`。KSU 模块（1.4.8+）直接以 root 权限下载到指定路径。
++- 需要 DSH 路由守卫放行下载地址：在 profile 的 `cordis.patch.yml` 中加入
++  ```yaml
++  - id: dsh-go-bridge
++    config:
++      openRoutes:
++        - exact /dsh-go/phone/download
++  ```
++- 电脑端手机桥面板里也有「发送文件到手机」卡片，可直接输入电脑路径发送。
++
++`phone_send_file` 不可用时，小文件仍可用 `phone_exec` 的 base64 方式：
+ 
+ ```bash
+-# 装应用（APK 先下载到手机上；或用下面的 base64 方式推进去）
++# 装应用（APK 先发送到手机上）
++phone_send_file({ path: "/path/to/app.apk", dest: "/data/local/tmp/app.apk", target: "auto" })
+ phone_exec({ command: "pm install -r -d /data/local/tmp/app.apk" })
+ phone_exec({ command: "pm list packages | grep -i dsh" })
+ 
+@@ -48,8 +69,20 @@ phone_exec({ command: "printf '%s' '<BASE64>' | base64 -d > /data/local/tmp/run.
+ phone_exec({ command: "sh /data/local/tmp/run.sh" })
+ ```
+ 
+-大文件建议直接在手机上用 `curl`/`wget` 拉，别走命令通道（单条命令有长度上限，
+-超长会被 App/su 通道截断，表现为 `no closing quote`）。
++## 端口转发：`phone_tunnel`
++
++`phone_tunnel` 支持 **TCP 和 UDP** 两种协议：
++
++- `{ action: 'start', localPort: 5555, remotePort: 5555, host: '127.0.0.1', proto: 'tcp', target: 'auto' }`
++  - 电脑侧监听 `127.0.0.1:localPort`；
++  - 手机侧连接 `host:remotePort`（默认手机回环 `127.0.0.1`）；
++  - `proto`：`tcp`（默认）或 `udp`；
++  - `target`：`auto` / `app` / `ksu`。App 通道使用普通 Socket，不需要 root；KSU 通道需要模块 1.4.8+。
++- `{ action: 'list' }`：列出当前隧道（含 `proto`）。
++- `{ action: 'stop', localPort: 5555, proto: 'udp' }`：关闭指定隧道（`proto` 可省略，关闭该端口全部协议）。
++- UDP 按本地来源 `address:port` 维护会话，120 秒空闲自动回收；隧道关闭或手机通道断开时会清理本地 Socket。
++
++限制：只做端口级转发，不支持 ICMP、原始 IP、UDP 广播/组播；能否连到手机本地服务取决于所选通道权限（普通 App 无法访问某些系统服务）。
+ 
+ ## 虚拟屏
+ 
+@@ -174,14 +207,20 @@ KSU 断开时回退到 App，不需要手动切换。
+ - `POST /dsh-go/phone/manage/screen/stop`：关闭虚拟屏。
+ - `GET /dsh-go/phone/manage/screen/frame?after=…`：单次取最新 JPEG 帧（兼容旧客户端；网页改用推流）。
+ - `POST /dsh-go/phone/manage/screen/input`：向虚拟屏注入触摸 / 按键 / 文字。
++- `POST /dsh-go/phone/manage/send-file`：发送电脑文件到手机（`path`、`dest`、`target`）。
++- `GET /dsh-go/phone/download?ticket=…`：临时文件下载（token 票据，Range/206 支持；需在 `openRoutes` 放行）。
+ 
+ ## 协议
+ 
+ 服务端 → 手机：`welcome`、`hello-ack`、`ping`、`exec`、
+-`screen`（`start` / `stop` / `frame` / `input`）。
++`screen`（`start` / `stop` / `frame` / `input` / `sync`）、
++`touch`（`input`: `down`/`move`/`up`/`cancel`，归一化 `x`/`y`）、
++`tunnel`（`open`/`close`/`open-ok`，`proto` 为 `tcp`/`udp`）、
++`file-offer`（`id`/`name`/`size`/`mime`/`url`/`dest`/`downloadUrl`）。
+ 手机 → 服务端：`hello`（设备信息与 `link` 档位能力）、`pong`、
+ `result`（`exitCode` / `stdout` / `stderr` / `mode`）、
+-`screen-result`（JPEG 以 base64 回传）。
++`screen-result`（JPEG 以 base64 回传）、`screen-frame`（base64 JPEG 推送）、
++`tunnel`（`open-ok`/`closed` 等）、`file-progress`、`file-result`。
+ 
+ 空闲时只有每 25 秒一次的 `ping` 心跳，不会周期性执行 shell 命令；只有
+ `phone_exec` 调用才会发送 `exec`。
+@@ -207,5 +246,4 @@ KSU 断开时回退到 App，不需要手动切换。
+ | 画面一直「等待首帧」 | 应用可能没有窗口；换一个包名（如 `com.android.settings`）或稍等后关闭重开。 |
+ | 手机端显示「重连中」 | 检查自定义 WS 地址、反向代理是否转发 Upgrade、电脑端 token 是否一致。 |
+ 
+-要求 DSH Go App 为带三档权限与虚拟屏的 1.6.1+ 构建；旧 App 仍可连接，
+-但只会以普通用户档执行，也没有虚拟屏能力。
++要求 DSH Go App 为带三档权限与虚拟屏的 1.6.1+ 构建；完整功能（虚拟屏 60fps、文件下载、TCP/UDP 隧道、权限档位引导）对应本资料包修改版 2.0.0（versionCode 12172115+）。旧 App 仍可连接，但只会以普通用户档执行，也没有虚拟屏能力。
+diff --git a/client/client.js b/client/client.js
+index 2b7f59c..1be99ee 100644
+--- a/client/client.js
++++ b/client/client.js
+@@ -13,22 +13,23 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+   var bridgeConnection = null;
+ 
+   var CSS = [
+-    ".gp-root{--gp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--gp-text:var(--dsw-alias-label-primary,#f9fafb);--gp-surface:var(--dsw-alias-bg-layer-1,#232324);--gp-surface-2:var(--dsw-alias-bg-layer-2,#2c2c2e);--gp-border:var(--dsw-alias-border-l1,#ffffff0f);--gp-border-2:var(--dsw-alias-border-l2,#ffffff1f);--gp-muted:color-mix(in srgb,var(--gp-text) 55%,transparent);--gp-faint:color-mix(in srgb,var(--gp-text) 38%,transparent);--gp-success:var(--dsw-alias-state-success-primary,#22c55e);--gp-danger:var(--dsw-alias-state-error-primary,#f25a5a);--gp-hover:var(--dsw-alias-interactive-bg-hover,#ffffff14);width:100%;height:100%;overflow-y:auto;box-sizing:border-box;padding:28px 32px 48px;color:var(--gp-text);font-family:var(--dsh-font-family-text-default,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);-webkit-font-smoothing:antialiased}",
+-    ".gp-inner{width:100%;max-width:1040px;margin:0 auto}",
+-    ".gp-hero{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}",
+-    ".gp-hero-icon{width:46px;height:46px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gp-border-2);background:radial-gradient(120% 120% at 20% 0%,color-mix(in srgb,var(--gp-text) 13%,transparent),transparent 62%),var(--gp-surface);box-shadow:0 1px 0 color-mix(in srgb,var(--gp-text) 6%,transparent) inset}",
++    ".gp-root{--gp-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--gp-text:var(--dsw-alias-label-primary,#f9fafb);--gp-surface:var(--dsw-alias-bg-layer-1,#232324);--gp-surface-2:var(--dsw-alias-bg-layer-2,#2c2c2e);--gp-border:var(--dsw-alias-border-l1,#ffffff0f);--gp-border-2:var(--dsw-alias-border-l2,#ffffff1f);--gp-muted:color-mix(in srgb,var(--gp-text) 55%,transparent);--gp-faint:color-mix(in srgb,var(--gp-text) 38%,transparent);--gp-success:var(--dsw-alias-state-success-primary,#22c55e);--gp-danger:var(--dsw-alias-state-error-primary,#f25a5a);--gp-hover:var(--dsw-alias-interactive-bg-hover,#ffffff14);width:100%;height:100%;overflow-y:auto;box-sizing:border-box;padding:24px 28px 40px;color:var(--gp-text);font-family:var(--dsh-font-family-text-default,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);-webkit-font-smoothing:antialiased}",
++    ".gp-inner{width:100%;max-width:1080px;margin:0 auto}",
++    ".gp-hero{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}",
++    ".gp-hero-icon{width:42px;height:42px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid var(--gp-border-2);background:radial-gradient(120% 120% at 20% 0%,color-mix(in srgb,var(--gp-text) 13%,transparent),transparent 62%),var(--gp-surface);box-shadow:0 1px 0 color-mix(in srgb,var(--gp-text) 6%,transparent) inset}",
+     ".gp-hero-text{min-width:0;flex:1}",
+     ".gp-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
+-    ".gp-title{margin:0;font-size:22px;line-height:1.3;font-weight:650;letter-spacing:-.015em}",
+-    ".gp-subtitle{margin:7px 0 0;font-size:12.5px;line-height:1.65;color:var(--gp-muted);max-width:690px}",
++    ".gp-title{margin:0;font-size:21px;line-height:1.3;font-weight:650;letter-spacing:-.015em}",
++    ".gp-subtitle{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--gp-muted);max-width:740px}",
+     ".gp-hero-actions{display:flex;align-items:center;gap:8px;flex:none;padding-top:2px}",
+-    ".gp-card{background:linear-gradient(180deg,color-mix(in srgb,var(--gp-text) 3%,var(--gp-surface)),var(--gp-surface));border:1px solid var(--gp-border);border-radius:16px;padding:17px 18px 16px;box-shadow:0 1px 0 color-mix(in srgb,var(--gp-text) 4%,transparent) inset,0 10px 30px rgba(0,0,0,.14);min-width:0}",
++    ".gp-card{background:linear-gradient(180deg,color-mix(in srgb,var(--gp-text) 3%,var(--gp-surface)),var(--gp-surface));border:1px solid var(--gp-border);border-radius:16px;padding:16px 17px 15px;box-shadow:0 1px 0 color-mix(in srgb,var(--gp-text) 4%,transparent) inset,0 10px 30px rgba(0,0,0,.14);min-width:0}",
+     ".gp-card-head{display:flex;align-items:center;gap:8px;margin-bottom:14px;min-height:22px}",
+     ".gp-card-icon{color:var(--gp-muted);display:flex;align-items:center}",
+     ".gp-card-title{font-size:13.5px;font-weight:600;letter-spacing:.01em}",
+     ".gp-card-actions{margin-left:auto;display:flex;align-items:center;gap:8px}",
+     ".gp-card-body{min-width:0}",
+-    ".gp-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;margin-bottom:16px}",
++    ".gp-columns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}",
++    ".gp-stack{display:flex;flex-direction:column;gap:16px;min-width:0}",
+     ".gp-badge{display:inline-flex;align-items:center;gap:6px;height:23px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:550;line-height:1;border:1px solid transparent;white-space:nowrap}",
+     ".gp-badge-on{color:var(--gp-success);background:color-mix(in srgb,var(--gp-success) 12%,transparent);border-color:color-mix(in srgb,var(--gp-success) 26%,transparent)}",
+     ".gp-badge-off{color:var(--gp-muted);background:color-mix(in srgb,var(--gp-text) 6%,transparent);border-color:var(--gp-border-2)}",
+@@ -111,19 +112,21 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     ".gp-switch.is-on{background:color-mix(in srgb,var(--gp-success) 78%,transparent);border-color:color-mix(in srgb,var(--gp-success) 60%,transparent)}",
+     ".gp-switch-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .18s}",
+     ".gp-switch.is-on .gp-switch-knob{transform:translateX(18px)}",
++    "@media (max-width:860px){.gp-columns{grid-template-columns:1fr}}",
+     "@media (max-width:720px){.gp-root{padding:20px 16px 34px}.gp-hero{gap:12px}.gp-hero-icon{width:40px;height:40px;border-radius:12px}.gp-title{font-size:20px}.gp-meta{grid-template-columns:1fr}.gp-columns{grid-template-columns:1fr}}",
+     ".gp-screen-card{margin-bottom:16px}",
+-    ".gp-screen-overlay{position:fixed;inset:0;z-index:1300;pointer-events:auto;display:flex;flex-direction:column;gap:10px;padding:12px 16px 14px;background:#08090c;box-sizing:border-box}",
++    ".gp-screen-overlay{position:fixed;inset:0;z-index:1300;pointer-events:auto;display:flex;flex-direction:column;gap:10px;padding:max(12px,var(--dsh-frame-overlay-top,12px)) 16px 14px;background:#08090c;box-sizing:border-box;-webkit-app-region:no-drag}",
++    ".gp-screen-overlay *{-webkit-app-region:no-drag}",
+      ".gp-screen-overlay-head{display:flex;align-items:center;gap:10px;flex:none;min-height:38px;color:var(--gp-text)}",
+      ".gp-screen-overlay-head .gp-title{font-size:15px;font-weight:650;margin:0}",
+      ".gp-screen-overlay-head .gp-spacer{flex:1}",
+      ".gp-screen-overlay-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#050507;border:1px solid var(--gp-border-2);border-radius:14px;overflow:hidden}",
+-     ".gp-screen-overlay-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-drag:none}",
++     ".gp-screen-overlay-stage canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;user-select:none}",
+      ".gp-screen-overlay-foot{flex:none}",
+      ".gp-screen-overlay-foot .gp-screen-text{margin-top:8px}",
+     ".gp-screen-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}",
+     ".gp-screen-stage{position:relative;width:100%;max-width:320px;max-height:560px;margin:0 auto;background:#050507;border:1px solid var(--gp-border-2);border-radius:13px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.28)}",
+-    ".gp-screen-stage img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}",
++    ".gp-screen-stage canvas{display:block;width:100%;height:100%;object-fit:contain;user-select:none}",
+     ".gp-screen-hit{position:absolute;inset:0;cursor:crosshair;touch-action:none}",
+     ".gp-screen-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:280px;color:var(--gp-faint);font-size:11.5px;text-align:center;padding:20px}",
+     ".gp-screen-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;justify-content:center}",
+@@ -187,6 +190,15 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     );
+   }
+ 
++  function IcFile(p) {
++    return h("svg", svgProps(p),
++      h("path", { d: "M6.5 2.8h7.2l4.8 4.8v13.6H6.5z" }),
++      h("path", { d: "M13.7 2.8v4.8h4.8" }),
++      h("path", { d: "M12 11.5v6" }),
++      h("path", { d: "m9.5 15 2.5 2.5 2.5-2.5" })
++    );
++  }
++
+   function IcEye(p) {
+     return h("svg", svgProps(p),
+       h("path", { d: "M2.2 12s3.6-6.4 9.8-6.4S21.8 12 21.8 12s-3.6 6.4-9.8 6.4S2.2 12 2.2 12Z" }),
+@@ -359,13 +371,6 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     });
+   }
+ 
+-  function normalizeEndpointDraft(text) {
+-    var value = String(text || "").trim();
+-    if (value.length === 0) return "";
+-    if (!/^wss?:\/\//i.test(value)) value = "wss://" + value.replace(/^\/+/, "");
+-    return value;
+-  }
+-
+   function randomToken() {
+     var alphabet = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+     var bytes = new Uint8Array(18);
+@@ -417,6 +422,9 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     var ev = row.event;
+     if (ev === "screen-start") return { title: "虚拟屏启动", cls: "ok", icon: IcMonitor };
+     if (ev === "screen-stop") return { title: "虚拟屏关闭", cls: "", icon: IcMonitor };
++    if (ev === "file-offer") return { title: "发送文件到手机", cls: "ok", icon: IcFile };
++    if (ev === "file-done") return { title: "手机已下载文件", cls: "ok", icon: IcCheck };
++    if (ev === "file-failed") return { title: "发送文件失败", cls: "err", icon: IcX };
+     if (ev === "exec-result") {
+       var ok = row.exitCode === 0;
+       return { title: "命令完成", cls: ok ? "ok" : "err", icon: ok ? IcCheck : IcX };
+@@ -441,8 +449,6 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     var loading = l[0], setLoading = l[1];
+     var d = useState("");
+     var draft = d[0], setDraft = d[1];
+-    var ep = useState("");
+-    var endpointDraft = ep[0], setEndpointDraft = ep[1];
+     var show = useState(false);
+     var showToken = show[0], setShowToken = show[1];
+     var m = useState("");
+@@ -451,8 +457,18 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     var busy = busyState[0], setBusy = busyState[1];
+     var c = useState(false);
+     var copied = c[0], setCopied = c[1];
+-    var f = useState(null);
+-    var frame = f[0], setFrame = f[1];
++    var hasFrameState = useState(false);
++    var hasFrame = hasFrameState[0], setHasFrame = hasFrameState[1];
++    var screenSocketRef = useRef(null);
++    var cardCanvasRef = useRef(null);
++    var overlayCanvasRef = useRef(null);
++    var touchActiveRef = useRef(null);
++    var playerRef = useRef(null);
++    if (playerRef.current === null) {
++      playerRef.current = { decoder: null, codec: "", lastFrame: null, gotVideo: false, dimW: 0, dimH: 0, videoUnsupported: false, lastResyncAt: 0, decodeErrors: 0, snapLoader: null, snapBusy: false, snapPending: null, snapLoadW: 0, snapLoadH: 0, snapPendingW: 0, snapPendingH: 0, snapShown: false, lastSnapshotAt: 0 };
++    }
++    var videoFbState = useState(typeof VideoDecoder !== "function");
++    var videoFallback = videoFbState[0], setVideoFallback = videoFbState[1];
+     var pkgState = useState("com.android.settings");
+     var packageName = pkgState[0], setPackageName = pkgState[1];
+     var appsState = useState({ list: [], error: "" });
+@@ -470,16 +486,88 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     var swBusy = swBusyState[0], setSwBusy = swBusyState[1];
+     var live = status !== null && status.connected === true;
+     var screenInfo = (status && status.screen) || {};
+-    var screenOn = screenInfo.active === true;
++    var screenOn = screenInfo.active === true && screenInfo.starting !== true;
+     var linkInfo = (status && status.link) || {};
+     var canScreen = linkInfo.virtualScreen === true;
+ 
++    var adbFollowRef = useRef({ token: 0, timer: 0 });
++    var adbSettlingState = useState(false);
++    var adbSettling = adbSettlingState[0], setAdbSettling = adbSettlingState[1];
++
++    var fpState = useState("");
++    var filePath = fpState[0], setFilePath = fpState[1];
++    var fbState = useState(false);
++    var fileBusy = fbState[0], setFileBusy = fbState[1];
++    var frState = useState("");
++    var fileResult = frState[0], setFileResult = frState[1];
++
++    function fmtBytes(n) {
++      if (typeof n !== "number" || !isFinite(n) || n < 0) return "";
++      if (n < 1024) return n + " B";
++      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
++      if (n < 1024 * 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + " MB";
++      return (n / 1024 / 1024 / 1024).toFixed(2) + " GB";
++    }
++
++    function fileErrorLabel(code) {
++      var map = {
++        "path-required": "请输入电脑上的文件路径",
++        "file-not-found": "电脑上找不到这个文件",
++        "not-a-file": "这个路径不是文件",
++        "app-not-connected": "手机上的 DSH Go 还没连上",
++        "phone-send-failed": "手机桥发送失败"
++      };
++      return map[code] || String(code || "发送失败");
++    }
++
++    function sendFileToPhone() {
++      var path = filePath.trim();
++      if (!path) { setError("请输入电脑上的文件路径"); return; }
++      setFileBusy(true);
++      setError("");
++      setMessage("");
++      setFileResult("");
++      api("/dsh-go/phone/manage/send-file", { method: "POST", body: { path: path } })
++        .then(function (body) {
++          var name = body && body.name ? body.name : path;
++          var size = body && typeof body.size === "number" ? "（" + fmtBytes(body.size) + "）" : "";
++          setFileResult("已发送 " + name + size + "，手机将下载到 Download/DSH-Go");
++        })
++        .catch(function (err) { setError("发送失败：" + fileErrorLabel(err.message)); })
++        .finally(function () { setFileBusy(false); });
++    }
++
+     function loadSwitches() {
+       return api("/dsh-go/phone/manage/switches")
+         .then(function (body) { setSwitches(body); })
+         .catch(function () { setSwitches(null); });
+     }
+ 
++    // adbd 重启是异步的，端口要过几秒才真正 listen；切换后短间隔轮询，直到端口状态追上开关。
++    function followAdbSettling() {
++      var state = adbFollowRef.current;
++      state.token += 1;
++      var my = state.token;
++      if (state.timer) clearTimeout(state.timer);
++      setAdbSettling(true);
++      var started = Date.now();
++      function step() {
++        if (state.token !== my) return;
++        api("/dsh-go/phone/manage/switches").then(function (body) {
++          if (state.token !== my) return;
++          if (body && body.ok !== false) setSwitches(body);
++          var adb = body && body.adb;
++          var done = adb && (body.adbNoPrompt ? adb.listening === true : adb.listening !== true);
++          if (done || Date.now() - started > 8000) { setAdbSettling(false); return; }
++          state.timer = setTimeout(step, 200);
++        }).catch(function () {
++          if (state.token !== my) return;
++          state.timer = setTimeout(step, 400);
++        });
++      }
++      state.timer = setTimeout(step, 250);
++    }
++
+     function flipSwitch(key, value) {
+       setSwBusy(key);
+       setMessage("");
+@@ -487,6 +575,7 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+         .then(function (body) {
+           setSwitches(body);
+           setMessage(body && body.bridgeAvailable === false ? "已写入配置，但模块当前不可达（桥没连上）" : "已下发");
++          if (key === "adbNoPrompt" && body && body.ok !== false) followAdbSettling();
+         })
+         .catch(function (err) { setError("设置失败：" + err.message); })
+         .finally(function () { setSwBusy(""); });
+@@ -538,16 +627,271 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+ 
+     useEffect(function () {
+       if (!expanded) return undefined;
+-      function onKey(ev) { if (ev.key === "Escape") setExpanded(false); }
+-      window.addEventListener("keydown", onKey);
+-      return function () { window.removeEventListener("keydown", onKey); };
++      function onKey(ev) {
++        if (ev.key !== "Escape") return;
++        ev.stopPropagation();
++        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
++        setExpanded(false);
++      }
++      window.addEventListener("keydown", onKey, true);
++      return function () { window.removeEventListener("keydown", onKey, true); };
+     }, [expanded]);
+ 
++    function hex2(n) { return ("0" + (n & 255).toString(16)).slice(-2); }
++
++    function codecFromAnnexB(bytes) {
++      var i = 0, n = bytes.length;
++      while (i + 4 < n) {
++        if (bytes[i] === 0 && bytes[i + 1] === 0) {
++          var sc = 0;
++          if (bytes[i + 2] === 1) sc = 3;
++          else if (bytes[i + 2] === 0 && bytes[i + 3] === 1) sc = 4;
++          if (!sc) { i += 1; continue; }
++          var start = i + sc;
++          if (start + 4 > n) break;
++          if ((bytes[start] & 0x1f) === 7) {
++            return "avc1." + hex2(bytes[start + 1]) + hex2(bytes[start + 2]) + hex2(bytes[start + 3]);
++          }
++          i = start + 1;
++        } else {
++          i += 1;
++        }
++      }
++      return "";
++    }
++
++    function closeDecoder() {
++      var p = playerRef.current;
++      if (p && p.decoder) {
++        try { if (p.decoder.state !== "closed") p.decoder.close(); } catch (_) {}
++        p.decoder = null;
++        p.codec = "";
++      }
++    }
++
++    function requestResync() {
++      var p = playerRef.current;
++      var now = Date.now();
++      if (!p || now - (p.lastResyncAt || 0) < 800) return;
++      p.lastResyncAt = now;
++      var sock = screenSocketRef.current;
++      if (!sock || sock.readyState !== 1) return;
++      try { sock.send(JSON.stringify({ type: "resync" })); } catch (_) {}
++    }
++
++    function closePlayer() {
++      closeDecoder();
++      var p = playerRef.current;
++      if (!p) return;
++      if (p.lastFrame) {
++        try { p.lastFrame.close(); } catch (_) {}
++        p.lastFrame = null;
++      }
++      if (p.snapLoader) {
++        try { p.snapLoader.onload = null; p.snapLoader.onerror = null; p.snapLoader.src = ""; } catch (_) {}
++        p.snapLoader = null;
++      }
++      p.snapBusy = false;
++      p.snapPending = null;
++      p.snapLoadW = 0;
++      p.snapLoadH = 0;
++      p.snapPendingW = 0;
++      p.snapPendingH = 0;
++      p.snapShown = false;
++      p.lastSnapshotAt = 0;
++      p.gotVideo = false;
++      p.dimW = 0;
++      p.dimH = 0;
++    }
++
++    function drawScreenSource(source, sw, sh) {
++      [cardCanvasRef.current, overlayCanvasRef.current].forEach(function (canvas) {
++        if (!canvas) return;
++        if (canvas.width !== sw) canvas.width = sw;
++        if (canvas.height !== sh) canvas.height = sh;
++        var ctx = canvas.getContext("2d", { alpha: false });
++        if (!ctx) return;
++        try { ctx.drawImage(source, 0, 0, sw, sh); } catch (_) {}
++      });
++    }
++
++    function redrawLastFrame() {
++      var p = playerRef.current;
++      if (!p || !p.lastFrame) return;
++      drawScreenSource(p.lastFrame, p.lastFrame.displayWidth || p.dimW || 720, p.lastFrame.displayHeight || p.dimH || 1600);
++    }
++
++    function ensureDecoder(codec) {
++      var p = playerRef.current;
++      if (p.decoder && p.codec === codec) return p.decoder;
++      closeDecoder();
++      var dec = new VideoDecoder({
++        output: function (vf) {
++          var cur = playerRef.current;
++          if (!cur) { try { vf.close(); } catch (_) {} return; }
++          var sw = vf.displayWidth || cur.dimW || 720;
++          var sh = vf.displayHeight || cur.dimH || 1600;
++          if (sw > 0 && sh > 0) drawScreenSource(vf, sw, sh);
++          if (cur.lastFrame) cur.lastFrame.close();
++          cur.lastFrame = vf.clone();
++          vf.close();
++          cur.decodeErrors = 0;
++          if (!cur.gotVideo) { cur.gotVideo = true; setHasFrame(true); }
++        },
++        error: function () {
++          closeDecoder();
++          var cur = playerRef.current;
++          if (!cur) return;
++          cur.gotVideo = false;
++          cur.decodeErrors = (cur.decodeErrors || 0) + 1;
++          if (cur.decodeErrors >= 3) {
++            // 连续多次解码错误：切换到 JPEG 快照模式兜底。
++            cur.videoUnsupported = true;
++            setVideoFallback(true);
++          } else {
++            requestResync();
++          }
++        }
++      });
++      dec.configure({ codec: codec, optimizeForLatency: true, avc: { format: "annexb" } });
++      p.decoder = dec;
++      p.codec = codec;
++      return dec;
++    }
++
++    function handleVideoPacket(buf) {
++      var p = playerRef.current;
++      if (!p || p.videoUnsupported || typeof VideoDecoder !== "function" || !buf || buf.byteLength < 30) return;
++      var view = new DataView(buf);
++      if (view.getUint8(0) !== 0) return;
++      var flags = view.getUint8(1);
++      var key = (flags & 1) === 1;
++      var w = view.getUint32(2);
++      var h = view.getUint32(6);
++      var ptsUs = Number(view.getBigUint64(10));
++      var len = view.getUint32(26);
++      if (!len || buf.byteLength < 30 + len) return;
++      var data = new Uint8Array(buf, 30, len);
++      if (typeof VideoDecoder !== "function") return;
++      if (!p.decoder) {
++        if (!key) return;
++        var codec = codecFromAnnexB(data);
++        if (!codec) return;
++        try {
++          ensureDecoder(codec);
++        } catch (_) {
++          closeDecoder();
++          p.videoUnsupported = true;
++          setVideoFallback(true);
++          return;
++        }
++      }
++      // Dropping a single delta frame would break the H.264 reference chain, so if
++      // the decoder falls behind, reset it and wait for the next IDR (requested via resync).
++      if (p.decoder.decodeQueueSize > 24) {
++        closeDecoder();
++        p.gotVideo = false;
++        requestResync();
++        return;
++      }
++      try {
++        p.decoder.decode(new EncodedVideoChunk({ type: key ? "key" : "delta", timestamp: ptsUs, data: data }));
++      } catch (_) {
++        closeDecoder();
++        p.gotVideo = false;
++        requestResync();
++        return;
++      }
++      if (w > 0 && h > 0 && (p.dimW !== w || p.dimH !== h)) {
++        p.dimW = w;
++        p.dimH = h;
++        setStatus(function (prev) {
++          if (!prev || !prev.screen) return prev;
++          if (prev.screen.width === w && prev.screen.height === h) return prev;
++          return Object.assign({}, prev, { screen: Object.assign({}, prev.screen, { width: w, height: h }) });
++        });
++      }
++    }
++
++    // JPEG 快照共用同一个 Image 解码；解码期间新到的帧只保留最新一张，避免长动画下
++    // 每 33ms 新建 Image/dataURL 导致解码任务和内存无限堆积，最终卡死。
++    function startSnapshotLoad(imageB64, w, h) {
++      var p = playerRef.current;
++      if (!p || p.gotVideo || typeof Image !== "function") {
++        if (p) p.snapBusy = false;
++        return;
++      }
++      if (!p.snapLoader) p.snapLoader = new Image();
++      var loader = p.snapLoader;
++      loader.onload = finishSnapshotLoad;
++      loader.onerror = finishSnapshotLoad;
++      p.snapBusy = true;
++      p.snapLoadW = Number(w) || 0;
++      p.snapLoadH = Number(h) || 0;
++      try {
++        loader.src = "data:image/jpeg;base64," + imageB64;
++      } catch (_) {
++        p.snapBusy = false;
++        p.snapPending = null;
++      }
++    }
++
++    function finishSnapshotLoad() {
++      var p = playerRef.current;
++      if (!p) return;
++      var loader = p.snapLoader;
++      if (loader && !p.gotVideo && loader.naturalWidth > 0 && loader.naturalHeight > 0) {
++        var sw = p.snapLoadW > 0 ? p.snapLoadW : loader.naturalWidth;
++        var sh = p.snapLoadH > 0 ? p.snapLoadH : loader.naturalHeight;
++        p.dimW = sw;
++        p.dimH = sh;
++        drawScreenSource(loader, sw, sh);
++        if (!p.snapShown) {
++          p.snapShown = true;
++          setHasFrame(true);
++        }
++      }
++      p.snapBusy = false;
++      var next = p.snapPending;
++      if (next !== null && next !== undefined && !p.gotVideo) {
++        var nw = p.snapPendingW, nh = p.snapPendingH;
++        p.snapPending = null;
++        startSnapshotLoad(next, nw, nh);
++      }
++    }
++
++    function handleSnapshot(imageB64, w, h) {
++      var p = playerRef.current;
++      if (!p || !imageB64 || typeof Image !== "function") return;
++      p.lastSnapshotAt = Date.now();
++      if (p.gotVideo) return;
++      if (p.snapBusy) {
++        p.snapPending = imageB64;
++        p.snapPendingW = Number(w) || 0;
++        p.snapPendingH = Number(h) || 0;
++        return;
++      }
++      startSnapshotLoad(imageB64, w, h);
++    }
++
++    function sendTouch(input, x, y) {
++      var sock = screenSocketRef.current;
++      if (!sock || sock.readyState !== 1) return;
++      try {
++        sock.send(JSON.stringify({
++          type: "touch", input: input,
++          x: Math.max(0, Math.min(1, x)),
++          y: Math.max(0, Math.min(1, y))
++        }));
++      } catch (_) {}
++    }
++
+     // The plugin polls the phone once and fans frames out over this socket, so the
+     // sidebar no longer runs its own 350 ms HTTP loop.
+     useEffect(function () {
+       if (!live || !screenOn) {
+-        setFrame(null);
++        closePlayer();
++        setHasFrame(false);
+         return undefined;
+       }
+       var stopped = false;
+@@ -564,19 +908,31 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+             : new WebSocket((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + "/dsh-go/phone/screen-stream");
+         }
+         catch (err) { retry = setTimeout(connect, 1500); return; }
++        try { socket.binaryType = "arraybuffer"; } catch (_) {}
++        screenSocketRef.current = socket;
+         socket.onmessage = function (event) {
++          var data = event.data;
++          if (typeof data !== "string") {
++            if (data instanceof ArrayBuffer) {
++              handleVideoPacket(data);
++            } else if (data && typeof data.arrayBuffer === "function") {
++              data.arrayBuffer().then(function (buf) { if (!stopped) handleVideoPacket(buf); }).catch(function () {});
++            }
++            return;
++          }
+           var body;
+-          try { body = JSON.parse(event.data); } catch (err) { return; }
++          try { body = JSON.parse(data); } catch (err) { return; }
+           if (body.type === "frame" && body.image) {
+-            setFrame("data:image/jpeg;base64," + body.image);
+-            if (Number(body.width) > 0 || Number(body.height) > 0) {
++            handleSnapshot(body.image, body.width, body.height);
++            // 只在分辨率真正变化时更新状态，避免每帧触发整页 React 重渲染。
++            if (Number(body.width) > 0 && Number(body.height) > 0) {
+               setStatus(function (prev) {
+-                if (!prev) return prev;
++                if (!prev || !prev.screen) return prev;
++                if (prev.screen.width === body.width && prev.screen.height === body.height) return prev;
+                 return Object.assign({}, prev, {
+                   screen: Object.assign({}, prev.screen, {
+-                    width: body.width || prev.screen.width,
+-                    height: body.height || prev.screen.height,
+-                    sequence: body.sequence
++                    width: body.width,
++                    height: body.height
+                   })
+                 });
+               });
+@@ -592,10 +948,14 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+                 screen: body.screen
+               });
+             });
+-            if (body.screen.active !== true) setFrame(null);
++            if (body.screen.active !== true) {
++              closePlayer();
++              setHasFrame(false);
++            }
+           }
+         };
+         socket.onclose = function () {
++          if (screenSocketRef.current === socket) screenSocketRef.current = null;
+           if (!stopped) retry = setTimeout(connect, 1500);
+         };
+         socket.onerror = function () { try { socket.close(); } catch (err) {} };
+@@ -604,13 +964,42 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+       return function () {
+         stopped = true;
+         if (retry) clearTimeout(retry);
++        screenSocketRef.current = null;
+         if (socket) {
+           socket.onclose = null;
+           try { socket.close(); } catch (err) {}
+         }
++        closePlayer();
++        setHasFrame(false);
+       };
+     }, [live, screenOn]);
+ 
++    // 浏览器不支持 WebCodecs 时，或解码器已停止/在等下一个关键帧时，拉一张 JPEG 快照兜底，
++    // 避免画面长时间停在"等待首帧"。
++    useEffect(function () {
++      if (!live || !screenOn) return undefined;
++      var stopped = false;
++      function poll() {
++        if (!videoFallback) {
++          var p = playerRef.current;
++          if (p && p.gotVideo && p.decoder) return;
++          // 有推送帧时不再额外走 HTTP 抓快照，避免 1.5 秒一次的重复解码。
++          if (p && p.lastSnapshotAt && Date.now() - p.lastSnapshotAt < 3000) return;
++        }
++        api("/dsh-go/phone/manage/screen/frame").then(function (body) {
++          if (stopped || !body) return;
++          if (body.image) handleSnapshot(body.image, body.screen && body.screen.width, body.screen && body.screen.height);
++        }).catch(function () {});
++      }
++      if (videoFallback) poll();
++      var timer = setInterval(poll, videoFallback ? 500 : 1500);
++      return function () { stopped = true; clearInterval(timer); };
++    }, [live, screenOn, videoFallback]);
++
++    useEffect(function () {
++      redrawLastFrame();
++    }, [expanded, screenOn, hasFrame]);
++
+     function screenAction(action, extra) {
+       return api("/dsh-go/phone/manage/screen/" + action, {
+         method: "POST",
+@@ -654,8 +1043,10 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+       // 720 short side at 30 fps: the tunnel has headroom and the screen is only
+       // open on demand, so prefer a sharp, smooth picture over a tiny stream.
+       var shortSide = 720;
+-      screenAction("start", { packageName: target, shortSide: shortSide, fps: 30, quality: 65 }).then(function (body) {
+-        setFrame(null);
++      screenAction("start", { packageName: target, shortSide: shortSide, fps: 60, quality: 65 }).then(function (body) {
++        // Do not reset the player here: the stream may already have delivered frames
++        // while the start request was finishing; clearing now caused a flash followed
++        // by the "等待首帧" placeholder until the next IDR arrived.
+         setStatus(function (prev) {
+           if (!prev) return prev;
+           return Object.assign({}, prev, { screen: body.screen });
+@@ -671,7 +1062,8 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+       setBusy("screen-stop");
+       setMessage("");
+       screenAction("stop").then(function (body) {
+-        setFrame(null);
++        closePlayer();
++        setHasFrame(false);
+         setStatus(function (prev) {
+           if (!prev) return prev;
+           return Object.assign({}, prev, { screen: body.screen });
+@@ -699,59 +1091,54 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+       return { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) };
+     }
+ 
+-    // The overlay is a single hit surface. Track the pointer so a short press is
+-    // a tap while a drag becomes an Android swipe; without this the screen only
+-    // supports clicks.
+-    var stageDrag = null;
++    // 触控事件经 viewer WebSocket 实时下发，由手机端常驻线程注入 MotionEvent，
++    // 不再等手指抬起才发一次 tap/swipe。
++    function flushTouchMove() {
++      var t = touchActiveRef.current;
++      if (!t) return;
++      t.raf = 0;
++      sendTouch("move", t.x, t.y);
++    }
+ 
+     function stageDown(ev) {
+       if (!screenOn || (ev.button != null && ev.button !== 0)) return;
++      if (touchActiveRef.current !== null) return;
+       var point = stagePoint(ev, ev.currentTarget, false);
+       if (point === null) return;
+       ev.preventDefault();
+-      stageDrag = { id: ev.pointerId, start: point, last: point, at: Date.now(), moved: false };
++      touchActiveRef.current = { id: ev.pointerId, x: point.x, y: point.y, raf: 0 };
+       try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {}
++      sendTouch("down", point.x, point.y);
+     }
+ 
+     function stageMove(ev) {
+-      if (stageDrag === null || ev.pointerId !== stageDrag.id) return;
++      var t = touchActiveRef.current;
++      if (t === null || ev.pointerId !== t.id) return;
+       var point = stagePoint(ev, ev.currentTarget, true);
+       if (point === null) return;
+-      stageDrag.last = point;
+-      if (Math.abs(point.x - stageDrag.start.x) > 0.008 || Math.abs(point.y - stageDrag.start.y) > 0.008) {
+-        stageDrag.moved = true;
+-        ev.preventDefault();
+-      }
++      ev.preventDefault();
++      t.x = point.x;
++      t.y = point.y;
++      if (!t.raf) t.raf = requestAnimationFrame(flushTouchMove);
+     }
+ 
+     function stageUp(ev) {
+-      if (stageDrag === null || ev.pointerId !== stageDrag.id) return;
+-      var drag = stageDrag;
+-      stageDrag = null;
++      var t = touchActiveRef.current;
++      if (t === null || ev.pointerId !== t.id) return;
++      touchActiveRef.current = null;
++      if (t.raf) { cancelAnimationFrame(t.raf); t.raf = 0; }
+       try { ev.currentTarget.releasePointerCapture(ev.pointerId); } catch (_) {}
+-      var point = stagePoint(ev, ev.currentTarget, true) || drag.last;
+-      var dx = point.x - drag.start.x;
+-      var dy = point.y - drag.start.y;
+-      var distance = Math.sqrt(dx * dx + dy * dy);
+-      var duration = Math.max(50, Math.min(1500, Date.now() - drag.at));
+-      if (!drag.moved || distance < 0.02) {
+-        screenAction("input", { action: "tap", x: drag.start.x, y: drag.start.y }).catch(function (err) {
+-          setError("触摸失败：" + err.message);
+-        });
+-        return;
+-      }
+-      screenAction("input", {
+-        action: "swipe", x: drag.start.x, y: drag.start.y,
+-        x2: point.x, y2: point.y, durationMs: duration
+-      }).catch(function (err) {
+-        setError("滑动失败：" + err.message);
+-      });
++      var point = stagePoint(ev, ev.currentTarget, true) || { x: t.x, y: t.y };
++      sendTouch("up", point.x, point.y);
+     }
+ 
+     function stageCancel(ev) {
+-      if (stageDrag === null || ev.pointerId !== stageDrag.id) return;
+-      stageDrag = null;
++      var t = touchActiveRef.current;
++      if (t === null || ev.pointerId !== t.id) return;
++      touchActiveRef.current = null;
++      if (t.raf) { cancelAnimationFrame(t.raf); t.raf = 0; }
+       try { ev.currentTarget.releasePointerCapture(ev.pointerId); } catch (_) {}
++      sendTouch("cancel", t.x, t.y);
+     }
+ 
+     function screenKey(action) {
+@@ -770,32 +1157,6 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+       });
+     }
+ 
+-    function saveEndpoint() {
+-      var value = normalizeEndpointDraft(endpointDraft);
+-      if (value.length > 0 && !/^wss?:\/\/[^\s]+$/i.test(value)) {
+-        setError("WS 地址格式不对，示例：wss://dsh.example.com/dsh-go/phone");
+-        return;
+-      }
+-      setBusy("endpoint");
+-      setMessage("");
+-      api("/dsh-go/phone/manage/endpoint", { method: "POST", body: { url: value } }).then(function (body) {
+-        setStatus(function (prev) { return prev ? Object.assign({}, prev, { publicEndpoint: body.publicEndpoint || null }) : prev; });
+-        setEndpointDraft(body.publicEndpoint || "");
+-        setMessage(body.publicEndpoint ? "对外 WS 地址已保存，手机端填同一个地址即可。" : "已清空对外 WS 地址。");
+-        setError("");
+-      }).catch(function (err) {
+-        setError("保存失败：" + err.message);
+-      }).then(function () { setBusy(""); });
+-    }
+-
+-    function copyPairing() {
+-      var endpoint = (status && status.publicEndpoint) || "";
+-      var text = endpoint.length > 0
+-        ? "WS 地址：" + endpoint + "\n配对码：" + draft
+-        : "配对码：" + draft + "\n（还没配置对外 WS 地址，请在「对外 WS 地址」里填手机能访问到的完整地址）";
+-      copyText(text).then(function () { setMessage("配对信息已复制，粘贴到手机端即可。"); });
+-    }
+-
+     function saveToken() {
+       var value = draft.trim();
+       if (value.length < 8) { setError("配对码至少 8 个字符。"); return; }
+@@ -887,7 +1248,6 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     useEffect(function () {
+       if (!status) return;
+       setDraft(function (prev) { return prev.length === 0 ? (status.token || "") : prev; });
+-      setEndpointDraft(function (prev) { return prev.length === 0 ? (status.publicEndpoint || "") : prev; });
+     }, [status]);
+ 
+     // 本机端点：插件一加载就在 Web 服务器上注册了 upgrade 路由，端口与 Web UI 相同，
+@@ -902,55 +1262,18 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+     var endpointCard = h(Section, {
+       title: "WS 地址",
+       icon: IcLink,
+-      actions: h("span", { className: "gp-count" }, status && status.publicEndpoint ? "对外已配置" : "仅本机")
++      actions: h("span", { className: "gp-count" }, "本机")
+     },
+-      h("p", { className: "gp-hint" }, "本机端点已随插件自动注册，端口与 Web UI 相同，无需另外部署："),
++      h("p", { className: "gp-hint" }, "插件已自动注册，端口与 Web UI 相同；同一局域网时手机直接填这个地址。"),
+       h("div", { className: "gp-token-row" },
+-        h("input", { className: "gp-input", type: "text", value: localWs || "（后端未上报端口）", readOnly: true, spellCheck: false })
+-      ),
+-      h("div", { className: "gp-token-actions" },
++        h("input", { className: "gp-input", type: "text", value: localWs || "（后端未上报端口）", readOnly: true, spellCheck: false }),
+         h("button", {
+           className: "gp-btn",
+           onClick: function () {
+-            try { navigator.clipboard.writeText(localWs); setMessage("已复制本机 WS 地址。"); } catch (e) { setMessage("复制失败，请手动选中。"); }
++            copyText(localWs).then(function () { setMessage("已复制本机 WS 地址。"); }).catch(function () { setMessage("复制失败，请手动选中。"); });
+           }
+-        }, h(IcCopy, { size: 14 }), "复制本机地址"),
+-        h("div", { className: "gp-spacer" })
+-      ),
+-      h("p", { className: "gp-hint" }, "手机与电脑在同一局域网（或就是本机）时，直接填上面这个地址即可。要让外网/远端手机连进来，再填下面的对外地址（反向代理域名），留空表示不对外提示。"),
+-      h("div", { className: "gp-token-row" },
+-        h("input", {
+-          className: "gp-input",
+-          type: "text",
+-          value: endpointDraft,
+-          spellCheck: false,
+-          autoComplete: "off",
+-          placeholder: "wss://your-domain/dsh-go/phone",
+-          onChange: function (ev) { setEndpointDraft(ev.target.value); }
+-        })
+-      ),
+-      h("div", { className: "gp-token-actions" },
+-        h("button", {
+-          className: "gp-btn",
+-          onClick: function () {
+-            // 在 DSH App 壳里 origin 是 dsh-app://app，推测不出可用的 ws 地址；
+-            // 用后端上报的本机端点，推断不出就提示用户手填。
+-            if (localWs) { setEndpointDraft(localWs); setMessage("已填入本机 WS 地址。"); return; }
+-            setMessage("当前环境推断不出可用地址，请手动填写对外地址。");
+-          }
+-        }, "用当前页面地址推测"),
+-        h("div", { className: "gp-spacer" }),
+-        h("button", {
+-          className: "gp-btn gp-btn-primary",
+-          onClick: saveEndpoint,
+-          disabled: busy === "endpoint"
+-        }, h(IcCheck, { size: 14 }), busy === "endpoint" ? "保存中…" : "保存地址")
+-      ),
+-      h("button", { className: "gp-btn gp-copy-pair", onClick: copyPairing },
+-        h(IcCopy, { size: 14 }), "复制配对信息（地址 + 配对码）"),
+-      status && status.publicEndpoint
+-        ? h("div", { className: "gp-link-line" }, h(IcLink, { size: 12 }), "当前对外地址：" + status.publicEndpoint)
+-        : null
++        }, h(IcCopy, { size: 14 }), "复制")
++      )
+     );
+ 
+     var tokenCard = h(Section, {
+@@ -1005,13 +1328,14 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+       className: "gp-screen-stage",
+       style: { aspectRatio: (Number(screenInfo.width) || 720) + " / " + (Number(screenInfo.height) || 1600) }
+     },
+-      frame
+-        ? h("img", { src: frame, alt: "虚拟屏实时画面", draggable: false })
+-        : h("div", { className: "gp-screen-placeholder" },
++      screenOn ? h("canvas", { ref: cardCanvasRef, className: "gp-screen-canvas", style: { display: hasFrame ? "block" : "none" }, "aria-label": "虚拟屏实时画面" }) : null,
++      !hasFrame
++        ? h("div", { className: "gp-screen-placeholder" },
+             h(IcMonitor, { size: 26 }),
+             h("div", null, screenOn ? "等待首帧…" : "虚拟屏未启动"),
+             h("div", null, screenOn ? "虚拟显示器正在渲染，首帧通常在 1 秒内到达。" : "启动后这里会显示虚拟显示器的实时画面。")
+-          ),
++          )
++        : null,
+       screenOn ? h("div", { className: "gp-screen-hit", onPointerDown: stageDown, onPointerMove: stageMove, onPointerUp: stageUp, onPointerCancel: stageCancel, onContextMenu: function (ev) { ev.preventDefault(); } }) : null
+     );
+ 
+@@ -1113,13 +1437,14 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+         h("button", { className: "gp-btn", onClick: function () { setExpanded(false); }, title: "退出全屏（Esc）" }, "退出全屏")
+       ),
+       h("div", { className: "gp-screen-overlay-stage" },
+-        frame
+-          ? h("img", { src: frame, alt: "虚拟屏实时画面", draggable: false })
+-          : h("div", { className: "gp-screen-placeholder" },
++        h("canvas", { ref: overlayCanvasRef, className: "gp-screen-canvas", style: { display: hasFrame ? "block" : "none" }, "aria-label": "虚拟屏实时画面" }),
++        !hasFrame
++          ? h("div", { className: "gp-screen-placeholder" },
+               h(IcMonitor, { size: 30 }),
+               h("div", null, "等待首帧…"),
+               h("div", null, "虚拟显示器正在渲染，首帧通常在 1 秒内到达。")
+-            ),
++            )
++          : null,
+         screenOn ? h("div", { className: "gp-screen-hit", onPointerDown: stageDown, onPointerMove: stageMove, onPointerUp: stageUp, onPointerCancel: stageCancel, onContextMenu: function (ev) { ev.preventDefault(); } }) : null
+       ),
+       h("div", { className: "gp-screen-overlay-foot" }, screenControls, screenTextRow)
+@@ -1133,7 +1458,7 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+         canScreen && screenOn ? h("button", { key: "open", className: "gp-btn", onClick: openScreenWindow, title: "全屏查看并操作虚拟屏" }, "放大") : null
+       ]
+     },
+-      h("p", { className: "gp-hint" }, "在手机上创建一个独立虚拟显示器并启动指定应用（不是镜像手机当前画面）。画面通过手机桥实时传回，点击画面即可触摸、拖动即可滑动，支持返回/桌面/多任务和文字输入。需要 root 档或 ADB / Shizuku 档。"),
++      h("p", { className: "gp-hint" }, "在手机上创建独立虚拟显示器并启动指定应用，画面实时传回；点击触摸、拖动滑动，支持返回/桌面/多任务与文字输入。"),
+       !connected
+         ? h("div", { className: "gp-empty" },
+             h("div", { className: "gp-empty-icon" }, h(IcMonitor, { size: 19 })),
+@@ -1148,6 +1473,33 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+           : (expanded ? null : [screenPkgRow, screenStage, screenControls, screenTextRow])
+     ));
+ 
++    var fileCard = h(Section, {
++      title: "发送文件到手机",
++      icon: IcFile,
++      actions: h(Badge, { on: !!connected }, connected ? "手机在线" : "未连接")
++    },
++      h("p", { className: "gp-hint" }, "填写电脑上的文件绝对路径，发送后手机 App 会通过自己的下载通道下载并保存到 Download/DSH-Go。支持 APK、图片、文档、压缩包等大文件。"),
++      h("div", { className: "gp-token-row" },
++        h("input", {
++          className: "gp-input",
++          type: "text",
++          value: filePath,
++          placeholder: "~/文件.apk",
++          spellCheck: false,
++          disabled: fileBusy,
++          onChange: function (ev) { setFilePath(ev.target.value); },
++          onKeyDown: function (ev) { if (ev.key === "Enter" && !fileBusy && connected) sendFileToPhone(); }
++        }),
++        h("button", {
++          className: "gp-btn gp-btn-primary",
++          disabled: fileBusy || !connected || !filePath.trim(),
++          onClick: sendFileToPhone,
++          title: connected ? "发送到手机" : "手机未连接"
++        }, fileBusy ? "发送中…" : "发送文件到手机")
++      ),
++      fileResult ? h("div", { className: "gp-hint" }, fileResult) : null
++    );
++
+     var auditCard = h(Section, {
+       title: "最近命令",
+       icon: IcTerminal,
+@@ -1205,9 +1557,11 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+         switches
+           ? h(Badge, { on: switches.bridgeAvailable !== false }, switches.bridgeAvailable === false ? "模块不可达" : "模块在线")
+           : h(Badge, { on: false }, loading ? "读取中…" : "未知"),
+-        switches && switches.adb && switches.adb.listening
+-          ? h("span", { className: "gp-ksu-hint" }, "adbd 在 5555 上监听")
+-          : h("span", { className: "gp-ksu-hint" }, "5555 未监听")
++        adbSettling
++          ? h("span", { className: "gp-ksu-hint" }, switches && switches.adbNoPrompt ? "adbd 正在重启，等待 5555 端口…" : "adbd 正在关闭…")
++          : switches && switches.adb && switches.adb.listening
++            ? h("span", { className: "gp-ksu-hint" }, "adbd 在 5555 上监听")
++            : h("span", { className: "gp-ksu-hint" }, "5555 未监听")
+       ),
+       h("div", { className: "gp-ksu-list" },
+         ksuRows.map(function (row) {
+@@ -1240,7 +1594,7 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+               h("h1", { className: "gp-title" }, "手机桥"),
+               connected ? h(Badge, { on: true }, "已连接") : h(Badge, { on: false }, loading ? "读取中…" : "未连接")
+             ),
+-            h("p", { className: "gp-subtitle" }, "让 DSH 通过网页服务器直连这台安卓手机：root 档用 su 执行，ADB / Shizuku 档用特权 shell，普通用户档只用 App 权限。手机端在 DSH Go 的「远程主机 → 手机桥」里选择权限档位、填同一个配对码并打开开关。")
++            h("p", { className: "gp-subtitle" }, "通过网页服务器直连安卓手机；手机端在 DSH Go 的「远程主机 → 手机桥」填同一配对码并打开开关即可。")
+           ),
+           h("div", { className: "gp-hero-actions" },
+             h("button", {
+@@ -1253,8 +1607,12 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
+         ),
+         (error || loadError) ? h("div", { className: "gp-banner gp-banner-err" }, h(IcAlert, { size: 15 }), h("span", null, error || loadError)) : null,
+         message ? h("div", { className: "gp-banner gp-banner-ok" }, h(IcCheck, { size: 15 }), h("span", null, message)) : null,
+-        h("div", { className: "gp-columns" }, deviceCard, ksuCard, tokenCard, endpointCard),
++        h("div", { className: "gp-columns" },
++          h("div", { className: "gp-stack" }, deviceCard, ksuCard),
++          h("div", { className: "gp-stack" }, tokenCard, endpointCard)
++        ),
+         screenCard,
++        fileCard,
+         auditCard
+       )
+     );
+diff --git a/lib/index.js b/lib/index.js
+index 2468b6c..d175dc3 100644
+--- a/lib/index.js
++++ b/lib/index.js
+@@ -13,11 +13,12 @@
+  * - 配对：URL 里的 token 必须与配置一致，手机侧也要填同一个配对码。
+  */
+ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs'
++import { appendFileSync, closeSync, createReadStream, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs'
+ import { createRequire } from 'node:module'
++import { createSocket as createUdpSocket } from 'node:dgram'
+ import { createServer as createNetServer } from 'node:net'
+ import { homedir } from 'node:os'
+-import { dirname, join, resolve } from 'node:path'
++import { basename, dirname, join, resolve } from 'node:path'
+ import { fileURLToPath, pathToFileURL } from 'node:url'
+ 
+ export const name = 'dsh-go-phone'
+@@ -140,14 +141,41 @@ function applyInner(ctx, config = {}) {
+ 
+   /** Closes tunnel listeners and live sockets, optionally only one channel's. */
+   async function closeTunnelsFor(channel) {
+-    for (const [port, entry] of [...tunnelServers]) {
++    for (const [key, entry] of [...tunnelServers]) {
+       if (channel !== null && entry.channel !== channel) continue
+-      for (const sock of entry.sockets.values()) {
++      for (const sock of [...entry.sockets.values()]) {
+         try { sock.destroy() } catch {}
+       }
+-      await new Promise((resolve) => entry.server.close(() => resolve()))
+-      tunnelServers.delete(port)
+-      try { record({ event: 'tunnel-closed', localPort: port, channel: entry.channel, reason: 'channel-gone' }) } catch {}
++      await new Promise((resolve) => {
++        try { entry.server.close(() => resolve()) } catch { resolve() }
++      })
++      tunnelServers.delete(key)
++      try { record({ event: 'tunnel-closed', localPort: entry.localPort, proto: entry.proto, channel: entry.channel, reason: 'channel-gone' }) } catch {}
++    }
++  }
++
++  /** Binary tunnel payload frame shared by TCP and UDP: [1 byte idLen][id][payload]. */
++  function sendTunnelFrame(client, id, payload) {
++    const bytes = Buffer.isBuffer(payload) ? payload : Buffer.from(payload)
++    const frame = Buffer.alloc(1 + id.length + bytes.length)
++    frame[0] = id.length
++    frame.write(id, 1)
++    bytes.copy(frame, 1 + id.length)
++    try { client.send(frame) } catch {}
++  }
++
++  /** Drops one tunnel socket and relays the close to the phone. */
++  function closeTunnelSocket(id, notifyPhone) {
++    const sock = tunnelSockets.get(id)
++    if (sock === undefined) return
++    if (notifyPhone) {
++      const client = channels[sock._channel]
++      if (client !== null && client !== undefined) sendRaw(client, { type: 'tunnel', id, op: 'close' })
++    }
++    try { sock.destroy() } catch {}
++    tunnelSockets.delete(id)
++    for (const entry of tunnelServers.values()) {
++      if (entry.sockets.delete(id)) break
+     }
+   }
+   let device = null
+@@ -162,10 +190,12 @@ function applyInner(ctx, config = {}) {
+   const screenPending = new Map()
+   /** Pulls in progress: id -> {entry, chunks, bytes, path}. */
+   const adbFiles = new Map()
++  /** Files offered to the phone's own downloader: id -> {path, name, size, mime, expires}. */
++  const fileTickets = new Map()
+   /** Virtual display state plus the newest JPEG frame. */
+   const screen = {
+-    active: false, displayId: 0, width: 0, height: 0, packageName: '',
+-    sequence: 0, error: '', frame: null, frameAt: 0,
++    active: false, starting: false, displayId: 0, width: 0, height: 0, packageName: '',
++    sequence: 0, error: '', frame: null, frameAt: 0, fps: 60, media: 'h264',
+     /** Channel that owns the running display: 'app' | 'ksu' | null. */
+     channel: null,
+     // When the phone acknowledges watch mode it pushes JPEGs itself; the old
+@@ -179,6 +209,9 @@ function applyInner(ctx, config = {}) {
+   let screenPumpTimer = null
+   let screenPumpBusy = false
+   let screenPumpErrors = 0
++  // Inputs are replayed one at a time; two overlapping `input` processes interleave
++  // DOWN/MOVE/UP and the second gesture gets dropped by InputDispatcher.
++  let screenInputChain = Promise.resolve()
+   const audit = []
+   loadAudit(audit)
+ 
+@@ -322,6 +355,7 @@ function applyInner(ctx, config = {}) {
+     // The phone releases its virtual display when the bridge drops, so the console must
+     // not keep showing the old display geometry or a stale frame.
+     screen.active = false
++    screen.starting = false
+     screen.displayId = 0
+     screen.width = 0
+     screen.height = 0
+@@ -339,6 +373,7 @@ function applyInner(ctx, config = {}) {
+   function screenStatus() {
+     return {
+       active: screen.active,
++      starting: screen.starting === true,
+       channel: screen.channel,
+       displayId: screen.displayId,
+       width: screen.width,
+@@ -347,20 +382,94 @@ function applyInner(ctx, config = {}) {
+       sequence: screen.sequence,
+       error: screen.error,
+       frameAt: screen.frameAt || null,
++      media: screen.media || 'h264',
++      fps: screen.fps || 60,
++    }
++  }
++
++  /**
++   * A虚拟屏上没有 Activity = 永远没有首帧。只按 CATEGORY_LAUNCHER 解析会漏掉没有桌面入口的包
++   * （实测 be.mygod.vpnhotspot），am 会直接 "unable to resolve"。先找 LAUNCHER，再退到任意 MAIN。
++   */
++  async function resolveLaunchComponent(packageName, channel) {
++    const attempts = [
++      '-a android.intent.action.MAIN -c android.intent.category.LAUNCHER',
++      '-a android.intent.action.MAIN',
++    ]
++    for (const extra of attempts) {
++      let reply = null
++      try {
++        reply = await runOnPhone({
++          command: `cmd package resolve-activity --brief --user 0 ${extra} ${packageName} 2>/dev/null | tail -n 1`,
++          timeoutMs: 8000,
++        }, { audit: false, target: channel })
++      } catch { continue }
++      const line = String(reply?.stdout ?? '').trim().split('\n').pop() ?? ''
++      if (line.includes('/') && !/No activity|Error/i.test(line)) return line.trim()
++    }
++    return null
++  }
++
++  /** Bring the target up on the virtual display; report why it could not. */
++  async function launchOnScreen(packageName, displayId, channel) {
++    let component = null
++    try { component = await resolveLaunchComponent(packageName, channel) } catch { component = null }
++    if (component === null) return { ok: false, error: 'no-launchable-activity' }
++    try {
++      const reply = await runOnPhone({
++        command: `am start -W --user 0 --display ${displayId} -n ${component}`,
++        timeoutMs: 12000,
++      }, { audit: false, target: channel })
++      const output = `${reply?.stdout ?? ''}\n${reply?.stderr ?? ''}`
++      if (/unable to resolve|Error:|Exception/i.test(output) && !/Status:\s*ok/i.test(output)) {
++        return { ok: false, error: 'launch-failed' }
++      }
++      return { ok: true, error: '' }
++    } catch {
++      return { ok: false, error: 'launch-failed' }
+     }
+   }
+ 
+   /** Normalize and start the phone's virtual display; shared by the manage route and the agent tool. */
+   async function startVirtualScreen(body = {}) {
++    if (screen.starting) {
++      return { ok: false, error: 'screen-busy', screen: screenStatus() }
++    }
++    screen.starting = true
++    try {
++      const result = await startVirtualScreenInner(body)
++      if (result && result.screen && typeof result.screen === 'object') {
++        result.screen.starting = false
++      }
++      return result
++    } finally {
++      screen.starting = false
++      broadcastScreen(screenStreamStatus())
++      syncScreenWatch()
++    }
++  }
++
++  async function startVirtualScreenInner(body = {}) {
+     const requestedChannel = body?.target === 'app' || body?.target === 'ksu' ? body.target : null
+-    let owner = linkFor(requestedChannel)
+-    if (owner === null) return { ok: false, error: 'phone-disconnected', screen: screenStatus() }
+-    // 虚拟屏只有 App 通道实现得了（模块的 app_process helper 随 App 1.8.2 的入口改动失效）。
+-    // 指定 ksu 但那边不支持时，自动落到另一个通道，避免"点了没反应"。
+-    if (!hasCap(owner, 'screen') || owner._link?.virtualScreen === false) {
+-      const alt = linkFor(requestedChannel === 'ksu' ? 'app' : 'ksu')
+-      if (alt !== null && hasCap(alt, 'screen') && alt._link?.virtualScreen !== false) owner = alt
+-      else return { ok: false, error: 'tier-unsupported', channel: channelName(owner), screen: screenStatus() }
++    // 默认走 KSU 模块：模块内的 dshvd.DshVdMain 用 app_process 直连 DisplayManager，和 DSH Go
++    // App 进程是否存活无关。App 通道的虚拟屏要 App 自己的前台/后台服务在线，App 被系统回收后
++    // start 会直接 channel-closed/phone-disconnected，表现就是"点了没首帧"。
++    // 配置 screenChannel 可改默认；显式 target 始终优先；首选通道不就绪时自动换另一条。
++    const screenCapable = (client) => client !== null && hasCap(client, 'screen') && client._link?.virtualScreen !== false
++    const wanted = requestedChannel ?? (config.screenChannel === 'app' ? 'app' : 'ksu')
++    let owner = null
++    for (const candidateName of [wanted, wanted === 'ksu' ? 'app' : 'ksu']) {
++      const candidate = linkFor(candidateName)
++      if (screenCapable(candidate)) { owner = candidate; break }
++    }
++    if (owner === null) {
++      const fallback = linkFor(null)
++      return {
++        ok: false,
++        error: fallback !== null ? 'tier-unsupported' : 'phone-disconnected',
++        channel: channelName(fallback),
++        screen: screenStatus(),
++      }
+     }
+     const packageName = typeof body?.packageName === 'string' && body.packageName.trim().length > 0
+       ? body.packageName.trim()
+@@ -371,7 +480,7 @@ function applyInner(ctx, config = {}) {
+     const requested = Number(body?.shortSide)
+     const shortSide = Number.isFinite(requested) ? Math.max(360, Math.min(1080, Math.round(requested))) : 720
+     const requestedFps = Number(body?.fps)
+-    const fps = Number.isFinite(requestedFps) ? Math.max(5, Math.min(60, Math.round(requestedFps))) : 30
++    const fps = Number.isFinite(requestedFps) ? Math.max(5, Math.min(60, Math.round(requestedFps))) : 60
+     const requestedQuality = Number(body?.quality)
+     const quality = Number.isFinite(requestedQuality) ? Math.max(40, Math.min(90, Math.round(requestedQuality))) : 65
+     screen.push = false
+@@ -380,23 +489,33 @@ function applyInner(ctx, config = {}) {
+     const result = await screenRequest(
+       { action: 'start', packageName, shortSide, previewShortSide: shortSide, fps, quality },
+       20000,
+-      requestedChannel,
++      // Send to the channel that actually owns the display: a requested 'ksu' that fell back to
++      // the App link would otherwise start on 'ksu' and report tier-unsupported while owner is App.
++      channelName(owner),
+     )
+     applyScreenStatus(result)
+     if (result.ok === true) {
+       screen.channel = channelName(owner)
+       if (screen.displayId > 0) {
+-        // KSU/Shizuku 建出的虚拟屏初始处于 sleep，WindowManager 没有焦点，input 会被丢弃。
+-        // 用同一个包名在目标 display 上再拉一次，唤醒显示并建立焦点；失败不影响已经启动的画面。
+-        try {
+-          await runOnPhone({
+-            command: `am start -W --display ${screen.displayId} -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p ${packageName}`,
+-            timeoutMs: 8000,
+-          }, { audit: false, target: screen.channel })
+-        } catch { /* 某些机型/包名不允许二次拉起，保留画面即可 */ }
++        // KSU/Shizuku 建出的虚拟屏初始处于 sleep，WindowManager 没有焦点，input 会被丢弃；
++        // 更关键的是**必须真把 Activity 拉到这块屏上**，否则 ImageReader 永远拿不到首帧，
++        // 界面上就是一直"等待首帧"。拉不起来就直接报错并关掉这块屏，不留僵尸显示。
++        const launch = await launchOnScreen(packageName, screen.displayId, screen.channel)
++        if (launch.ok !== true) {
++          screen.error = launch.error
++          try { await stopVirtualScreen() } catch { /* 关不掉也不影响错误上报 */ }
++          record({ event: 'screen-launch-failed', packageName, displayId: screen.displayId, error: launch.error })
++          return { ok: false, error: launch.error, screen: screenStatus() }
++        }
+         // 刚完成 am start 时 WindowManager 的焦点还没稳定，立刻注入会被 InputDispatcher 丢掉；
+         // 启动动画也会吞掉第一次滑动，留 1.5 秒让首帧和焦点都就绪。
+         await new Promise((resolve) => setTimeout(resolve, 1500))
++        // 已经拉起来了也可能第一帧还没到（冷启动的包有时要几秒）。这里只标记，
++        // 不推翻已经建好的显示：面板会把 screen.error 显示成提示，用户可以再点一次。
++        if (screen.sequence <= 0) {
++          const probe = await frameVirtualScreen(-1).catch(() => null)
++          if (probe === null || probe.image == null) screen.error = 'no-first-frame'
++        }
+       }
+       record({ event: 'screen-start', packageName, shortSide, fps, quality, displayId: screen.displayId })
+     }
+@@ -429,25 +548,10 @@ function applyInner(ctx, config = {}) {
+ 
+   /** Capture one JPEG frame; the caller decides where to put the bytes. */
+   async function frameVirtualScreen(after = -1) {
+-    if (link?.virtualScreen !== true) return { ok: false, error: 'tier-unsupported', screen: screenStatus() }
+-    const requested = Number.isFinite(after) ? after : screen.sequence
+-    let last = null
+-    // The phone publishes frames asynchronously. Asking with after=<current seq>
+-    // avoids returning the previous frame right after a tap; poll briefly for a
+-    // newer one, then fall back to the latest snapshot for a static screen.
+-    for (let attempt = 0; attempt < 6; attempt += 1) {
+-      const result = await screenRequest({ action: 'frame', after: requested }, 9000, screen.channel)
+-      applyScreenStatus(result)
+-      last = result
+-      if (result.ok === true && result.sequence > requested && typeof result.bytes === 'string') {
+-        return {
+-          ok: true, error: '', busy: false,
+-          state: typeof result.state === 'string' ? result.state : '',
+-          image: result.bytes, screen: screenStatus(),
+-        }
+-      }
+-      await new Promise((resolve) => setTimeout(resolve, 250))
+-    }
++    const owner = (screen.channel !== null ? linkFor(screen.channel) : null) ?? link
++    if (owner !== null && owner !== undefined && owner._link?.virtualScreen === false) return { ok: false, error: 'tier-unsupported', screen: screenStatus() }
++    // The helper takes a real screencap snapshot; it is only used for stills
++    // (console preview, initial paint fallback), never for live streaming.
+     const result = await screenRequest({ action: 'frame', after: -1 }, 9000, screen.channel)
+     applyScreenStatus(result)
+     return {
+@@ -455,14 +559,15 @@ function applyInner(ctx, config = {}) {
+       error: result.error ?? '',
+       busy: result.busy === true,
+       state: typeof result.state === 'string' ? result.state : '',
+-      image: typeof result.bytes === 'string' ? result.bytes : (last?.bytes ?? null),
++      image: typeof result.bytes === 'string' ? result.bytes : null,
+       screen: screenStatus(),
+     }
+   }
+ 
+   /** Send one gesture or text to the virtual display. */
+   async function inputVirtualScreen(body = {}) {
+-    if (link?.virtualScreen !== true) return { ok: false, error: 'tier-unsupported', screen: screenStatus() }
++    const owner = (screen.channel !== null ? linkFor(screen.channel) : null) ?? link
++    if (owner !== null && owner !== undefined && owner._link?.virtualScreen === false) return { ok: false, error: 'tier-unsupported', screen: screenStatus() }
+     if (!screen.active) return { ok: false, error: 'screen-not-started', screen: screenStatus() }
+     const gesture = typeof body?.gesture === 'string' ? body.gesture : ''
+     if (!['tap', 'long', 'swipe', 'key', 'text', 'back', 'home', 'recents'].includes(gesture)) {
+@@ -478,7 +583,10 @@ function applyInner(ctx, config = {}) {
+       key: typeof body?.key === 'string' ? body.key : null,
+       text: typeof body?.text === 'string' ? body.text.slice(0, 512) : null,
+     }
+-    const result = await screenRequest(payload, 12000, screen.channel)
++    const send = () => screenRequest(payload, 12000, screen.channel)
++    const queued = screenInputChain.then(send, send)
++    screenInputChain = queued.catch(() => {})
++    const result = await queued
+     return { ok: result.ok === true, error: result.error ?? '', screen: screenStatus() }
+   }
+ 
+@@ -601,8 +709,12 @@ function applyInner(ctx, config = {}) {
+   }
+ 
+   function sendViewer(viewer, message) {
+-    if (viewer.socket.readyState !== 1) return false
+-    try { viewer.socket.send(JSON.stringify(message)); return true } catch { return false }
++    const socket = viewer && viewer.socket
++    if (!socket || socket.readyState !== 1) return false
++    // JPEG snapshots are disposable: if the browser cannot drain the socket, skip this frame
++    // instead of letting Node's ws buffer grow forever during a long animation.
++    if (message && message.type === 'frame' && socket.bufferedAmount > 1024 * 1024) return false
++    try { socket.send(JSON.stringify(message)); return true } catch { return false }
+   }
+ 
+   function broadcastScreen(message) {
+@@ -673,8 +785,8 @@ function applyInner(ctx, config = {}) {
+   }
+ 
+   function syncScreenPump() {
+-    if (screenViewers.size > 0 && screen.active && linkReady(linkFor(screen.channel))) startScreenPump()
+-    else stopScreenPump()
++    // Live video now arrives as pushed H.264 packets; the JPEG pump is retired.
++    stopScreenPump()
+   }
+ 
+   /** Tell the phone whether a console is watching; it only pushes while someone is. */
+@@ -695,17 +807,15 @@ function applyInner(ctx, config = {}) {
+       if (result.ok === true && result.watch === true) {
+         screen.push = true
+         screen.lastPushAt = Date.now()
+-        // The phone may already have pushed a frame before this acknowledgement.
+-        screenPumpTick().catch(() => {})
++        // Ask for an IDR so the newly attached viewer can start decoding at once.
++        void screenRequest({ action: 'sync' }, 2000, screen.channel)
+       } else {
+         screenWatchSent = false
+         screen.push = false
+-        startScreenPump()
+       }
+     }).catch(() => {
+       screenWatchSent = false
+       screen.push = false
+-      startScreenPump()
+     })
+   }
+ 
+@@ -729,6 +839,40 @@ function applyInner(ctx, config = {}) {
+     })
+   }
+ 
++  /**
++   * One encoded H.264 packet pushed by the phone:
++   * 30-byte header (0x00 | flags | width | height | ptsUs | sequence | len) + Annex-B payload.
++   * Forwarded raw to every viewer so browsers decode with WebCodecs instead of
++   * polling JPEG snapshots.
++   */
++  function acceptVideoFrame(packet, meta) {
++    if (!screen.active) return
++    if (meta.width > 0) screen.width = meta.width
++    if (meta.height > 0) screen.height = meta.height
++    if (meta.sequence > 0) screen.sequence = meta.sequence
++    screen.push = true
++    screen.lastPushAt = Date.now()
++    screen.frameAt = Date.now()
++    screen.error = ''
++    for (const viewer of screenViewers) {
++      const socket = viewer.socket
++      if (socket.readyState !== 1) continue
++      // A viewer that missed frames needs the next keyframe before resuming;
++      // otherwise its decoder would be fed P-frames without reference data.
++      if (viewer.needsKey && !meta.key) continue
++      if (socket.bufferedAmount > 4 * 1024 * 1024) {
++        viewer.needsKey = true
++        continue
++      }
++      try {
++        socket.send(packet, { binary: true })
++        if (meta.key) viewer.needsKey = false
++      } catch {
++        viewer.needsKey = true
++      }
++    }
++  }
++
+ 
+   /** Standalone, full-window console. Shares the same frame stream and manage API as the sidebar. */
+   function screenPage() {
+@@ -752,9 +896,9 @@ button:hover{background:#1e2430}button:disabled{opacity:.45;cursor:default}
+ button.primary{background:#1d3b68;border-color:#2c5f9e}button.danger{background:#3a1b1e;border-color:#6b2b30}
+ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10px}
+ #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;user-select:none}
+-#stage.fill{display:block;overflow:auto}
+-#stage.fill #screen{width:100%;max-width:none;max-height:none;height:auto;object-fit:fill}
+-#screen{display:none;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:crosshair}
++#stage.fill{display:block;overflow:auto;touch-action:pan-y}
++#stage.fill #screen{width:100%;max-width:none;max-height:none;height:auto;object-fit:fill;touch-action:none}
++#screen{display:none;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ #placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:24px;pointer-events:none}
+ #placeholder strong{color:var(--text);font-size:14px}
+ .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@@ -783,7 +927,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+     <button id="stop" class="danger">关闭虚拟屏</button>
+     <span id="hint">点击/拖动画面即可操作</span>
+   </div>
+-  <div id="stage"><img id="screen" alt="虚拟屏实时画面"><div id="placeholder"><strong id="ph-title">等待连接</strong><span id="ph-sub">正在连接手机桥…</span></div></div>
++  <div id="stage"><canvas id="screen" aria-label="虚拟屏实时画面"></canvas><div id="placeholder"><strong id="ph-title">等待连接</strong><span id="ph-sub">正在连接手机桥…</span></div></div>
+   <div class="bar">
+     <button data-key="back">返回</button>
+     <button data-key="home">桌面</button>
+@@ -797,7 +941,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+ (function(){
+   var status = { connected:false, link:null, screen:{} };
+   var ws = null, retryTimer = null, stopped = false;
+-  var img = document.getElementById('screen');
++  var canvas = document.getElementById('screen');
++  var ctx = canvas.getContext('2d', { alpha:false });
+   var stage = document.getElementById('stage');
+   var placeholder = document.getElementById('placeholder');
+   var badge = document.getElementById('badge');
+@@ -808,10 +953,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+   var startBtn = document.getElementById('start');
+   var stopBtn = document.getElementById('stop');
+   var fpsLabel = document.getElementById('fps');
+-  var frameTimes = [], sequence = 0, currentImage = null;
+-  var down = null;
++  var frameTimes = [], sequence = 0, hasImage = false;
++  var decoder = null, codecKey = '', lastFrame = null, gotVideo = false, dimW = 0, dimH = 0;
++  var touch = null, snapTimer = null;
+ 
+-  function screenActive(){ return !!(status.screen && status.screen.active); }
++  function screenActive(){ return !!(status.screen && status.screen.active && status.screen.starting !== true); }
+   function setError(text){ errorBox.textContent = text || ''; }
+   function fmtError(code){
+     var map = {
+@@ -823,34 +969,180 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+       'locked':'手机处于锁屏状态，请先解锁',
+       'screenNotStarted':'虚拟屏未启动',
+       'screen-timeout':'手机响应超时，请重试',
+-      'phone-disconnected':'手机桥已断开'
++      'phone-disconnected':'手机桥已断开',
++      'no-launchable-activity':'这个包没有可启动的界面（没有桌面入口也没有 MAIN Activity），虚拟屏起不来',
++      'launch-failed':'把界面拉到虚拟屏上失败了，换一个带界面的包试试',
++      'no-first-frame':'显示已建好但还没出首帧，等一两秒再点一次「启动虚拟屏」'
+     };
+     return map[code] || code || '未知错误';
+   }
++  function hex2(n){ return ('0' + (n & 255).toString(16)).slice(-2); }
++  function closeDecoder(){
++    if (decoder) {
++      try { if (decoder.state !== 'closed') decoder.close(); } catch(e){}
++      decoder = null;
++      codecKey = '';
++    }
++  }
++  function clearMedia(){
++    closeDecoder();
++    if (lastFrame) { try { lastFrame.close(); } catch(e){} lastFrame = null; }
++    gotVideo = false; dimW = 0; dimH = 0; hasImage = false; frameTimes.length = 0;
++    fpsLabel.textContent = '0 fps';
++    canvas.style.display = 'none';
++  }
++  function drawSource(source, sw, sh){
++    if (!(sw > 0 && sh > 0)) return;
++    if (canvas.width !== sw) canvas.width = sw;
++    if (canvas.height !== sh) canvas.height = sh;
++    try { ctx.drawImage(source, 0, 0, sw, sh); } catch(e){}
++    if (!hasImage) {
++      hasImage = true;
++      canvas.style.display = 'block';
++      placeholder.style.display = 'none';
++    }
++  }
++  function codecFromAnnexB(bytes){
++    var i = 0, n = bytes.length;
++    while (i + 4 < n) {
++      if (bytes[i] === 0 && bytes[i + 1] === 0) {
++        var sc = 0;
++        if (bytes[i + 2] === 1) sc = 3;
++        else if (bytes[i + 2] === 0 && bytes[i + 3] === 1) sc = 4;
++        if (!sc) { i += 1; continue; }
++        var start = i + sc;
++        if (start + 4 > n) break;
++        if ((bytes[start] & 0x1f) === 7) {
++          return 'avc1.' + hex2(bytes[start + 1]) + hex2(bytes[start + 2]) + hex2(bytes[start + 3]);
++        }
++        i = start + 1;
++      } else {
++        i += 1;
++      }
++    }
++    return '';
++  }
++  function ensureDecoder(codec){
++    if (decoder && codecKey === codec) return decoder;
++    closeDecoder();
++    decoder = new VideoDecoder({
++      output: function(vf){
++        var sw = vf.displayWidth || dimW || 720;
++        var sh = vf.displayHeight || dimH || 1600;
++        drawSource(vf, sw, sh);
++        if (lastFrame) lastFrame.close();
++        lastFrame = vf.clone();
++        vf.close();
++        gotVideo = true;
++        var now = Date.now();
++        frameTimes.push(now);
++        while (frameTimes.length && now - frameTimes[0] > 1000) frameTimes.shift();
++        fpsLabel.textContent = frameTimes.length + ' fps';
++      },
++      error: function(){ closeDecoder(); gotVideo = false; requestResync(); syncSnapshotPoll(); }
++    });
++    decoder.configure({ codec: codec, optimizeForLatency: true, avc: { format:'annexb' } });
++    codecKey = codec;
++    return decoder;
++  }
++  function requestResync(){
++    if (!ws || ws.readyState !== 1) return;
++    var now = Date.now();
++    if (now - (requestResync.last || 0) < 800) return;
++    requestResync.last = now;
++    try { ws.send(JSON.stringify({ type:'resync' })); } catch(e){}
++  }
++  function handleBinary(buf){
++    if (!buf || buf.byteLength < 30) return;
++    var view = new DataView(buf);
++    if (view.getUint8(0) !== 0) return;
++    var flags = view.getUint8(1), key = (flags & 1) === 1;
++    var w = view.getUint32(2), h = view.getUint32(6);
++    var ptsUs = Number(view.getBigUint64(10));
++    var len = view.getUint32(26);
++    if (!len || buf.byteLength < 30 + len) return;
++    var data = new Uint8Array(buf, 30, len);
++    if (typeof VideoDecoder !== 'function') return;
++    if (!decoder) {
++      if (!key) return;
++      var codec = codecFromAnnexB(data);
++      if (!codec) return;
++      try { ensureDecoder(codec); } catch(e){ closeDecoder(); return; }
++    }
++    if (!key && decoder.decodeQueueSize > 24) {
++      closeDecoder(); gotVideo = false; requestResync();
++      return;
++    }
++    try {
++      decoder.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: ptsUs, data: data }));
++    } catch(e){ closeDecoder(); gotVideo = false; requestResync(); return; }
++    if (w > 0 && h > 0 && (dimW !== w || dimH !== h)) {
++      dimW = w; dimH = h;
++      status.screen = Object.assign({}, status.screen, { width:w, height:h });
++      updateChrome();
++    }
++  }
++  function showSnapshot(msg){
++    if (!msg || !msg.image) return;
++    var loader = new Image();
++    loader.onload = function(){
++      if (gotVideo) return;
++      var sw = Number(msg.width) > 0 ? Number(msg.width) : loader.naturalWidth;
++      var sh = Number(msg.height) > 0 ? Number(msg.height) : loader.naturalHeight;
++      dimW = sw; dimH = sh;
++      drawSource(loader, sw, sh);
++      if (msg.width && msg.height) {
++        status.screen = Object.assign({}, status.screen, { width:msg.width, height:msg.height, sequence:msg.sequence });
++      }
++      if (typeof msg.sequence === 'number') sequence = msg.sequence;
++      updateChrome();
++    };
++    loader.src = 'data:image/jpeg;base64,' + msg.image;
++  }
++  function syncSnapshotPoll(){
++    var noCodec = typeof VideoDecoder !== 'function';
++    var need = screenActive() && (noCodec || !gotVideo);
++    if (need && !snapTimer) {
++      var poll = function(){
++        if (!screenActive() || (!noCodec && gotVideo)) return;
++        api('/dsh-go/phone/manage/screen/frame').then(function(body){
++          if (body && body.image) showSnapshot(body);
++        }).catch(function(){});
++      };
++      poll();
++      snapTimer = setInterval(poll, noCodec ? 500 : 1500);
++    } else if (!need && snapTimer) {
++      clearInterval(snapTimer);
++      snapTimer = null;
++    }
++  }
+   function applyStatus(next){
+     if (!next || typeof next !== 'object') return;
+     status = next;
++    if (!screenActive()) clearMedia();
+     updateChrome();
+   }
+   function updateChrome(){
+     var active = screenActive();
+     var connected = status.connected === true;
+-    badge.textContent = !connected ? '手机未连接' : active ? '运行中' : '已连接';
++    var screen = status.screen || {};
++    var via = screen.channel === 'app' ? 'App' : (screen.channel === 'ksu' ? 'KSU' : '');
++    badge.textContent = !connected ? '手机未连接' : active ? ('运行中' + (via ? ' · ' + via : '')) : '已连接';
+     badge.className = active ? 'on' : (!connected ? 'err' : '');
+     startBtn.disabled = !connected || active;
+     stopBtn.disabled = !connected || !active;
+     if (active) {
+-      placeholder.style.display = img.style.display === 'block' ? 'none' : 'flex';
++      canvas.style.display = hasImage ? 'block' : 'none';
++      placeholder.style.display = hasImage ? 'none' : 'flex';
+       phTitle.textContent = '等待首帧…';
+-      phSub.textContent = '虚拟显示器正在渲染';
++      phSub.textContent = (screen && screen.error) ? screen.error : '虚拟显示器正在渲染';
+     } else {
+       placeholder.style.display = 'flex';
+       phTitle.textContent = connected ? '虚拟屏未启动' : '手机未连接';
+-      phSub.textContent = connected ? '点「启动虚拟屏」并在手机上授权后显示画面' : '先在 DSH Go 中打开手机桥';
+-      img.style.display = 'none';
+-      img.removeAttribute('src');
+-      currentImage = null;
++      phSub.textContent = connected ? '默认走 KSU 模块，也可以点「启动虚拟屏」' : '检查 KSU 模块（/data/adb/modules/dsh_phone）或 DSH Go App 是否在线';
++      canvas.style.display = 'none';
+     }
++    syncSnapshotPoll();
+   }
+   function api(path, options){
+     return fetch(path, Object.assign({ credentials:'same-origin', headers:{'content-type':'application/json'} }, options || {})).then(function(res){
+@@ -865,23 +1157,30 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+     var proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+     try { ws = new WebSocket(proto + location.host + '/dsh-go/phone/screen-stream'); }
+     catch (e) { scheduleReconnect(); return; }
++    ws.binaryType = 'arraybuffer';
+     ws.onopen = function(){
+       badge.textContent = '已连接';
+       ws.send(JSON.stringify({ type:'viewport', width:window.innerWidth, height:window.innerHeight, dpr:window.devicePixelRatio || 1 }));
+       fetchStatus();
+     };
+     ws.onmessage = function(event){
++      var data = event.data;
++      if (typeof data !== 'string') {
++        if (data instanceof ArrayBuffer) handleBinary(data);
++        else if (data && typeof data.arrayBuffer === 'function') data.arrayBuffer().then(handleBinary).catch(function(){});
++        return;
++      }
+       var msg;
+-      try { msg = JSON.parse(event.data); } catch (e) { return; }
++      try { msg = JSON.parse(data); } catch (e) { return; }
+       if (!msg || typeof msg !== 'object') return;
+       if (msg.type === 'frame' && typeof msg.image === 'string') {
+-        showFrame(msg);
++        showSnapshot(msg);
+       } else if (msg.type === 'screen') {
+         applyStatus(msg);
+         if (msg.screen && typeof msg.screen.sequence === 'number') sequence = msg.screen.sequence;
+       }
+     };
+-    ws.onclose = function(){ if (!stopped) scheduleReconnect(); };
++    ws.onclose = function(){ ws = null; if (!stopped) scheduleReconnect(); };
+     ws.onerror = function(){ try { ws.close(); } catch (e) {} };
+   }
+   function scheduleReconnect(){
+@@ -893,30 +1192,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+       setError(err.message === 'unauthorized' ? '需要先登录 DSH 网页' : ('读取状态失败：' + err.message));
+     });
+   }
+-  function showFrame(msg){
+-    if (!msg.image) return;
+-    var loader = new Image();
+-    loader.onload = function(){
+-      img.src = loader.src;
+-      img.style.display = 'block';
+-      placeholder.style.display = 'none';
+-      currentImage = loader;
+-      if (typeof msg.sequence === 'number') sequence = msg.sequence;
+-      if (msg.width && msg.height) {
+-        status.screen = Object.assign({}, status.screen, { width:msg.width, height:msg.height, sequence:msg.sequence });
+-      }
+-      var now = Date.now();
+-      frameTimes.push(now);
+-      while (frameTimes.length && now - frameTimes[0] > 1000) frameTimes.shift();
+-      fpsLabel.textContent = frameTimes.length + ' fps';
+-    };
+-    loader.src = 'data:image/jpeg;base64,' + msg.image;
+-  }
+   function startScreen(){
+     setError('');
+     var side = 720;
+     startBtn.disabled = true;
+-    api('/dsh-go/phone/manage/screen/start', { method:'POST', body:JSON.stringify({ packageName:pkg.value.trim() || 'com.android.settings', shortSide:side, fps:30, quality:65 }) })
++    api('/dsh-go/phone/manage/screen/start', { method:'POST', body:JSON.stringify({ packageName:pkg.value.trim() || 'com.android.settings', shortSide:side, fps:60, quality:65 }) })
+       .then(function(body){ applyStatus({ connected:status.connected, link:status.link, screen:body.screen }); })
+       .catch(function(err){ setError('启动失败：' + fmtError(err.message)); })
+       .then(function(){ startBtn.disabled = false; updateChrome(); });
+@@ -925,43 +1205,78 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+     setError('');
+     stopBtn.disabled = true;
+     api('/dsh-go/phone/manage/screen/stop', { method:'POST', body:'{}' })
+-      .then(function(body){ applyStatus({ connected:status.connected, link:status.link, screen:body.screen }); })
++      .then(function(body){ clearMedia(); applyStatus({ connected:status.connected, link:status.link, screen:body.screen }); })
+       .catch(function(err){ setError('关闭失败：' + fmtError(err.message)); })
+       .then(function(){ stopBtn.disabled = false; updateChrome(); });
+   }
++  var inputQueue = Promise.resolve();
+   function sendInput(body){
+     if (!screenActive()) return;
+-    api('/dsh-go/phone/manage/screen/input', { method:'POST', body:JSON.stringify(body) })
+-      .then(function(){ setError(''); })
+-      .catch(function(err){ setError('操作失败：' + fmtError(err.message)); });
++    inputQueue = inputQueue.then(function(){
++      if (!screenActive()) return;
++      return api('/dsh-go/phone/manage/screen/input', { method:'POST', body:JSON.stringify(body) })
++        .then(function(){ setError(''); })
++        .catch(function(err){ setError('操作失败：' + fmtError(err.message)); });
++    });
+   }
+-  function point(ev){
+-    var rect = img.getBoundingClientRect();
++  function sendTouch(input, x, y){
++    if (!screenActive()) return;
++    if (!ws || ws.readyState !== 1) return;
++    try {
++      ws.send(JSON.stringify({
++        type:'touch', input:input,
++        x:Math.max(0, Math.min(1, x)),
++        y:Math.max(0, Math.min(1, y))
++      }));
++    } catch(e){}
++  }
++  function localPoint(ev, clamp){
++    var rect = canvas.getBoundingClientRect();
+     if (rect.width <= 0 || rect.height <= 0) return null;
+     var x = (ev.clientX - rect.left) / rect.width;
+     var y = (ev.clientY - rect.top) / rect.height;
+-    if (x < 0 || x > 1 || y < 0 || y > 1) return null;
+-    return { x:x, y:y };
++    if (!clamp && (x < 0 || x > 1 || y < 0 || y > 1)) return null;
++    return { x:Math.max(0, Math.min(1, x)), y:Math.max(0, Math.min(1, y)) };
++  }
++  function flushMove(){
++    if (!touch) return;
++    touch.raf = 0;
++    sendTouch('move', touch.x, touch.y);
+   }
+-  stage.addEventListener('pointerdown', function(ev){
++  canvas.addEventListener('pointerdown', function(ev){
+     if (!screenActive()) return;
+-    var p = point(ev);
++    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
++    if (touch) return;
++    var p = localPoint(ev, false);
++    if (!p) return;
++    ev.preventDefault();
++    touch = { id:ev.pointerId, x:p.x, y:p.y, raf:0 };
++    try { canvas.setPointerCapture(ev.pointerId); } catch(e){}
++    sendTouch('down', p.x, p.y);
++  });
++  canvas.addEventListener('pointermove', function(ev){
++    if (!touch || ev.pointerId !== touch.id) return;
++    var p = localPoint(ev, true);
+     if (!p) return;
+     ev.preventDefault();
+-    down = { x:p.x, y:p.y, cx:ev.clientX, cy:ev.clientY, at:Date.now(), id:ev.pointerId };
+-    try { stage.setPointerCapture(ev.pointerId); } catch (e) {}
++    touch.x = p.x; touch.y = p.y;
++    if (!touch.raf) touch.raf = requestAnimationFrame(flushMove);
+   });
+-  stage.addEventListener('pointerup', function(ev){
+-    if (!down) return;
+-    var start = down; down = null;
+-    var end = point(ev);
+-    if (!end) return;
+-    var dist = Math.abs(ev.clientX - start.cx) + Math.abs(ev.clientY - start.cy);
+-    var elapsed = Date.now() - start.at;
+-    if (dist < 14 && elapsed < 700) sendInput({ action:'tap', x:end.x, y:end.y });
+-    else sendInput({ action:'swipe', x:start.x, y:start.y, x2:end.x, y2:end.y, durationMs:Math.max(80, Math.min(1600, elapsed)) });
++  canvas.addEventListener('pointerup', function(ev){
++    if (!touch || ev.pointerId !== touch.id) return;
++    var t = touch; touch = null;
++    if (t.raf) { cancelAnimationFrame(t.raf); t.raf = 0; }
++    try { canvas.releasePointerCapture(ev.pointerId); } catch(e){}
++    var p = localPoint(ev, true) || { x:t.x, y:t.y };
++    sendTouch('up', p.x, p.y);
++  });
++  canvas.addEventListener('pointercancel', function(ev){
++    if (!touch || ev.pointerId !== touch.id) return;
++    var t = touch; touch = null;
++    if (t.raf) { cancelAnimationFrame(t.raf); t.raf = 0; }
++    try { canvas.releasePointerCapture(ev.pointerId); } catch(e){}
++    sendTouch('cancel', t.x, t.y);
+   });
+-  stage.addEventListener('pointercancel', function(){ down = null; });
+   pkg.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') startScreen(); });
+   startBtn.addEventListener('click', startScreen);
+   stopBtn.addEventListener('click', stopScreen);
+@@ -1095,6 +1410,162 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+     res.end(bytes)
+   }
+ 
++  function fileMime(name) {
++    const ext = (String(name).match(/\.([A-Za-z0-9]+)$/) ?? [])[1]?.toLowerCase() ?? ''
++    return ({
++      apk: 'application/vnd.android.package-archive',
++      png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp',
++      pdf: 'application/pdf', txt: 'text/plain; charset=utf-8', json: 'application/json; charset=utf-8',
++      zip: 'application/zip', gz: 'application/gzip', mp4: 'video/mp4', mp3: 'audio/mpeg',
++      doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
++      xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
++      ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
++    })[ext] ?? 'application/octet-stream'
++  }
++
++  function pruneFileTickets() {
++    const now = Date.now()
++    for (const [id, ticket] of fileTickets) {
++      if (ticket.expires <= now) fileTickets.delete(id)
++    }
++  }
++
++  function phoneHttpOrigin(client) {
++    const raw = typeof client?._link?.endpoint === 'string' ? client._link.endpoint : ''
++    const candidates = [raw, publicEndpoint]
++    for (const candidate of candidates) {
++      if (candidate.length === 0) continue
++      try {
++        const u = new URL(candidate)
++        const scheme = u.protocol === 'wss:' || u.protocol === 'https:' ? 'https:' : 'http:'
++        if (u.host.length > 0) return scheme + '//' + u.host
++      } catch {}
++    }
++    return ''
++  }
++
++  /** Offer one local file to the App or KSU module; it downloads over /dsh-go/phone/download. */
++  function sendFileToPhone(input = {}) {
++    pruneFileTickets()
++    const rawPath = typeof input.path === 'string' ? input.path.trim() : ''
++    if (rawPath.length === 0) return { ok: false, error: 'path-required' }
++    const expanded = rawPath === '~' ? homedir() : rawPath.startsWith('~/') ? join(homedir(), rawPath.slice(2)) : rawPath
++    const absolute = resolve(expanded)
++    let st
++    try { st = statSync(absolute) } catch { return { ok: false, error: 'file-not-found' } }
++    if (!st.isFile()) return { ok: false, error: 'not-a-file' }
++    const requestedName = typeof input.name === 'string' ? input.name.trim() : ''
++    const name = basename(requestedName.length > 0 ? requestedName : absolute).replace(/[\r\n\0]/g, '').slice(0, 180) || basename(absolute)
++    const size = st.size
++    const mime = fileMime(name)
++    const id = randomUUID()
++    const expires = Date.now() + 30 * 60 * 1000
++    fileTickets.set(id, { path: absolute, name, size, mime, expires })
++    // dest: absolute phone path or path relative to /sdcard. A trailing slash means directory.
++    const requestedDest = typeof input.dest === 'string' ? input.dest.trim() : (typeof input.savePath === 'string' ? input.savePath.trim() : '')
++    let dest = ''
++    if (requestedDest.length > 0) {
++      dest = requestedDest.replace(/\\/g, '/')
++      if (!dest.startsWith('/')) dest = '/sdcard/' + dest.replace(/^\/+/, '')
++      if (dest.endsWith('/')) dest += name
++    }
++    const requestedTarget = input.target === 'app' || input.target === 'ksu' ? input.target : 'auto'
++    let client
++    if (requestedTarget === 'app') client = linkFor('app')
++    else if (requestedTarget === 'ksu') client = linkFor('ksu')
++    else {
++      const outsideShared = dest.startsWith('/')
++        && !/^\/(?:sdcard|storage\/emulated\/0|storage\/self\/primary)(?:\/|$)/.test(dest)
++      client = outsideShared ? (linkFor('ksu') ?? linkFor('app')) : linkFor('auto')
++    }
++    if (client === null) {
++      fileTickets.delete(id)
++      const error = requestedTarget === 'ksu' ? 'ksu-not-connected'
++        : requestedTarget === 'app' ? 'app-not-connected' : 'phone-not-connected'
++      return { ok: false, error }
++    }
++    const channel = channelName(client)
++    const url = '/dsh-go/phone/download?id=' + encodeURIComponent(id)
++    const offer = { type: 'file-offer', id, name, size, mime, url, dest }
++    if (channel === 'ksu') {
++      const origin = phoneHttpOrigin(client)
++      if (origin.length === 0) {
++        fileTickets.delete(id)
++        return { ok: false, error: 'download-url-unavailable' }
++      }
++      offer.downloadUrl = origin + url + '&token=' + encodeURIComponent(token)
++    }
++    if (!sendRaw(client, offer)) {
++      fileTickets.delete(id)
++      return { ok: false, error: 'phone-send-failed' }
++    }
++    record({ event: 'file-offer', id, name, size, dest: dest.length > 0 ? dest : null, channel })
++    return { ok: true, id, name, size, mime, url, dest, channel }
++  }
++
++  ctx.effect(() => ctx.webServer.register({
++    kind: 'exact',
++    path: '/dsh-go/phone/download',
++    handler: (req, res) => {
++      if (req.method !== 'GET' && req.method !== 'HEAD') {
++        res.writeHead(405, { allow: 'GET, HEAD' }).end()
++        return
++      }
++      if (!tokenMatches(token, queryParam(req, 'token'))) { res.writeHead(401).end(); return }
++      pruneFileTickets()
++      const id = queryParam(req, 'id') ?? ''
++      const ticket = fileTickets.get(id)
++      if (ticket === undefined) {
++        jsonResponse(res, 404, { ok: false, error: 'file-ticket-not-found' })
++        return
++      }
++      let st
++      try { st = statSync(ticket.path) } catch {
++        fileTickets.delete(id)
++        jsonResponse(res, 404, { ok: false, error: 'file-missing' })
++        return
++      }
++      if (!st.isFile()) {
++        fileTickets.delete(id)
++        jsonResponse(res, 404, { ok: false, error: 'not-a-file' })
++        return
++      }
++      const headers = {
++        'content-type': ticket.mime,
++        'content-disposition': "attachment; filename*=UTF-8''" + encodeURIComponent(ticket.name),
++        'cache-control': 'no-store',
++        'accept-ranges': 'bytes',
++      }
++      let start = 0
++      let end = st.size - 1
++      let status = 200
++      const match = typeof req.headers.range === 'string' ? /^bytes=(\d*)-(\d*)$/.exec(req.headers.range.trim()) : null
++      if (match !== null) {
++        const from = match[1] === '' ? null : Number(match[1])
++        const to = match[2] === '' ? null : Number(match[2])
++        if (from === null && to !== null) {
++          start = Math.max(0, st.size - to)
++        } else if (from !== null) {
++          start = from
++          if (to !== null) end = Math.min(end, to)
++        }
++        if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= st.size) {
++          res.writeHead(416, { 'content-range': `bytes */${st.size}` }).end()
++          return
++        }
++        status = 206
++        headers['content-range'] = `bytes ${start}-${end}/${st.size}`
++      }
++      headers['content-length'] = String(end - start + 1)
++      res.writeHead(status, headers)
++      if (req.method === 'HEAD') { res.end(); return }
++      const stream = createReadStream(ticket.path, { start, end })
++      stream.on('error', () => { try { res.destroy() } catch {} })
++      res.on('close', () => { try { stream.destroy() } catch {} })
++      stream.pipe(res)
++    },
++  }))
++
+   ctx.effect(() => ctx.webServer.register({
+     kind: 'exact',
+     path: '/dsh-go/phone/status',
+@@ -1239,6 +1710,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+         return
+       }
+ 
++      if (route === '/dsh-go/phone/manage/send-file' && req.method === 'POST') {
++        void (async () => {
++          try {
++            const body = await readJsonBody(req).catch(() => ({}))
++            const result = sendFileToPhone(body)
++            jsonResponse(res, result.ok === true ? 200 : 502, result)
++          } catch (error) {
++            jsonResponse(res, 500, { ok: false, error: String(error?.message ?? error) })
++          }
++        })()
++        return
++      }
++
+       // KSU 模块的开关：GET 读实时状态，POST {key,value} 落一个。
+       // 开关本身住在手机模块里（adb-mode / settings），插件只负责下指令。
+       if (route === '/dsh-go/phone/manage/switches') {
+@@ -1353,32 +1837,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+       if (route === '/dsh-go/phone/manage/screen/start' && req.method === 'POST') {
+         void (async () => {
+           try {
+-            if (link?.virtualScreen !== true) {
+-              jsonResponse(res, 409, { ok: false, error: 'tier-unsupported', link, screen: screenStatus() })
+-              return
+-            }
+             const body = await readJsonBody(req)
+-            const packageName = typeof body?.packageName === 'string' ? body.packageName.trim() : 'com.android.settings'
+-            if (!/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$/.test(packageName)) {
+-              jsonResponse(res, 400, { ok: false, error: 'invalid-package' })
+-              return
+-            }
+-            const requested = Number(body?.shortSide)
+-            const shortSide = Number.isFinite(requested) ? Math.max(360, Math.min(1080, Math.round(requested))) : 720
+-            const requestedFps = Number(body?.fps)
+-            const fps = Number.isFinite(requestedFps) ? Math.max(5, Math.min(60, Math.round(requestedFps))) : 30
+-            const requestedQuality = Number(body?.quality)
+-            const quality = Number.isFinite(requestedQuality) ? Math.max(40, Math.min(90, Math.round(requestedQuality))) : 65
+-            screen.push = false
+-            screen.lastPushAt = 0
+-            screenWatchSent = false
+-            const result = await screenRequest({ action: 'start', packageName, shortSide, previewShortSide: shortSide, fps, quality }, 20000)
+-            applyScreenStatus(result)
+-            if (result.ok === true) record({ event: 'screen-start', packageName, shortSide, fps, quality, displayId: screen.displayId })
+-            broadcastScreen(screenStreamStatus())
+-            syncScreenPump()
+-            syncScreenWatch()
+-            jsonResponse(res, result.ok === true ? 200 : 502, { ok: result.ok === true, error: result.error ?? '', screen: screenStatus() })
++            const result = await startVirtualScreen(body)
++            jsonResponse(res, result.ok === true ? 200 : 502, { ok: result.ok === true, error: result.error ?? '', channel: screen.channel, screen: screenStatus() })
+           } catch (error) {
+             jsonResponse(res, 500, { ok: false, error: String(error?.message ?? error) })
+           }
+@@ -1388,21 +1849,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+       if (route === '/dsh-go/phone/manage/screen/stop' && req.method === 'POST') {
+         void (async () => {
+           try {
+-            const result = await screenRequest({ action: 'stop' }, 12000)
+-            applyScreenStatus(result)
+-            screen.active = false
+-            screen.displayId = 0
+-            screen.width = 0
+-            screen.height = 0
+-            screen.packageName = ''
+-            screen.frame = null
+-            screen.frameAt = 0
+-            screen.push = false
+-            screen.lastPushAt = 0
+-            screenWatchSent = false
+-            if (result.ok === true) record({ event: 'screen-stop' })
+-            broadcastScreen(screenStreamStatus())
+-            syncScreenPump()
++            const result = await stopVirtualScreen()
+             jsonResponse(res, 200, { ok: result.ok === true, error: result.error ?? '', screen: screenStatus() })
+           } catch (error) {
+             jsonResponse(res, 500, { ok: false, error: String(error?.message ?? error) })
+@@ -1413,21 +1860,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+       if (route === '/dsh-go/phone/manage/screen/frame' && req.method === 'GET') {
+         void (async () => {
+           try {
+-            if (link?.virtualScreen !== true) {
+-              jsonResponse(res, 409, { ok: false, error: 'tier-unsupported' })
+-              return
+-            }
+             let after = -1
+             try { after = Number(new URL(req.url ?? '/', 'http://phone.invalid').searchParams.get('after') ?? -1) } catch {}
+-            const result = await screenRequest({ action: 'frame', after: Number.isFinite(after) ? after : -1 }, 9000)
+-            applyScreenStatus(result)
++            const result = await frameVirtualScreen(Number.isFinite(after) ? after : -1)
+             jsonResponse(res, 200, {
+               ok: result.ok === true,
+               error: result.error ?? '',
+               busy: result.busy === true,
+               state: typeof result.state === 'string' ? result.state : '',
+-              hasFrame: typeof result.bytes === 'string' && result.bytes.length > 0,
+-              image: typeof result.bytes === 'string' ? result.bytes : null,
++              hasFrame: typeof result.image === 'string' && result.image.length > 0,
++              image: typeof result.image === 'string' ? result.image : null,
+               width: screen.width,
+               height: screen.height,
+               sequence: screen.sequence,
+@@ -1441,10 +1883,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+       if (route === '/dsh-go/phone/manage/screen/input' && req.method === 'POST') {
+         void (async () => {
+           try {
+-            if (link?.virtualScreen !== true) {
+-              jsonResponse(res, 409, { ok: false, error: 'tier-unsupported' })
+-              return
+-            }
+             if (!screen.active) {
+               jsonResponse(res, 409, { ok: false, error: 'screen-not-started' })
+               return
+@@ -1455,18 +1893,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+               jsonResponse(res, 400, { ok: false, error: 'invalid-action' })
+               return
+             }
+-            const payload = {
+-              action: 'input', input: gesture,
+-              x: Number.isFinite(Number(body?.x)) ? Number(body.x) : null,
+-              y: Number.isFinite(Number(body?.y)) ? Number(body.y) : null,
+-              x2: Number.isFinite(Number(body?.x2)) ? Number(body.x2) : null,
+-              y2: Number.isFinite(Number(body?.y2)) ? Number(body.y2) : null,
+-              durationMs: Number.isFinite(Number(body?.durationMs)) ? Number(body.durationMs) : null,
+-              key: typeof body?.key === 'string' ? body.key : null,
+-              text: typeof body?.text === 'string' ? body.text.slice(0, 512) : null,
+-            }
+-            const result = await screenRequest(payload, 12000)
+-            jsonResponse(res, result.ok === true ? 200 : 502, { ok: result.ok === true, error: result.error ?? '' })
++            const result = await inputVirtualScreen({
++              gesture,
++              x: body?.x, y: body?.y, x2: body?.x2, y2: body?.y2,
++              durationMs: body?.durationMs, key: body?.key, text: body?.text,
++            })
++            jsonResponse(res, result.ok === true ? 200 : 502, { ok: result.ok === true, error: result.error ?? '', screen: screenStatus() })
+           } catch (error) {
+             jsonResponse(res, 500, { ok: false, error: String(error?.message ?? error) })
+           }
+@@ -1488,19 +1920,23 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+         if (typeof WebSocketServer !== 'function') { reject(socket, 503, 'Stream Unavailable'); return }
+         const wss = new WebSocketServer({ noServer: true, maxPayload: 512 * 1024 * 1024 })
+         wss.handleUpgrade(req, socket, Buffer.alloc(0), (viewer) => {
+-          const entry = { socket: viewer, viewport: null, connectedAt: Date.now() }
++          const entry = { socket: viewer, viewport: null, connectedAt: Date.now(), needsKey: true }
+           screenViewers.add(entry)
+           sendViewer(entry, screenStreamStatus())
+           if (screen.active) {
++            // A still snapshot paints the frame while the decoder waits for the IDR.
+             if (screen.frame !== null) {
+               sendViewer(entry, {
+                 type: 'frame', sequence: screen.sequence, width: screen.width,
+                 height: screen.height, image: screen.frame.toString('base64'), at: screen.frameAt,
+               })
+             }
+-            syncScreenPump()
++            syncScreenWatch()
++            // Even if another viewer already enabled watch, ask for a fresh IDR.
++            void screenRequest({ action: 'sync' }, 2000, screen.channel)
++          } else {
++            syncScreenWatch()
+           }
+-          syncScreenWatch()
+           viewer.on('message', (data) => {
+             let message
+             try { message = JSON.parse(String(data)) } catch { return }
+@@ -1515,6 +1951,23 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+             }
+             if (message.type === 'ping') {
+               sendViewer(entry, { type: 'pong', at: Date.now() })
++              return
++            }
++            if (message.type === 'resync') {
++              if (screen.active) void screenRequest({ action: 'sync' }, 2000, screen.channel)
++              return
++            }
++            if (message.type === 'touch') {
++              if (!screen.active) return
++              const input = message.input
++              if (input !== 'down' && input !== 'move' && input !== 'up' && input !== 'cancel') return
++              const client = linkFor(screen.channel)
++              if (client === null || !hasCap(client, 'screen')) return
++              const tx = Math.max(0, Math.min(1, Number(message.x) || 0))
++              const ty = Math.max(0, Math.min(1, Number(message.y) || 0))
++              // Fire-and-forget over the same ordered socket as control messages,
++              // so down/move/up stay in order and never wait for an HTTP round trip.
++              sendRaw(client, { type: 'touch', input, x: tx, y: ty })
+             }
+           })
+           viewer.on('close', () => {
+@@ -1542,7 +1995,20 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+           console.log('[dsh-go-phone] 手机已连接', req.socket?.remoteAddress ?? '')
+           sendRaw(client, { type: 'welcome', server: 'dsh-go-phone', version: 1, now: new Date().toISOString() })
+ 
+-          const heartbeat = setInterval(() => { sendRaw(client, { type: 'ping', at: Date.now() }) }, 25000)
++          // Liveness. A half-open socket through the relay (phone lost the network while
++          // dozing) never fires 'close', so every request written into it just sat in
++          // pending until the caller gave up minutes later. Silence for 45 s is treated as
++          // a dead link: in-flight requests fail at once and the socket is torn down.
++          const heartbeat = setInterval(() => {
++            const idle = Date.now() - lastSeen
++            if (idle > 45000) {
++              record({ event: 'link-timeout', channel: channelName(client), idleMs: idle })
++              failPendingFor(client, 'phone-offline')
++              try { client.terminate() } catch {}
++              return
++            }
++            sendRaw(client, { type: 'ping', at: Date.now() })
++          }, 15000)
+           heartbeat.unref?.()
+ 
+           client.on('message', (data, isBinary) => {
+@@ -1555,6 +2021,25 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+             const textFrame = typeof data === 'string' || isBinary === false || buf[0] === 0x7b || buf[0] === 0x5b
+             if (!textFrame) {
+               const n = buf[0] ?? 0
++              if (n === 0) {
++                // H.264 video packet from the module: 0x00 | flags | w | h | ptsUs | seq | len | payload.
++                if (buf.length >= 30) {
++                  const flags = buf[1]
++                  const width = buf.readUInt32BE(2)
++                  const height = buf.readUInt32BE(6)
++                  const ptsUs = Number(buf.readBigUInt64BE(10))
++                  const sequence = Number(buf.readBigUInt64BE(18))
++                  const len = buf.readUInt32BE(26)
++                  if (len > 0 && buf.length >= 30 + len) {
++                    if (screen.channel !== null && channelName(client) !== screen.channel) return
++                    if (client !== current && screen.channel === null) return
++                    acceptVideoFrame(buf.subarray(0, 30 + len), {
++                      key: (flags & 1) === 1, width, height, ptsUs, sequence,
++                    })
++                  }
++                }
++                return
++              }
+               if (n > 0 && buf.length >= 1 + n) {
+                 const sock = tunnelSockets.get(buf.subarray(1, 1 + n).toString())
+                 if (sock) sock.write(buf.subarray(1 + n))
+@@ -1613,6 +2098,14 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+               console.log('[dsh-go-phone] ' + role + ' 通道上线' + (current === client ? '（默认路由）' : '（备用）'))
+               return
+             }
++            if (message.type === 'tunnel') {
++              const tunnelId = typeof message.id === 'string' ? message.id : ''
++              if (tunnelId.length > 0 && ((message.op === 'closed') || (message.op === 'open' && message.ok === false))) {
++                // TCP/UDP peer went away or failed to open: tear down the local side.
++                closeTunnelSocket(tunnelId, false)
++              }
++              return
++            }
+             if (message.type === 'pong' || message.type === 'ping') {
+               if (message.type === 'ping') sendRaw(client, { type: 'pong', at: Date.now() })
+               return
+@@ -1642,6 +2135,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+               entry.resolve({ ...message, ok: message.ok === true })
+               return
+             }
++            if (message.type === 'adbmode' && typeof message.id === 'string') {
++              // 模块的 adbmode 回包是独立 type；之前没有分支接它，POST 会一直等到 35s 超时，
++              // 面板开关看起来就是变灰锁死，刷新页面才恢复。
++              const entry = pending.get(message.id)
++              if (entry === undefined) return
++              pending.delete(message.id)
++              clearTimeout(entry.timer)
++              entry.resolve({ ...message, ok: message.ok === true })
++              return
++            }
+             if (message.type === 'adb-file-start' && typeof message.id === 'string') {
+               const entry = pending.get(message.id)
+               if (entry === undefined) return
+@@ -1680,7 +2183,11 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+               return
+             }
+             if (message.type === 'screen-result' && typeof message.id === 'string') {
+-              if (client !== current) return
++              // Match by request id only. The id is a fresh UUID per request, so a
++              // reply cannot belong to another request; gating on "this is still the
++              // primary link" dropped perfectly good replies when the module channel
++              // answered while the App channel was primary, and the caller then
++              // reported screen-timeout after 12 s with nothing wrong on the phone.
+               const entry = screenPending.get(message.id)
+               if (entry === undefined) return
+               screenPending.delete(message.id)
+@@ -1695,6 +2202,15 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+             if (message.type === 'audit') {
+               record({ event: 'phone-audit', entry: message.entry ?? null })
+             }
++            if (message.type === 'file-result' && typeof message.id === 'string') {
++              record({
++                event: message.ok === true ? 'file-done' : 'file-failed',
++                id: message.id,
++                path: typeof message.path === 'string' ? message.path : null,
++                bytes: typeof message.bytes === 'number' ? message.bytes : null,
++                error: typeof message.error === 'string' ? message.error : null,
++              })
++            }
+           })
+ 
+           client.on('close', () => {
+@@ -1761,6 +2277,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+     if (typeof options.capability === 'string' && !hasCap(target, options.capability)) {
+       throw new Error(channelName(target) + ' 通道不支持 ' + options.capability)
+     }
++    // A silent link would otherwise swallow this request for the whole timeout budget;
++    // better to say the phone is offline now than to look hung.
++    const idle = Date.now() - lastSeen
++    if (lastSeen > 0 && idle > 45000) {
++      throw new Error('手机已离线 ' + Math.round(idle / 1000) + ' 秒（通道 ' + channelName(target) + '）')
++    }
+     const id = randomUUID()
+     const started = Date.now()
+     const promise = new Promise((resolve) => {
+@@ -1840,16 +2362,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+ 
+   ctx.effect(() => ctx.tools.register({
+     name: 'phone_exec',
+-    description: '在手机上执行 shell 命令：本机把命令转译后直接发给手机端对应的桥执行（不是手机上的本地 adb）。两条通道：app（App 桥，全功能）、ksu（模块桥，root 专用）。返回 exitCode/stdout/stderr 和实际身份 mode（root / Shizuku / 应用）。超时默认 30s、上限 120s，超时重试即可；每条命令是独立 shell，cd 不保留。',
++    description: '在手机上执行 shell 命令并返回出口码与输出。通道：app=App 桥（按 App 当前权限档位执行）；ksu=KSU 模块桥（直接以 root uid 0 执行）；auto=默认自动选择。需要 root 时用 target=ksu 或 root:true。返回 exitCode/stdout/stderr 与 mode（root / privileged / user）。每条命令是独立 shell，cd 不保留；默认超时 30s，最大 120s。',
+     parameters: {
+       type: 'object',
+       additionalProperties: false,
+       properties: {
+-        command: { type: 'string', description: '要在手机上执行的完整 shell 命令。' },
++        command: { type: 'string', description: '要在手机上执行的完整 shell 命令；每条命令独立执行，cd 不保留。' },
+         timeoutMs: { type: 'number', description: '手机侧执行超时，默认 30000，最大 120000。' },
+         cwd: { type: 'string', description: '可选工作目录。' },
+-        target: { type: 'string', enum: ['app', 'ksu', 'auto'], description: '走哪条通道：app（全功能 App 桥）、ksu（只做 root 级）、auto（默认，按需选择）' },
+-        root: { type: 'boolean', description: '强制以 root 身份执行（改走 KSU 通道；App 通道只在自身 tier=root 时才可用）' },
++        target: { type: 'string', enum: ['app', 'ksu', 'auto'], description: '通道：app（App 桥，按 App 权限档位执行）、ksu（KSU 模块，直接 root）、auto（默认自动选择）' },
++        root: { type: 'boolean', description: '强制 root 执行：优先走 KSU；否则要求 App 权限档位为 root。Shizuku/ADB 档位不等于 root。' },
+       },
+       required: ['command'],
+     },
+@@ -1917,20 +2439,20 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+   // 且 secure=0（不校验 key）时这个工具才存在，模型看不到也调不到。
+   const adbToolDefinition = {
+   name: 'phone_adb',
+-  description: '真 adb（模块内 ADB 客户端，协议直连手机 adbd 的 5555，走 ws 下发，不经过电脑端转译）：op=shell 用 adb shell 语义执行命令并拿到 exitCode/stdout/stderr；op=pull 把手机文件按 sync 协议拉到电脑（保存到 dest）；op=push 写文件；op=info 看连接与机型；op=key 重新同步 ~/.android/adbkey；op=enable 拉起 adbd。只走 KSU 模块通道。',
++  description: '用 KSU 模块内置的 ADB 客户端直连手机 adbd（端口 5555），只走 KSU 通道。op=shell：执行 adb shell 命令并返回 exitCode/stdout/stderr；op=pull：把手机文件拉到电脑；op=push：把电脑文件推到手机；op=info：查询连接与机型；op=key：重新同步 adb 公钥；op=enable：拉起 adbd。仅当模块 adbd 监听且「无弹窗 ADB」可用时才有意义；真机不会出现在电脑端 adb devices 列表里。',
+   parameters: {
+     type: 'object',
+     additionalProperties: false,
+     properties: {
+-      op: { type: 'string', enum: ['shell', 'pull', 'push', 'info', 'key', 'enable'], description: '要做的操作。' },
++      op: { type: 'string', enum: ['shell', 'pull', 'push', 'info', 'key', 'enable'], description: '操作类型：shell 命令、pull 拉取、push 推送、info 状态、key 同步密钥、enable 拉起 adbd。' },
+       command: { type: 'string', description: 'op=shell 时的命令（原样交给 adb shell）。' },
+-      path: { type: 'string', description: 'op=pull/push 时的手机端路径。' },
+-      dest: { type: 'string', description: 'op=pull 时保存到电脑的路径，默认用手机端文件名。' },
+-      source: { type: 'string', description: 'op=push 时电脑上的本地文件。' },
+-      mode: { type: 'number', description: 'op=push 时的文件权限，默认 420（0644）。' },
+-      timeoutMs: { type: 'number', description: 'op=shell 的超时，默认 30000。' },
++      path: { type: 'string', description: 'op=pull 或 op=push 时的手机端文件路径。' },
++      dest: { type: 'string', description: 'op=pull 时保存到电脑的路径；默认保存到当前目录并使用手机端文件名。' },
++      source: { type: 'string', description: 'op=push 时电脑上的源文件路径。' },
++      mode: { type: 'number', description: 'op=push 时的手机端文件权限（十进制），默认 420（即 0644）。' },
++      timeoutMs: { type: 'number', description: 'op=shell 的超时时间（毫秒），默认 30000。' },
+       direct: { type: 'boolean', description: 'op=push 时强制单帧直传（不分块），用于测速。' },
+-      port: { type: 'number', description: 'op=enable 时的 TCP 端口，默认 5555。' },
++      port: { type: 'number', description: 'op=enable 时 adbd 监听的 TCP 端口，默认 5555。' },
+     },
+     required: ['op'],
+   },
+@@ -2094,7 +2616,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+ 
+   ctx.effect(() => ctx.tools.register({
+     name: 'phone_screen',
+-    description: '手机虚拟屏（需 root 或 Shizuku）：start 新开一块屏并打开 App、frame 抓 JPEG、tap/long/swipe/key/text/back/home 操作、stop 释放；text 只支持 ASCII，精确点击可直接用 phone_exec 的 input tap；多开会产生多块屏，用完记得 stop。',
++    description: '手机虚拟屏：start 启动虚拟屏并打开指定 App，frame 抓取当前画面（JPEG 快照，可用 read_image 查看），action 直接传 tap/long/swipe/key/text/back/home/recents 或传 input 加 gesture 执行触控/按键，stop 释放。需要可用的 root 或 Shizuku/ADB 权限；text 仅支持 ASCII；用完记得 stop。',
+     parameters: {
+       type: 'object',
+       additionalProperties: false,
+@@ -2102,9 +2624,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+         action: {
+           type: 'string',
+           enum: ['status', 'start', 'stop', 'frame', 'input', 'tap', 'long', 'swipe', 'key', 'text', 'back', 'home', 'recents'],
+-          description: '操作：status/start/stop/frame/input，或直接给 tap/long/swipe/key/text/back/home/recents 手势。',
++          description: '操作：status 查询、start 启动、stop 关闭、frame 抓快照、input 配合 gesture 执行手势；也可直接把 action 设为 tap/long/swipe/key/text/back/home/recents。',
+         },
+-        packageName: { type: 'string', description: 'start 时要打开的包名，默认 com.android.settings。' },
++        packageName: { type: 'string', description: 'start 时要打开的 Android 应用包名，默认 com.android.settings。' },
+         shortSide: { type: 'number', description: 'start 时虚拟屏短边像素，360–1080，默认 720。' },
+         fps: { type: 'number', description: 'start 时目标采集帧率，5–60，默认 30。' },
+         quality: { type: 'number', description: 'start 时 JPEG 质量，40–90，默认 65。' },
+@@ -2118,7 +2640,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+         key: { type: 'string', description: 'key 手势的 Android key name，如 ENTER、DEL、HOME。' },
+         text: { type: 'string', description: 'text 手势要输入的文字，最多 512 字符。' },
+         savePath: { type: 'string', description: 'frame 保存到本机的路径，默认 /tmp/dsh-go-phone-screen.jpg。' },
+-        target: { type: 'string', enum: ['app', 'ksu', 'auto'], description: '走哪条通道开虚拟屏：app（App 桥）、ksu（模块桥）、auto（默认）' },
++        target: { type: 'string', enum: ['app', 'ksu', 'auto'], description: '虚拟屏通道：app（App 桥，依赖 App 权限档位）、ksu（KSU 模块，root）、auto（默认自动选择）' },
+       },
+       required: ['action'],
+     },
+@@ -2137,6 +2659,17 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+           sequence: { type: 'integer' },
+           hasFrame: { type: 'boolean' },
+           bytes: { type: 'integer' },
++          // start polls until the launched app has drawn something; this reports the
++          // geometry of that first real frame instead of letting it be dropped.
++          firstFrame: {
++            type: 'object',
++            additionalProperties: false,
++            properties: {
++              width: { type: 'integer' },
++              height: { type: 'integer' },
++              sequence: { type: 'integer' },
++            },
++          },
+         },
+         required: ['action', 'ok', 'screen'],
+       },
+@@ -2177,7 +2710,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+           }
+           await new Promise((r) => setTimeout(r, 400))
+         }
+-        return { action, ...result, hasFrame: false, warning: '屏幕已创建，但 15 秒内没有画到帧' }
++        return { action, ...result, hasFrame: false }
+       }
+       if (action === 'stop') {
+         const result = await stopVirtualScreen()
+@@ -2214,68 +2747,135 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+ 
+   ctx.effect(() => ctx.tools.register({
+     name: 'phone_tunnel',
+-    description: '把手机上的任意 TCP 端口经手机桥转到本机（不是 adb forward，是桥自己的 socket 转发）。start 监听 127.0.0.1:localPort 并连手机 host:remotePort，默认 5555；stop/list 管理。',
++    description: '把手机上的 TCP 或 UDP 端口通过手机桥转发到本机 127.0.0.1（桥内 socket 转发，不是 adb forward）。action=start 在本机 127.0.0.1:localPort 监听并连到手机 host:remotePort（默认 127.0.0.1:5555）；proto=tcp 默认、proto=udp 按数据报转发。action=list 查看隧道；action=stop 关闭指定 localPort 的隧道（同时有 tcp/udp 时传 proto 精确关闭）。隧道绑定所选通道，通道断开即失效。',
+     parameters: { type: 'object', additionalProperties: false, properties: {
+-      action: { type: 'string', enum: ['start', 'stop', 'list'] },
+-      localPort: { type: 'number' },
+-      remotePort: { type: 'number' },
+-      host: { type: 'string' },
++      action: { type: 'string', enum: ['start', 'stop', 'list'], description: 'start 创建隧道；stop 关闭指定 localPort 的隧道；list 查看现有隧道。' },
++      proto: { type: 'string', enum: ['tcp', 'udp'], description: '传输协议：start 时默认 tcp；stop 时用于精确指定要关闭的 tcp/udp 隧道（省略则关闭该 localPort 的全部隧道）。' },
++      localPort: { type: 'number', description: '本机监听端口：start 默认 5555；stop 时指定要关闭的端口。' },
++      remotePort: { type: 'number', description: '手机侧目标端口：start 时默认等于 localPort。' },
++      host: { type: 'string', description: '手机侧目标地址：start 时默认 127.0.0.1。' },
+       target: { type: 'string', enum: ['app', 'ksu', 'auto'], description: '走哪条通道转发：app（App 桥）、ksu（模块桥）、auto（默认）；隧道绑定所选通道，通道断开即失效' },
+     }, required: ['action'] },
+     execute: async (params) => {
+       const action = String(params?.action || 'list')
+       if (action === 'list') {
+         const items = []
+-        for (const [port, entry] of tunnelServers) items.push({ localPort: port, remotePort: entry.remotePort, channel: entry.channel, connections: entry.sockets.size })
++        for (const entry of tunnelServers.values()) items.push({ proto: entry.proto, localPort: entry.localPort, remotePort: entry.remotePort, host: entry.host, channel: entry.channel, connections: entry.sockets.size })
+         return { ok: true, tunnels: items }
+       }
+       const localPort = Number(params?.localPort ?? 5555)
+       const remotePort = Number(params?.remotePort ?? localPort)
+       const host = String(params?.host ?? '127.0.0.1')
++      if (!Number.isInteger(localPort) || localPort < 1 || localPort > 65535) return { ok: false, error: 'localPort 必须在 1-65535' }
+       if (action === 'stop') {
+-        const entry = tunnelServers.get(localPort)
+-        if (!entry) return { ok: false, error: '没有该端口的隧道' }
+-        for (const sock of entry.sockets.values()) { try { sock.destroy() } catch {} }
+-        await new Promise((resolve) => entry.server.close(resolve))
+-        tunnelServers.delete(localPort)
+-        return { ok: true, stopped: localPort }
++        const protoParam = params?.proto === 'udp' ? 'udp' : params?.proto === 'tcp' ? 'tcp' : null
++        const targets = protoParam !== null
++          ? [[protoParam + ':' + localPort, tunnelServers.get(protoParam + ':' + localPort)]].filter(([, entry]) => entry !== undefined)
++          : [...tunnelServers.entries()].filter(([, entry]) => entry.localPort === localPort)
++        if (targets.length === 0) return { ok: false, error: '没有该端口的隧道' }
++        let count = 0
++        for (const [key, entry] of targets) {
++          for (const sock of [...entry.sockets.values()]) { try { sock.destroy() } catch {} }
++          await new Promise((resolve) => { try { entry.server.close(() => resolve()) } catch { resolve() } })
++          tunnelServers.delete(key)
++          count += 1
++        }
++        return { ok: true, stopped: localPort, count, ...(protoParam !== null ? { proto: protoParam } : {}) }
+       }
+       if (action !== 'start') return { ok: false, error: '未知操作' }
+-      if (tunnelServers.has(localPort)) return { ok: false, error: '该端口已在转发' }
++      if (!Number.isInteger(remotePort) || remotePort < 1 || remotePort > 65535) return { ok: false, error: 'remotePort 必须在 1-65535' }
++      const proto = params?.proto === 'udp' ? 'udp' : 'tcp'
++      const key = proto + ':' + localPort
++      if (tunnelServers.has(key)) return { ok: false, error: '该端口已在转发（' + proto + '）' }
+       const wanted = params?.target === 'app' || params?.target === 'ksu' ? params.target : 'auto'
+       const client = linkFor(wanted)
+       if (!client) return { ok: false, error: wanted === 'ksu' ? 'KSU 通道未连接' : wanted === 'app' ? 'App 通道未连接' : '手机未连接' }
+       if (!hasCap(client, 'tunnel')) return { ok: false, error: channelName(client) + ' 通道不支持 tunnel' }
+       const channel = channelName(client)
+       const sockets = new Map()
+-      const server = createNetServer((sock) => {
+-        const id = 'tun' + (++tunnelSeq)
+-        sock._channel = channel
+-        sockets.set(id, sock)
+-        tunnelSockets.set(id, sock)
+-        sendRaw(client, { type: 'tunnel', id, op: 'open', host, port: remotePort })
+-        sock.on('data', (chunk) => {
+-          const frame = Buffer.alloc(1 + id.length + chunk.length)
+-          frame[0] = id.length
+-          frame.write(id, 1)
+-          chunk.copy(frame, 1 + id.length)
+-          try { client.send(frame) } catch {}
++      let server
++      if (proto === 'udp') {
++        const peers = new Map()
++        server = createUdpSocket('udp4')
++        server.on('message', (msg, rinfo) => {
++          const peerKey = rinfo.address + ':' + rinfo.port
++          let peer = peers.get(peerKey)
++          if (peer === undefined) {
++            const id = 'tun' + (++tunnelSeq)
++            let timer = null
++            const drop = (notify) => {
++              if (!peers.has(peerKey)) return
++              peers.delete(peerKey)
++              sockets.delete(id)
++              tunnelSockets.delete(id)
++              if (timer !== null) { clearTimeout(timer); timer = null }
++              if (notify) sendRaw(client, { type: 'tunnel', id, op: 'close' })
++            }
++            peer = {
++              id,
++              _channel: channel,
++              touch() {
++                if (timer !== null) clearTimeout(timer)
++                timer = setTimeout(() => drop(true), 120000)
++                timer.unref?.()
++              },
++              write(payload) {
++                if (!peers.has(peerKey)) return
++                try { server.send(Buffer.isBuffer(payload) ? payload : Buffer.from(payload), rinfo.port, rinfo.address) } catch {}
++                peer.touch()
++              },
++              destroy() { drop(true) },
++            }
++            peer.touch()
++            peers.set(peerKey, peer)
++            sockets.set(id, peer)
++            tunnelSockets.set(id, peer)
++            sendRaw(client, { type: 'tunnel', id, op: 'open', host, port: remotePort, proto: 'udp' })
++            globalThis.__dshGoPhoneTunnelSeq = tunnelSeq
++          }
++          peer.touch()
++          sendTunnelFrame(client, peer.id, msg)
+         })
+-        sock.on('close', () => { sockets.delete(id); tunnelSockets.delete(id); sendRaw(client, { type: 'tunnel', id, op: 'close' }) })
+-        sock.on('error', () => {})
+-      })
+-      try { await new Promise((resolve, reject) => { server.once('error', reject); server.listen(localPort, '127.0.0.1', resolve) }) }
+-      catch (error) {
+-        const busy = error?.code === 'EADDRINUSE'
+-        return {
+-          ok: false,
+-          error: '监听失败: ' + (error?.message ?? error) +
+-            (busy ? '（该端口被别的进程或一次旧的热重载占用；换一个 localPort，或重启 DSH 释放）' : ''),
++        server.on('error', () => {})
++        try {
++          await new Promise((resolve, reject) => {
++            server.once('error', reject)
++            server.once('listening', () => { server.off('error', reject); resolve() })
++            server.bind(localPort, '127.0.0.1')
++          })
++        } catch (error) {
++          const busy = error?.code === 'EADDRINUSE'
++          return {
++            ok: false,
++            error: '监听失败: ' + (error?.message ?? error) +
++              (busy ? '（该端口被别的进程或一次旧的热重载占用；换一个 localPort，或重启 DSH 释放）' : ''),
++          }
++        }
++      } else {
++        server = createNetServer((sock) => {
++          const id = 'tun' + (++tunnelSeq)
++          sock._channel = channel
++          sockets.set(id, sock)
++          tunnelSockets.set(id, sock)
++          sendRaw(client, { type: 'tunnel', id, op: 'open', host, port: remotePort, proto: 'tcp' })
++          sock.on('data', (chunk) => sendTunnelFrame(client, id, chunk))
++          sock.on('close', () => { sockets.delete(id); tunnelSockets.delete(id); sendRaw(client, { type: 'tunnel', id, op: 'close' }) })
++          sock.on('error', () => {})
++        })
++        try {
++          await new Promise((resolve, reject) => { server.once('error', reject); server.listen(localPort, '127.0.0.1', resolve) })
++        } catch (error) {
++          const busy = error?.code === 'EADDRINUSE'
++          return {
++            ok: false,
++            error: '监听失败: ' + (error?.message ?? error) +
++              (busy ? '（该端口被别的进程或一次旧的热重载占用；换一个 localPort，或重启 DSH 释放）' : ''),
++          }
+         }
+       }
+-      tunnelServers.set(localPort, { server, sockets, remotePort, channel })
++      tunnelServers.set(key, { proto, localPort, server, sockets, remotePort, host, channel })
+       globalThis.__dshGoPhoneTunnelSeq = tunnelSeq
+-      return { ok: true, listening: '127.0.0.1:' + localPort, to: host + ':' + remotePort, channel }
++      return { ok: true, listening: '127.0.0.1:' + localPort, proto, to: host + ':' + remotePort, channel }
+     },
+     output: {
+       schema: { type: 'object', additionalProperties: true },
+@@ -2283,16 +2883,17 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+         const v = value || {}
+         // render 必须回 content 部件数组（textResult），裸字符串会让上层
+         // 对 message.content 调 .some() 时崩掉。
+-        if (v.tunnels) return textResult('tunnels: ' + (v.tunnels.length ? v.tunnels.map((t) => t.localPort + '->' + t.remotePort + ' [' + (t.channel ?? '?') + '] (' + t.connections + ')').join(', ') : '无'))
++        if (v.tunnels) return textResult('tunnels: ' + (v.tunnels.length ? v.tunnels.map((t) => (t.proto ?? 'tcp') + ':' + t.localPort + '->' + t.remotePort + ' [' + (t.channel ?? '?') + '] (' + t.connections + ')').join(', ') : '无'))
+         if (v.ok === false) return textResult('phone_tunnel: ' + (v.error || '失败'))
+-        return textResult('phone_tunnel: ' + (v.listening ? v.listening + ' -> ' + (v.to ?? '') + ' [' + (v.channel ?? '?') + ']' : ('stopped ' + v.stopped)))
++        if (v.listening) return textResult('phone_tunnel: ' + (v.proto ?? 'tcp') + ' ' + v.listening + ' -> ' + (v.to ?? '') + ' [' + (v.channel ?? '?') + ']')
++        return textResult('phone_tunnel: stopped ' + v.stopped + (v.proto ? ' (' + v.proto + ')' : ''))
+       },
+     },
+   }))
+ 
+   ctx.effect(() => ctx.tools.register({
+     name: 'phone_status',
+-    description: '手机桥连接状态：两条独立通道（app / ksu）各自的 tier 与 capabilities、默认路由 primary、device、link、screen、audit。两个通道互不影响：App 桥提供全部功能，KSU 桥只承担 root 级任务。',
++    description: '查看手机桥整体状态：两条独立通道 app/ksu 是否在线、tier 与 capabilities、默认主通道 primary、设备信息、当前 link、虚拟屏 screen 状态及最近 audit 记录。用于确认连接、通道和最近操作是否正常。',
+     parameters: { type: 'object', additionalProperties: true, properties: {} },
+     output: {
+       schema: {
+@@ -2316,9 +2917,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+       },
+       render: (_args, value) => textResult(
+         JSON.stringify(value, null, 2)
+-        + '\n提示：执行命令用 phone_exec({command})；虚拟屏用 phone_screen({action})；端口转发用 phone_tunnel({action})。'
+-        + '\n执行面：phone_exec 走自家 ws 桥（命令原样下发、结果回传）；phone_adb 走真 adbd 的 5555 通道（含 push/pull）；虚拟屏为 privileged display 采集，不经过 adb。'
+-        + '\n通道：channels.app（全功能）/ channels.ksu（仅 root）；phone_exec 传 target 或 root:true 可指定走 KSU。'
++        + '\n提示：phone_exec 执行命令；phone_screen 控制虚拟屏；phone_tunnel 转发端口；phone_send_file 发送文件。'
++        + '\n执行面：phone_exec 走手机桥下发；phone_adb 走 KSU 模块内的 adb 客户端；虚拟屏由系统虚拟显示采集，不经过 adb。'
++        + '\n通道：channels.app 为 App 桥（全功能，按 App 权限档位执行）；channels.ksu 为 KSU 模块（root）；phone_exec/screen/tunnel/send_file 均可传 target 指定通道。'
+       ),
+     },
+     execute: async () => {
+@@ -2336,9 +2937,34 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+     },
+   }))
+ 
++  ctx.effect(() => ctx.tools.register({
++    name: 'phone_send_file',
++    description: '把电脑文件发送到手机，由手机通过 HTTP 下载后保存。默认保存到 Download/DSH-Go/<文件名>；可用 dest 自定义保存路径（绝对路径或相对存储路径，结尾 / 视为目录）。target 可选 auto/app/ksu：auto 对非共享目录优先 KSU，对共享目录优先当前主通道；适合 APK、图片、文档等文件。',
++    parameters: {
++      type: 'object',
++      additionalProperties: false,
++      required: ['path'],
++      properties: {
++        path: { type: 'string', description: '电脑上的文件绝对路径（支持 ~ 展开）' },
++        name: { type: 'string', description: '可选：手机端保存文件名；dest 为目录或未指定 dest 时生效。' },
++        dest: { type: 'string', description: '可选：手机保存路径。绝对路径如 /sdcard/Documents/a.pdf，或相对存储路径如 Download/a.apk；以 / 结尾视为目录并自动拼上文件名；留空用 Download/DSH-Go/<name>。' },
++        target: { type: 'string', enum: ['auto', 'app', 'ksu'], description: '接收通道：auto（默认，按目录自动选择）、app（App 桥下载并保存）、ksu（KSU 模块下载并保存，可写非共享目录）。' },
++      },
++    },
++    output: {
++      schema: { type: 'object', additionalProperties: true },
++      render: (_args, value) => {
++        const v = value || {}
++        if (v.ok === false) return textResult('phone_send_file: ' + (v.error || '失败'))
++        return textResult('phone_send_file: 已发送 ' + v.name + ' (' + v.size + ' bytes) · id ' + v.id + ' · 通道 ' + (v.channel ?? '?') + (v.dest ? ' · 保存至 ' + v.dest : ''))
++      },
++    },
++    execute: async (args) => sendFileToPhone(args ?? {}),
++  }))
++
+   ctx.effect(() => ctx.tools.register({
+     name: 'phone_adb_mode',
+-    description: '手机「无弹窗 ADB」实验开关。开启：关闭 adbd 的 adb key 校验（ro.adb.secure=0）并立即重启 adbd，此后任何能连到 5555 的客户端都被接受，不会再出现「允许 USB 调试吗」；关闭：恢复原生 key 校验。选择写入模块目录的 adb-mode 文件，开机由 post-fs-data 自动回放，重启后保持。',
++    description: 'KSU 模块的「无弹窗 ADB」开关（仅 KSU 通道）。on：关闭 adbd 密钥校验（ro.adb.secure=0）并立即重启 adbd，此后任何能连到 5555 的客户端都被接受，不再弹出「允许 USB 调试吗」；off：恢复原生校验；不传 value：只查询当前状态。设置会写入模块 adb-mode 文件，开机自动回放，重启后保持。',
+     parameters: {
+       type: 'object',
+       additionalProperties: false,
+@@ -2346,7 +2972,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+         value: {
+           type: 'string',
+           enum: ['on', 'off'],
+-          description: 'on=关闭 adbd 校验（不弹窗，任何客户端可连）；off=恢复原生校验；省略=只查询当前状态',
++          description: 'on=关闭 adbd 密钥校验并重启 adbd（不弹窗）；off=恢复原生校验；不传=只查询当前状态。',
+         },
+       },
+     },
+@@ -2361,7 +2987,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
+     },
+     execute: async (args) => {
+       const value = args?.value === 'on' || args?.value === 'off' ? args.value : ''
+-      const reply = await requestPhone('adbmode', value ? { value } : {}, 30000, { capability: 'adb' })
++      const reply = await requestPhone('adbmode', value ? { value } : {}, 30000, { target: 'ksu' })
+       return { ...reply }
+     },
+   }))
+diff --git a/package.json b/package.json
+index 9e603bd..beaf8a2 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dsh-go-phone",
+-  "version": "1.0.0",
++  "version": "1.0.5",
+   "description": "DSH 端手机桥：ws 下发命令/虚拟屏/端口转发 + 真 adb（模块内 ADB 协议）",
+   "type": "module",
+   "main": "lib/index.js",

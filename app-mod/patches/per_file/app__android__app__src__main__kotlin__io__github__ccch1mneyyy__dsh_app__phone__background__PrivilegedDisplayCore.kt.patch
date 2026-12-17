@@ -1,0 +1,208 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt
+index 9b27f0b91..5d41e4a16 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt
+@@ -104,8 +104,14 @@ class PrivilegedDisplayCore internal constructor(
+ 
+     private val lock = ReentrantLock()
+     private val preview = BackgroundPreviewState()
++    private var previewAllowLocked = false
+     // Only created after an explicit preview request; never creates a display or a channel.
+     private val previewWorker = BackgroundPreviewWorker()
++    // Worker-thread-only scratch buffers. Reusing them avoids allocating ~9 MB per animated
++    // preview frame, which caused GC stalls and eventually froze the stream on long animations.
++    private var previewPixels: ByteBuffer? = null
++    private var previewSourceBitmap: Bitmap? = null
++    private var previewScaledBitmap: Bitmap? = null
+     @Volatile private var owner: String? = hosted?.owner
+     @Volatile private var display: VirtualDisplay? = null
+     @Volatile private var reader: ImageReader? = null
+@@ -363,7 +369,7 @@ class PrivilegedDisplayCore internal constructor(
+         }
+         if (strictOwner && displayApiReleased) throw Fault("releasePending")
+         if (strictOwner && (readerAllocationUncertain || display == null && (displayCreationAttempted || reader != null || pendingReader != null))) throw Fault("releaseUnconfirmed")
+-        if (isKeyguardLocked()) throw Fault("locked")
++        if (isKeyguardLocked() && !request.getBoolean(Proto.ALLOW_LOCKED)) throw Fault("locked")
+         val pkg = request.getString(Proto.PKG).orEmpty()
+         if (!PACKAGE.matches(pkg)) throw Fault("invalidArguments")
+         val opening = op == Proto.OP_CREATE || op == Proto.OP_LAUNCH
+@@ -887,9 +893,19 @@ class PrivilegedDisplayCore internal constructor(
+             // Every flag must resolve; never silently make a focus-stealing display on an old ROM.
+             // SECURE is deliberately not requested, so protected content stays protected.
+             val flags = try {
+-                purpose.flags { name ->
++                val base = purpose.flags { name ->
+                     DisplayManager::class.java.getDeclaredField("VIRTUAL_DISPLAY_FLAG_$name").getInt(null)
+                 }
++                // The bridge's headless display keeps its own power group; only the bridge
++                // (ALLOW_LOCKED) opts in, so ordinary phone-control tasks keep their old group.
++                if (request.getBoolean(Proto.ALLOW_LOCKED) && Build.VERSION.SDK_INT >= 34) {
++                    val alwaysUnlocked = runCatching {
++                        DisplayManager::class.java
++                            .getDeclaredField("VIRTUAL_DISPLAY_FLAG_ALWAYS_UNLOCKED").getInt(null)
++                    }.getOrDefault(0)
++                    // OWN_DISPLAY_GROUP (1 << 11) + ALWAYS_UNLOCKED.
++                    base or 2048 or alwaysUnlocked
++                } else base
+             } catch (_: ReflectiveOperationException) { throw Fault("displayUnsupported") }
+             actionDeadline?.check()
+             displayCreationAttempted = true
+@@ -1615,6 +1631,27 @@ class PrivilegedDisplayCore internal constructor(
+         } finally { /* reader kept for next frame; closed on release */ }
+     }
+ 
++    private fun previewSignature(bitmap: Bitmap, width: Int, height: Int): Pair<Boolean, Long> {
++        val stepX = (width / 48).coerceAtLeast(1)
++        val stepY = (height / 96).coerceAtLeast(1)
++        var hash = 1125899906842597L
++        var dark = 0; var total = 0
++        var y = 0
++        while (y < height) {
++            var x = 0
++            while (x < width) {
++                val c = bitmap.getPixel(x, y)
++                hash = 31L * hash + c
++                val luma = ((c shr 16 and 0xff) * 30 + (c shr 8 and 0xff) * 59 + (c and 0xff) * 11) / 100
++                if (luma < 12) dark++
++                total++
++                x += stepX
++            }
++            y += stepY
++        }
++        return (total > 0 && dark * 100 / total >= 98) to hash
++    }
++
+     private fun isMostlyBlack(bitmap: Bitmap): Boolean {
+         val stepX = (bitmap.width / 24).coerceAtLeast(1)
+         val stepY = (bitmap.height / 48).coerceAtLeast(1)
+@@ -1639,6 +1676,7 @@ class PrivilegedDisplayCore internal constructor(
+     private fun previewRequest(request: Bundle): Bundle {
+         if (!request.containsKey(Proto.PREVIEW_ENABLED)) throw Fault("invalidArguments")
+         val enabled = request.getBoolean(Proto.PREVIEW_ENABLED)
++        previewAllowLocked = request.getBoolean(Proto.ALLOW_LOCKED)
+         var work: Pair<ExecutorService, BackgroundPreviewState.Ticket>? = null
+         // Disabling is a cleanup operation, never a cancellable shared-stream request.
+         if (enabled) {
+@@ -1652,8 +1690,14 @@ class PrivilegedDisplayCore internal constructor(
+             requireDisplay()
+             if (!enabled) stopPreview()
+             else {
++                val fps = request.getInt(Proto.PREVIEW_FPS, 30).coerceIn(5, 60)
++                preview.configureTuning(
++                    intervalMs = (1000L / fps).coerceAtLeast(16L),
++                    shortSide = request.getInt(Proto.PREVIEW_SHORT_SIDE, 360),
++                    quality = request.getInt(Proto.PREVIEW_QUALITY, 65),
++                )
+                 preview.configure(true)
+-                if (isKeyguardLocked()) preview.protect()
++                if (!previewAllowLocked && isKeyguardLocked()) preview.protect()
+                 else if (pendingReader == null && !readerAllocationUncertain) preview.begin(SystemClock.uptimeMillis())?.let { ticket ->
+                     val worker = previewWorker.acquire()
+                     if (worker == null) {
+@@ -1694,6 +1738,7 @@ class PrivilegedDisplayCore internal constructor(
+ 
+     /** Caller owns the display lock. Shutdown never waits for an encoder; its ticket is retired. */
+     private fun stopPreview() {
++        previewAllowLocked = false
+         preview.configure(false)
+         previewWorker.stop()
+     }
+@@ -1709,19 +1754,24 @@ class PrivilegedDisplayCore internal constructor(
+ 
+     private fun renderPreview(ticket: BackgroundPreviewState.Ticket) {
+         var bitmap: Bitmap? = null
++        var bitmapReusable = false
+         var thumbnail: Bitmap? = null
++        var thumbnailReusable = false
+         try {
+             // Agent dispatch owns this same lock for its complete capture, including the wait.
+             // A preview therefore cannot consume an Image from the reader an Agent is awaiting.
+             if (!lock.tryLock()) return
+             try {
+                 if (!preview.current(ticket) || pendingReader != null || readerAllocationUncertain) return
+-                if (isKeyguardLocked()) { preview.protect(); return }
++                if (!previewAllowLocked && isKeyguardLocked()) { preview.protect(); return }
+                 val image = reader?.acquireLatestImage()
+                 if (image != null) try {
+                     val plane = image.planes.singleOrNull() ?: throw Fault("screenshotFailed")
+                     if (plane.pixelStride != 4 || plane.rowStride < width * 4) throw Fault("screenshotFailed")
+-                    val pixels = ByteBuffer.allocate(width * height * 4)
++                    val needed = width * height * 4
++                    val pixels = previewPixels?.takeIf { it.capacity() >= needed }
++                        ?: ByteBuffer.allocate(needed).also { previewPixels = it }
++                    pixels.clear()
+                     val source = plane.buffer.duplicate()
+                     for (row in 0 until height) {
+                         val start = row * plane.rowStride
+@@ -1729,7 +1779,18 @@ class PrivilegedDisplayCore internal constructor(
+                         pixels.put(source)
+                     }
+                     pixels.flip()
+-                    bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
++                    val reusable = previewSourceBitmap?.takeIf {
++                        !it.isRecycled && it.width == width && it.height == height
++                    }
++                    if (reusable != null) {
++                        bitmap = reusable
++                    } else {
++                        val created = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
++                        previewSourceBitmap?.recycle()
++                        previewSourceBitmap = created
++                        bitmap = created
++                    }
++                    bitmapReusable = true
+                     bitmap!!.copyPixelsFromBuffer(pixels)
+                 } finally { image.close() }
+                 // All Image/buffer access ends before releaseAll can close its ImageReader.
+@@ -1741,27 +1802,39 @@ class PrivilegedDisplayCore internal constructor(
+             }
+             preview.consumed(ticket)
+             val source = bitmap!!
+-            if (isMostlyBlack(source)) { preview.unavailable(ticket, "blackFrame"); return }
+-            val scale = minOf(1f, 360f / minOf(source.width, source.height),
+-                800f / maxOf(source.width, source.height))
++            val tuning = preview.tuning()
++            val maxLongSide = if (tuning.shortSide >= 720) 1800f else 800f
++            val scale = minOf(1f, tuning.shortSide.toFloat() / minOf(source.width, source.height),
++                maxLongSide / maxOf(source.width, source.height))
+             val w = (source.width * scale).toInt().coerceAtLeast(1)
+             val h = (source.height * scale).toInt().coerceAtLeast(1)
+-            val small = Bitmap.createScaledBitmap(source, w, h, true).also { thumbnail = it }
+-            val pixels = IntArray(w * h)
+-            small.getPixels(pixels, 0, w, 0, 0, w, h)
+-            if (!preview.changed(ticket, pixels, w, h)) return
++            val small = if (w == source.width && h == source.height) source else {
++                val reusable = previewScaledBitmap?.takeIf {
++                    !it.isRecycled && it.width == w && it.height == h
++                }
++                val scaled = reusable ?: Bitmap.createScaledBitmap(source, w, h, true).also {
++                    previewScaledBitmap?.recycle()
++                    previewScaledBitmap = it
++                }
++                thumbnail = scaled
++                thumbnailReusable = true
++                scaled
++            }
++            val (black, hash) = previewSignature(small, w, h)
++            if (black) { preview.unavailable(ticket, "blackFrame"); return }
++            if (!preview.changed(ticket, hash, w, h)) return
+             val output = ByteArrayOutputStream()
+-            if (!small.compress(Bitmap.CompressFormat.JPEG, 65, output)) throw Fault("screenshotFailed")
++            if (!small.compress(Bitmap.CompressFormat.JPEG, tuning.quality, output)) throw Fault("screenshotFailed")
+             val bytes = output.toByteArray()
+-            if (bytes.size > BackgroundPreviewState.MAX_BYTES) {
++            if (bytes.size > tuning.maxBytes) {
+                 preview.unavailable(ticket, "frameTooLarge"); return
+             }
+-            preview.publish(ticket, BackgroundPreviewState.Frame(w, h, pixels, bytes), SystemClock.uptimeMillis())
++            preview.publish(ticket, BackgroundPreviewState.Frame(w, h, hash, bytes), SystemClock.uptimeMillis())
+         } catch (_: Exception) {
+             preview.unavailable(ticket, "captureFailed")
+         } finally {
+-            if (thumbnail !== bitmap) thumbnail?.recycle()
+-            bitmap?.recycle()
++            if (thumbnail !== bitmap && !thumbnailReusable) thumbnail?.recycle()
++            if (!bitmapReusable) bitmap?.recycle()
+             preview.finish(ticket)
+         }
+     }

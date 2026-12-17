@@ -1,0 +1,6 @@
+# dsh bundle patch: inserts this plugin into a profile's layer stack.
+# Zero-config: the plugin stores its pairing code in ~/.dsh/dsh-go-phone.json and
+# generates one on first start. Do not ship a personal token in a published package.
+- insert:
+    - id: dsh-go-phone
+      name: 'dsh-go-phone'

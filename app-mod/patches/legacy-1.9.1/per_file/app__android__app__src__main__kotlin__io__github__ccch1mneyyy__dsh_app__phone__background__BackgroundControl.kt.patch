@@ -1,0 +1,58 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt
+index bdfc4f228..d344cca1c 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt
+@@ -145,9 +145,14 @@ class BackgroundControl private constructor(context: Context) {
+     @Volatile private var previewTargets = emptyMap<Long, BackgroundPreviewTarget>()
+     @Volatile var onPreviewChanged: () -> Unit = {}
+     @Volatile internal var localOcrAllowed: (PhoneAppIdentity) -> Boolean = { false }
++    @Volatile private var screenActive = false
+ 
+     internal fun hasTask(owner: PhoneTasks.Owner): Boolean = taskResource.find(owner) != null
+ 
++    /** A running background task owns the shared channel; the screen must never evict it. */
++    fun hasTask(): Boolean =
++        PhoneControl.peek()?.tasks?.snapshot()?.active == true || synchronized(this) { taskResource.occupied }
++
+     internal fun ownsTask(owner: PhoneTasks.Owner): Boolean = taskResource.owned(owner) != null
+ 
+     internal fun handoffToMain(owner: PhoneTasks.Owner, allowed: () -> Boolean): BackgroundTaskHandoff {
+@@ -655,6 +660,7 @@ class BackgroundControl private constructor(context: Context) {
+     internal fun prepareForTask(owner: PhoneTasks.Owner, currentOwner: () -> Boolean): String? {
+         if (!currentOwner()) return AppStrings.get(app, R.string.background_selection_cancelled)
+         if (mode == "off" || !androidOk()) return unavailableReason()
++        if (screenActive) return AppStrings.get(app, R.string.background_not_ready)
+         synchronized(this) {
+             // Reuse does not create a slot or replace a peer. Other WSS users must not revoke it.
+             if (taskResource.find(owner) != null) return null
+@@ -705,7 +711,7 @@ class BackgroundControl private constructor(context: Context) {
+     fun driverForTask(owner: PhoneTasks.Owner, currentOwner: () -> Boolean,
+                       admitOwner: ((() -> Unit) -> Boolean)): BackgroundDisplay? {
+         fun current() = currentOwner() && !Thread.currentThread().isInterrupted
+-        if (mode == "off" || !androidOk()) return null
++        if (mode == "off" || !androidOk() || screenActive) return null
+         val selection = synchronized(this) {
+             synchronized(keepGuard) {
+                 if (selfCheckBorrow != null || interruptRequested || !current()) return null
+@@ -826,6 +832,21 @@ class BackgroundControl private constructor(context: Context) {
+ 
+     // ---- channel plumbing --------------------------------------------------
+ 
++    /**
++     * The phone bridge's virtual screen borrows the already-selected channel without a task.
++     * Tasks are held back while it is open; the screen uses its own owner scope in the engine.
++     */
++    fun virtualScreenChannel(mayStart: () -> Boolean = { true }): PrivilegedChannel? {
++        if (mode == "off" || !androidOk()) return null
++        synchronized(this) {
++            if (taskResource.occupied || selfCheckBorrow != null || selectingResource || interruptRequested) return null
++        }
++        return activeChannel(mayStart, explicit = true)
++    }
++
++    /** Called only after the screen's own owner scope was accepted by the engine. */
++    fun markVirtualScreenActive(active: Boolean) { screenActive = active }
++
+     private fun activeChannel(mayStart: () -> Boolean = { true }, explicit: Boolean = false,
+                               transportReserved: Boolean = false): PrivilegedChannel? {
+         if (!transportReserved && !beginTransportUse()) return null

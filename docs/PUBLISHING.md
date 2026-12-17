@@ -1,0 +1,90 @@
+# 发布到 GitHub（清单）
+
+本仓库目录已整理为可直接 `git init` 的结构；**本目录未执行任何 git commit / push**。
+以下命令请在本机手动执行（`<OWNER>` 换成你的 GitHub 用户名或组织）。
+
+## 1. 源码侧内容（进 git）
+
+| 路径 | 内容 |
+| --- | --- |
+| `plugin/` | 电脑端插件 `dsh-go-phone` 1.0.6 源码（`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`、`dsh-go-phone-1.0.6.tgz`） |
+| `ksu-module/` | KernelSU 模块 `dsh_phone` 1.4.8 源码（Go bridge + watchdog + module 脚本 + helper dex） |
+| `lsp-module/` | LSPosed 模块 `dsh-stage` 1.0.10 源码（lite / release 两个变体） |
+| `app-mod/` | DSH Go 2.0.0 修改版补丁与源码材料（45 个修改文件、全量/per-file 补丁、1.6.1 参考、脚本、runtime-fix） |
+| `app-mod/dsh-go-mod-port-kit-source.zip` | 最新版修改版资源包源码快照压缩包（3,026,120 字节，205 文件，已脱敏并重建 MANIFEST） |
+| `docs/`、`README.md`、`RELEASE_NOTES.md`、`NOTICE.md`、`licenses/` | 文档、许可与校验清单 |
+
+**不包含**：官方 DSH Go 完整源码（只发布修改版补丁与修改文件）；Release 二进制（见第 3 节）。
+
+> 完整版资源包 `dsh-go-mod-port-kit-full.zip`（约 284MB，另含 `release/` 中的 APK 与
+> KSU zip）超过 GitHub 单文件 100MB 硬限制，**不能直接提交进 git**。源码压缩包
+> `app-mod/dsh-go-mod-port-kit-source.zip` 已在仓库中；需要完整版时，把 Release 中的
+> `DSH-Go-2.0.0-phonebridge.apk` 与 `dsh-go-ksu-1.4.8.zip` 放进解压后的 `release/`
+> 目录再重新 zip 即可，与 `dsh-go-mod-port-kit-full.zip` 内容一致。
+
+## 2. 推送仓库
+
+```sh
+cd <REPO_DIR>
+git init -b main
+git add .
+git status                       # 确认没有 apk/jks/keystore/build/dist 目录；仅资源包源码 zip 属于预期
+git commit -m "feat: DSH Go phone bridge suite (plugin 1.0.6, app-mod v2.0.0, ksu 1.4.8, lsp 1.0.10)"
+git remote add origin git@github.com:<OWNER>/dsh-go-mod.git
+git push -u origin main
+```
+
+若 GitHub 上仓库名或 owner 不同，替换 remote URL 即可。
+
+## 3. 创建 Release 并上传资产
+
+Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级），共 5 个：
+
+- `DSH-Go-2.0.0-phonebridge.apk` — 283,643,934 字节（2.0.0 / versionCode 12172115；脱敏后用同一 debug 证书重签，可覆盖安装手机上同版本）
+- `dsh-go-phone-1.0.6.tgz` — 81,060 字节（由 `plugin/` `npm pack` 生成）
+- `dsh-go-ksu-1.4.8.zip` — 2,734,250 字节
+- `dsh-stage-lite.apk` — 70,764 字节
+- `dsh-stage-release.apk` — 70,764 字节
+- `SHA256SUMS` — 上述 5 个文件的校验值
+
+```sh
+gh release create v2.0.0-phonebridge \
+  release-v2.0.0-phonebridge/DSH-Go-2.0.0-phonebridge.apk \
+  release-v2.0.0-phonebridge/dsh-go-phone-1.0.6.tgz \
+  release-v2.0.0-phonebridge/dsh-go-ksu-1.4.8.zip \
+  release-v2.0.0-phonebridge/dsh-stage-lite.apk \
+  release-v2.0.0-phonebridge/dsh-stage-release.apk \
+  --title "DSH Go 手机桥 v2.0.0-phonebridge" \
+  --notes-file RELEASE_NOTES.md
+```
+
+没有 `gh` 时在 Releases → Draft a new release 手动上传与粘贴 release notes。
+
+## 4. 校验
+
+```sh
+cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
+```
+
+期望值：
+
+| 文件 | SHA-256 |
+| --- | --- |
+| `DSH-Go-2.0.0-phonebridge.apk` | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
+| `dsh-go-phone-1.0.6.tgz` | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
+| `dsh-go-ksu-1.4.8.zip` | `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c` |
+| `dsh-stage-lite.apk` | `c0c71916e1fd399e0eeca30a3b8cd1d048670c95c7730fb7f244f4aacaca99bd` |
+| `dsh-stage-release.apk` | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
+| `app-mod/dsh-go-mod-port-kit-source.zip` | `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b` |
+
+有变动时先更新 `README.md`、`RELEASE_NOTES.md` 与本文件的哈希，再重新生成 `MANIFEST.sha256`
+（`find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > MANIFEST.sha256`）。
+
+## 5. 发布前自检
+
+- [ ] 敏感信息扫描（本机用户名/路径、真实域名、配对码/token、手机号、内网 IP、设备序列号）无命中；截图已脱敏。
+- [ ] `find . -name '*.apk' -o -name '*.jks' -o -name '*.keystore' -o -name '*.zip'`：仅 `app-mod/dsh-go-mod-port-kit-source.zip` 为预期。
+- [ ] 校验 `app-mod/dsh-go-mod-port-kit-source.zip` 内部的 `MANIFEST.sha256` 通过（`sha256sum -c MANIFEST.sha256 --quiet`）。
+- [ ] CI（`.github/workflows/plugin-ci.yml`）通过。
+- [ ] App 修改版按 AGPL-3.0 提供对应源码：本仓库 `app-mod/` + 官方 v2.0.0 基线，在 Release notes 中说明。
+- [ ] 确认 `release-v2.0.0-phonebridge/` 内 5 个资产 SHA-256 与上表一致。

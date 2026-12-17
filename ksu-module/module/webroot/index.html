@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手机桥</title>
+<style>
+  :root{
+    --bg:#000; --card:#0d1512; --card-line:rgba(255,255,255,.07);
+    --ink:#eaf3ee; --ink-dim:#9aa8a1; --ink-faint:#66736d;
+    --ok:#3ddc84; --warn:#ffb020; --off:#5b6577; --accent:#3ddc84;
+    --r:24px; --pad:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    font:15px/1.5 -apple-system,system-ui,"Roboto","PingFang SC","Noto Sans CJK SC",sans-serif;
+    color:var(--ink); background:var(--bg);
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  /* 顶部一层极淡的绿光，让纯黑不那么死 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(120% 55% at 50% -8%,rgba(61,220,132,.10),transparent 62%);
+  }
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto}
+
+  header{display:flex;align-items:center;gap:14px;margin:2px 2px 18px}
+  .logo{
+    width:46px;height:46px;border-radius:16px;flex:0 0 auto;
+    background:linear-gradient(150deg,#0f2a1d,#123024);
+    border:1px solid rgba(61,220,132,.25);
+    display:grid;place-items:center;font-size:22px;
+  }
+  .titles{flex:1;min-width:0}
+  .titles h1{margin:0;font-size:24px;font-weight:700;letter-spacing:.2px}
+  .titles p{margin:3px 0 0;font-size:13px;color:var(--ink-faint)}
+
+  .card{
+    background:var(--card);border:1px solid var(--card-line);border-radius:var(--r);
+    padding:var(--pad);box-shadow:0 16px 40px rgba(0,0,0,.55);
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid .card{padding:18px}
+  @media (max-width:360px){ .grid{grid-template-columns:1fr} }
+
+  .label{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink-dim);margin-bottom:10px;font-weight:500}
+  .label .dot{width:8px;height:8px;border-radius:50%;background:var(--off);flex:0 0 auto}
+  .label .dot.on{background:var(--ok);box-shadow:0 0 10px rgba(61,220,132,.65)}
+  .label .dot.warn{background:var(--warn);box-shadow:0 0 10px rgba(255,176,32,.6)}
+  .value{font-size:24px;font-weight:700;letter-spacing:.3px;word-break:break-all;line-height:1.25}
+  .value.sm{font-size:16px;font-weight:600}
+  .sub{margin-top:6px;font-size:12.5px;color:var(--ink-faint);word-break:break-all;line-height:1.55}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--card-line)}
+  .row:first-of-type{border-top:0;padding-top:4px}
+  .row .k{color:var(--ink-dim);font-size:14px;flex:0 0 auto}
+  .row .v{font-size:14px;color:var(--ink);text-align:right;word-break:break-all;font-variant-numeric:tabular-nums}
+  .v.good{color:var(--ok)} .v.bad{color:var(--ink-faint)} .v.warn{color:var(--warn)}
+
+  footer{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 0;color:var(--ink-faint);font-size:12px}
+  button{
+    font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--card-line);
+    border-radius:14px;padding:9px 16px;cursor:pointer;transition:.18s;
+  }
+  button:active{transform:scale(.97);background:rgba(255,255,255,.12)}
+  input{
+    width:100%;margin-top:10px;padding:13px 14px;font:inherit;font-size:14px;color:var(--ink);
+    background:#0a110e;border:1px solid rgba(255,255,255,.09);border-radius:14px;outline:none;
+  }
+  input::placeholder{color:#55605a}
+  input:focus{border-color:rgba(61,220,132,.55);background:#0b1511;box-shadow:0 0 0 3px rgba(61,220,132,.12)}
+  .btn-primary{
+    margin-top:12px;width:100%;padding:13px;border-radius:14px;font-weight:650;font-size:15px;
+    background:rgba(61,220,132,.14);border:1px solid rgba(61,220,132,.35);color:var(--ok);
+  }
+  .btn-primary:active{background:rgba(61,220,132,.24)}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);
+    background:#0d1512;border:1px solid rgba(61,220,132,.28);color:var(--ink);
+    padding:10px 18px;border-radius:14px;font-size:13.5px;opacity:0;pointer-events:none;transition:.22s;z-index:9;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .skel{color:var(--ink-faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🐋</div>
+    <div class="titles">
+      <h1>手机桥</h1>
+      <p>KSU 独立通道 · <span id="ver">—</span></p>
+    </div>
+  </header>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="label"><span class="dot" id="bridgeDot"></span>与电脑端的连接</div>
+    <div class="value" id="bridgeValue"><span class="skel">读取中…</span></div>
+    <div class="sub" id="bridgeSub">—</div>
+    <div style="margin-top:12px">
+      <div class="row"><span class="k">桥进程</span><span class="v" id="procState">—</span></div>
+      <div class="row"><span class="k">守护进程</span><span class="v" id="watchState">—</span></div>
+      <div class="row"><span class="k">最近一次连接</span><span class="v" id="lastLink">—</span></div>
+    <div class="server-form">
+      <div class="label" style="margin-top:16px"><span class="dot on"></span>目标服务器</div>
+      <div class="sub" style="margin:0 0 2px">给谁用就填谁的地址，模块不绑定任何人的域名。</div>
+      <input id="ep" placeholder="ws://your-host/dsh-go/phone" autocomplete="off" spellcheck="false">
+      <input id="tk" type="password" placeholder="配对码（留空=不改）" autocomplete="off">
+      <button class="btn-primary" id="save">保存并重连</button>
+    </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label"><span class="dot" id="adbDot"></span>ADB</div>
+      <div class="value" id="adbValue"><span class="skel">—</span></div>
+      <div class="sub" id="adbSub">—</div>
+    </div>
+    <div class="card">
+      <div class="label"><span class="dot" id="rootDot"></span>Root</div>
+      <div class="value" id="rootValue"><span class="skel">—</span></div>
+      <div class="sub" id="rootSub">—</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="label"><span class="dot on"></span>设备</div>
+    <div style="margin-top:6px">
+      <div class="row"><span class="k">机型</span><span class="v" id="model">—</span></div>
+      <div class="row"><span class="k">系统</span><span class="v" id="android">—</span></div>
+      <div class="row"><span class="k">内核</span><span class="v" id="kernel">—</span></div>
+      <div class="row"><span class="k">模块版本</span><span class="v" id="modVer">—</span></div>
+    </div>
+  </div>
+
+  <footer>
+    <span id="stamp">—</span>
+    <button id="refresh">刷新</button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MODULE_DIR = '/data/adb/modules/dsh_phone';
+let CUR_EP = '';   // 从 config.json 读到的目标地址，界面只显示它，不写死任何人的域名
+const $ = (id) => document.getElementById(id);
+
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 1600);
+}
+
+// KernelSU WebUI 的 exec 有两种调用形态（回调式 / Promise 式），这里都兜住；
+// 拿不到 ksu 时退化为空结果，界面显示「—」而不是报错。
+function run(command) {
+  return new Promise((resolve) => {
+    const ksu = window.ksu;
+    if (!ksu) return resolve('');
+    try {
+      if (typeof ksu.exec === 'function') {
+        const name = 'ksu_cb_' + Math.random().toString(36).slice(2);
+        window[name] = (errno, stdout) => { delete window[name]; resolve(stdout || ''); };
+        const ret = ksu.exec(command, '{}', name);
+        if (ret && typeof ret.then === 'function') {
+          ret.then((out) => { delete window[name]; resolve(String(out ?? '')); }).catch(() => resolve(''));
+        }
+        return;
+      }
+    } catch (_) { /* fallthrough */ }
+    resolve('');
+  });
+}
+
+function get(map, key) { return (map[key] ?? '').trim(); }
+
+async function readAll() {
+  const script = [
+    'echo "model=$(getprop ro.product.model)"',
+    'echo "android=$(getprop ro.build.version.release)"',
+    'echo "kernel=$(uname -r)"',
+    'echo "secure=$(getprop ro.adb.secure)"',
+    'echo "port=$(getprop service.adb.tcp.port)"',
+    'echo "mode=$(cat ' + MODULE_DIR + '/adb-mode 2>/dev/null)"',
+    'echo "adb_enabled=$(settings get global adb_enabled)"',
+    'echo "adb_wifi=$(settings get global adb_wifi_enabled)"',
+    'echo "uid=$(id -u)"',
+    'echo "bridge=$(ps -A -o ARGS 2>/dev/null | grep -c "[d]sh-bridge -config")"',
+    'echo "watchdog=$(ps -A -o ARGS 2>/dev/null | grep -c "[d]sh-watchdog")"',
+    'echo "listen=$(ss -tln 2>/dev/null | grep -c 5555)"',
+    'echo "ver=$(grep -m1 ^version= ' + MODULE_DIR + '/module.prop | cut -d= -f2)"',
+    'echo "last=$(tail -n 1 ' + '/data/adb/dsh-phone/bridge.log 2>/dev/null)"',
+    'echo "estab=$(ss -tnp 2>/dev/null | grep dsh-bridge | grep -c ESTAB)"',
+  ].join('; ');
+  const raw = await run(script + ' 2>/dev/null');
+  const map = {};
+  for (const line of String(raw).split('\n')) {
+    const at = line.indexOf('=');
+    if (at > 0) map[line.slice(0, at)] = line.slice(at + 1).trim();
+  }
+  return map;
+}
+
+async function refresh() {
+  const m = await readAll();
+  const known = Object.keys(m).length > 0;
+
+  if (known) {
+    $('model').textContent = get(m, 'model') || '—';
+    $('android').textContent = get(m, 'android') ? 'Android ' + get(m, 'android') : '—';
+    $('kernel').textContent = get(m, 'kernel') || '—';
+    $('modVer').textContent = get(m, 'ver') || '—';
+    $('ver').textContent = get(m, 'ver') ? 'v' + get(m, 'ver') : '—';
+  }
+
+  // 当前服务器配置：单独读一次，避免和 key=value 行混在一起
+  try {
+    const raw = await run('cat ' + MODULE_DIR + '/../dsh-phone/config.json 2>/dev/null || cat /data/adb/dsh-phone/config.json 2>/dev/null');
+    const cfg = JSON.parse(raw);
+    if (cfg && cfg.endpoint) {
+      CUR_EP = cfg.endpoint;
+      if (!$('ep').dataset.touched) $('ep').value = cfg.endpoint;
+    }
+    if (!$('tk').dataset.touched) $('tk').placeholder = cfg && cfg.token ? '配对码（已设置，留空不改）' : '配对码';
+  } catch (_) { /* 没有配置文件就留空 */ }
+
+  // 桥进程
+  const bridgeUp = Number(get(m, 'bridge')) > 0;
+  $('procState').textContent = known ? (bridgeUp ? '运行中' : '未运行') : '—';
+  $('procState').className = 'v ' + (bridgeUp ? 'good' : 'bad');
+  const watchUp = Number(get(m, 'watchdog')) > 0;
+  $('watchState').textContent = known ? (watchUp ? '运行中' : '未运行') : '—';
+  $('watchState').className = 'v ' + (watchUp ? 'good' : 'bad');
+
+  // 连接状态：桥在跑 + 最近日志里有握手成功
+  const last = get(m, 'last');
+  $('lastLink').textContent = last ? last.replace(/^\d{4}\/\d{2}\/\d{2}\s/, '') : '—';
+
+  // 硬指标：桥进程有一条 ESTABLISHED 到服务器的 socket 才算连上。
+  // 日志关键词只做兜底（早期版本的 bridge.log 没有 "connected as"）。
+  const established = Number(get(m, 'estab')) > 0;
+  const connected = bridgeUp && (established || /connected as|handshake|online/i.test(last));
+  $('bridgeDot').className = 'dot ' + (bridgeUp ? (connected ? 'on' : 'warn') : '');
+  $('bridgeValue').textContent = !known ? '—' : bridgeUp ? (connected ? '已连接' : '已启动，等待配对') : '未运行';
+  $('bridgeSub').textContent = bridgeUp
+    ? (CUR_EP || '目标地址见下方「服务器」')
+    : '桥没有在跑：检查模块是否启用、或到 KSU 里重启模块';
+
+  // ADB
+  const modeOn = get(m, 'mode') === 'on';
+  const secure = get(m, 'secure');
+  const listening = Number(get(m, 'listen')) > 0;
+  const adbEnabled = get(m, 'adb_enabled') === '1';
+  $('adbDot').className = 'dot ' + (listening ? (modeOn ? 'on' : 'warn') : '');
+  $('adbValue').textContent = !known ? '—' : (listening ? (modeOn ? '已开启（免校验）' : '已开启（校验中）') : '未开启');
+  $('adbValue').style.fontSize = !known || listening ? '20px' : '20px';
+  $('adbSub').textContent = !known
+    ? '—'
+    : 'TcpPort=' + (get(m, 'port') || '空') + ' · secure=' + (secure || '?')
+      + ' · USB 调试' + (adbEnabled ? '开' : '关');
+
+  // Root
+  const isRoot = get(m, 'uid') === '0';
+  $('rootDot').className = 'dot ' + (isRoot ? 'on' : '');
+  $('rootValue').textContent = !known ? '—' : (isRoot ? '正常' : '无 root');
+  $('rootSub').textContent = !known ? '—' : (isRoot ? 'KSU 的 u:r:su:s0' : '请检查 KernelSU 授权');
+
+  $('stamp').textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false }) + ' 更新';
+  if (!known) toast('读不到状态：请确认 KSU 的 WebUI 已授予执行权限');
+}
+
+$('ep').addEventListener('input', () => { $('ep').dataset.touched = '1'; });
+$('tk').addEventListener('input', () => { $('tk').dataset.touched = '1'; });
+
+$('save').addEventListener('click', async () => {
+  const ep = $('ep').value.trim();
+  const tk = $('tk').value.trim();
+  if (ep && !/^wss?:\/\//i.test(ep)) { toast('地址要以 ws:// 或 wss:// 开头'); return; }
+  const q = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
+  const cmd = MODULE_DIR + '/tools/set_server.sh ' + q(ep) + ' ' + q(tk);
+  await run(cmd);
+  toast('已保存，桥正在用新地址重连');
+  $('tk').value = '';
+  $('tk').dataset.touched = '';
+  setTimeout(refresh, 2500);
+});
+refresh();
+setInterval(refresh, 8000);
+</script>
+</body>
+</html>

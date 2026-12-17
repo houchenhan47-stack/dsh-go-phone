@@ -1,0 +1,13 @@
+diff --git a/app/android/app/build.gradle.kts b/app/android/app/build.gradle.kts
+index c16982882..83c5291f7 100644
+--- a/app/android/app/build.gradle.kts
++++ b/app/android/app/build.gradle.kts
+@@ -265,6 +265,8 @@ dependencies {
+     // Apache-2.0: the app's clips (launch/LaunchClipPlugin.kt). Its one-item repeat buffers the
+     // next round before the seam, so a video wallpaper loops without a pause; MediaPlayer's didn't.
+     implementation("androidx.media3:media3-exoplayer:1.8.0")
++    // Phone bridge headless service's WebSocket client (same version as the 1.6.1 app).
++    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+ }
+ 
+ if (variantSuffix.isNotEmpty()) {

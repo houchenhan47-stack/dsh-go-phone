@@ -1,0 +1,46 @@
+# dependencies / caches
+node_modules/
+__pycache__/
+*.pyc
+
+# build outputs
+build/
+out/
+dist/
+.gradle/
+.dart_tool/
+classes/
+dex/
+*.class
+*.apk
+*.apk.gz
+*.idsig
+*.dex
+!lsp-module/screen-helper/classes.dex
+!lsp-module/aar/META-INF/com/android/build/
+!lsp-module/aar/META-INF/com/android/build/gradle/
+!lsp-module/aar/META-INF/com/android/build/gradle/aar-metadata.properties
+
+# local config / secrets
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+.vscode/
+.idea/
+
+# logs / test artifacts
+*.log
+*.out
+!plugin/tests/fixtures/*.out
+*.tgz
+*.zip
+!app-mod/patches/**/*.zip
+!app-mod/dsh-go-mod-port-kit-source.zip
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+diff --git a/app/lib/state/notify_state.dart b/app/lib/state/notify_state.dart
+index eb4d992ff..5ee2e89c8 100644
+--- a/app/lib/state/notify_state.dart
++++ b/app/lib/state/notify_state.dart
+@@ -509,6 +509,7 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
+     return switch (connection.kind) {
+       HostKind.local => null,
+       HostKind.ssh => HostRef.ssh(id),
++      HostKind.web => HostRef.web,
+       HostKind.relay => HostRef.relay(id, name: active.id == id ? active.name : null),
+     };
+   }

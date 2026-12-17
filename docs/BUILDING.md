@@ -1,0 +1,102 @@
+# 构建
+
+## 工具链
+
+| 组件 | 需要 | 版本/位置 |
+| --- | --- | --- |
+| 插件 | Node.js | ≥ 20（开发环境 v26.14.0） |
+| App | Flutter + JDK 17 + Android SDK | `$HOME/dev/flutter`、`$HOME/dev/jdk-17`、`$HOME/dev/android-sdk` |
+| LSPosed 模块 | JDK 17 + Android SDK **platform-36** + **build-tools 36.0.0** | 无 Gradle；`aapt2`/`d8`/`apksigner`/`zipalign` |
+| KSU 模块 | Go + Android NDK `28.2.13676358` | cgo 以 NDK clang 交叉编译 arm64 |
+
+## 1. 插件
+
+```sh
+node --check plugin/lib/index.js
+node --check plugin/lib/adb-wire.js
+node --check plugin/client/client.js
+# 协议回归（mock 手机 + 帧夹具）
+npm install --no-save ws@8
+DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-harness.mjs
+```
+
+`test-harness.mjs` 读取 `plugin/tests/fixtures/vdtest.out`（真实 dshvd 录制的帧），
+校验 hello/权限仲裁、虚拟屏 start/sync/forward、触摸注入、HTTP tap、resync、pong、stop。
+
+```sh
+DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-send-file.mjs  # 文件夹 → 手机 job（3 文件）
+DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-tunnel.mjs     # phone_tunnel 工具：TCP + UDP 环回
+```
+
+## 2. DSH Go 修改版 App
+
+基线：官方 DSH Go `v2.0.0`，commit `1d00824abdc13aaec5f3e96c2fbe6e873042e27c`。
+
+```sh
+git clone <official dsh-go repo> /path/to/dsh-go-2.0
+cd /path/to/dsh-go-2.0
+git checkout 1d00824abdc13aaec5f3e96c2fbe6e873042e27c
+bash /path/to/dsh-go-mod/app-mod/scripts/apply-port.sh /path/to/dsh-go-2.0 /path/to/dsh-go-2.0.0-official.apk
+# 编译
+cd /path/to/dsh-go-2.0/app
+export JAVA_HOME=$HOME/dev/jdk-17
+export PATH=$HOME/dev/flutter/bin:$HOME/dev/jdk-17/bin:$PATH
+export ANDROID_HOME=$HOME/dev/android-sdk
+export ANDROID_SDK_ROOT=$HOME/dev/android-sdk
+python3 tool/l10n_merge.py
+flutter pub get
+flutter build apk --release --flavor arm64 --no-pub
+```
+
+- `apply-port.sh` 会校验干净 worktree、`git apply --3way` 完整补丁、补 Gradle
+  wrapper、调用 `fix-runtime.sh` 补齐 runtime 资产（从官方 APK 提取 `assets/runtime/*`
+  和 4 个 proot `.so`）。
+- 官方 APK 校验值见 `app-mod/runtime-fix/official-2.0.0.sha256`。
+- 必须用 `flutter build apk --release --flavor arm64 --no-pub`；直接调用 `gradlew`
+  会导致 versionName 变成 `1.0`。
+- 成功产物的 versionCode 应为 `12172115`；若升级 Flutter 后 versionCode 变化，需更新
+  README/Release 记录，并在 Release 校验更新后的 sha256。
+- 更详细移植步骤与文件清单见 [`app-mod/README.md`](../app-mod/README.md)。
+
+> 也可以直接使用最新版修改版资源包的源码压缩包
+> `app-mod/dsh-go-mod-port-kit-source.zip`（205 文件，已脱敏并重建 MANIFEST）：
+> `unzip app-mod/dsh-go-mod-port-kit-source.zip -d /path/to/kit` 后即可得到
+> `dsh-go-mod-port-kit/` 目录；完整版 full 包（含 `release/` 二进制）由该目录 +
+> Release 中的 APK / KSU zip 组成。
+
+## 3. LSPosed 模块 `dsh-stage`
+
+```sh
+cd lsp-module
+./build.sh lite      # -> dist/dsh-stage-lite.apk（个人用，全量 hook）
+./build.sh release   # -> dist/dsh-stage-release.apk（范围收窄，可发布）
+```
+
+`build.sh` 会生成 `src/com/dshgo/stage/BuildConfig.java`，随后
+`javac --release 17` → `d8 --min-api 34` → `aapt2 link` → `jar --update` →
+`zipalign` → `apksigner`（`debug.jks` / 口令 `android`，该文件不入库）。
+
+`screen-helper/classes.dex` 是 `dshvd` helper（Java 源码在 `src/dshvd/`），构建 KSU
+模块时需要它，已随仓库提供。
+
+## 4. KernelSU 模块 `dsh_phone`
+
+先在 `lsp-module` 构建出 `dist/dsh-stage-lite.apk`，再：
+
+```sh
+cd ksu-module
+VERSION=1.4.8 ./build.sh lite
+# -> build/dsh-go-ksu-1.4.8.zip
+```
+
+- `build.sh` 默认读取同级 `../lsp-module/`（旧布局 `stage/` 也兼容）。
+- 依赖 Go、NDK（`ANDROID_NDK_ROOT`）与 `lsp-module` 的产物。
+- 打包内容：`module/`（`module.prop`、`service.sh`、`post-fs-data.sh`、`uninstall.sh`、
+  `webroot/`、`tools/set_server.sh`）、`system/bin/dsh-bridge`、`system/bin/dsh-watchdog`、
+  `screen-helper/classes.dex`、`tools/lsql`、`dsh-stage.apk`、`config.example.json`。
+- 模块 `version=` 字段必须与 `VERSION` 一致（发布版本 1.4.8）。
+
+## 5. 一次性打包发布物
+
+App APK 不在本仓库构建产物中自动发布；KSU zip 与 LSPosed APK 分别由上述脚本产出。
+复制到 GitHub Release 前，用 `sha256sum` 更新 `README.md` 与 `RELEASE_NOTES.md` 中的校验值。

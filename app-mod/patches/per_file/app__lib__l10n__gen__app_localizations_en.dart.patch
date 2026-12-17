@@ -1,0 +1,217 @@
+diff --git a/app/lib/l10n/gen/app_localizations_en.dart b/app/lib/l10n/gen/app_localizations_en.dart
+index 0c7994bd9..930c16458 100644
+--- a/app/lib/l10n/gen/app_localizations_en.dart
++++ b/app/lib/l10n/gen/app_localizations_en.dart
+@@ -19443,6 +19443,152 @@ class L10nEn extends L10n {
+   String get phonePrivilegedRootRiskBody =>
+       'Magisk, KernelSU, or APatch will prompt you. Once allowed, DSH Go runs its background service as root.\n\nIt auto-renews after a disconnect or restart only if “Keep root channel” is on.';
+ 
++  @override
++  String get phoneBridgeTitle => 'Phone bridge';
++
++  @override
++  String get phoneBridgeSubtitle =>
++      'Let DSH on the computer run commands on this phone at root, Shizuku/ADB, or app-user level. Switch it off to cut the link at once';
++
++  @override
++  String get phoneBridgePairCode => 'Pairing code';
++
++  @override
++  String get phoneBridgeTokenUnset => 'Not set';
++
++  @override
++  String get phoneBridgeStatus => 'Link status';
++
++  @override
++  String get phoneBridgePhaseOff => 'Off';
++
++  @override
++  String get phoneBridgePhaseConnecting => 'Connecting';
++
++  @override
++  String get phoneBridgePhaseConnected => 'Connected';
++
++  @override
++  String get phoneBridgePhaseRetrying => 'Reconnecting';
++
++  @override
++  String get phoneBridgePhaseFailed => 'Failed';
++
++  @override
++  String get phoneBridgeAudit => 'Recent commands';
++
++  @override
++  String get phoneBridgeAuditEmpty => 'No commands have run yet';
++
++  @override
++  String get phoneBridgeTokenTitle => 'Phone bridge pairing code';
++
++  @override
++  String get phoneBridgeTokenHint => 'Must match the token in the computer\'s dsh-go-phone plugin';
++
++  @override
++  String get phoneBridgeTokenInvalid => 'The pairing code cannot be empty';
++
++  @override
++  String get phoneBridgeNoHost => 'Set the web address under 远程主机 first';
++
++  @override
++  String get phoneBridgeDevice => 'Device';
++
++  @override
++  String get phoneBridgeExecCount => 'Ran';
++
++  @override
++  String phoneBridgeCommands(int count) {
++    return '$count commands';
++  }
++
++  @override
++  String get phoneBridgeTokenDialogHint =>
++      'This pairing code is only for the phone bridge; it is not the web launch token.';
++
++  @override
++  String get phoneBridgeRootCheck => 'Root environment';
++
++  @override
++  String get phoneBridgeRootInstalled => 'su found; commands prefer root';
++
++  @override
++  String get phoneBridgeRootMissing => 'No su found; commands run as the app user';
++
++  @override
++  String get phoneBridgeRunMode => 'Run as';
++
++  @override
++  String get phoneBridgeRunModeRoot => 'root';
++
++  @override
++  String get phoneBridgeRunModePrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeRunModeUser => 'App user';
++
++  @override
++  String get phoneBridgeTier => 'Permission tier';
++
++  @override
++  String get phoneBridgeTierHint =>
++      'The highest permission the bridge may use: root needs su, the second tier needs Shizuku or ADB authorization, and the basic tier runs as the app';
++
++  @override
++  String get phoneBridgeTierDialogTitle => 'Phone bridge permission tier';
++
++  @override
++  String get phoneBridgeTierAuto => 'Auto';
++
++  @override
++  String get phoneBridgeTierRoot => 'Root';
++
++  @override
++  String get phoneBridgeTierPrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeTierUser => 'App user';
++
++  @override
++  String get phoneBridgeTierAutoHint => 'Root when su exists, otherwise Shizuku/ADB when ready, otherwise the app user';
++
++  @override
++  String get phoneBridgeTierRootHint => 'su only; fall back to the best available tier when su is missing or not ready';
++
++  @override
++  String get phoneBridgeTierPrivilegedHint =>
++      'Shizuku or wireless ADB shell, usually uid shell; picking this tier turns that shell capability on and connects it';
++
++  @override
++  String get phoneBridgeTierUserHint => 'Ordinary commands with the app\'s own permissions only';
++
++  @override
++  String get phoneBridgeShellPermissionNotice => 'Grant ADB / Shizuku access first';
++
++  @override
++  String get phoneBridgeWsTitle => 'Custom WS address';
++
++  @override
++  String get phoneBridgeWsHint =>
++      'Leave empty to derive it from the web address; when publishing, enter the full ws(s) address';
++
++  @override
++  String get phoneBridgeWsUnset => 'Follow the web address';
++
++  @override
++  String get phoneBridgeWsSet => 'Set';
++
++  @override
++  String get phoneBridgeWsInvalid => 'Invalid address; use ws://, wss://, or an http(s) address';
++
++  @override
++  String get phoneBridgeWsDialogTitle => 'Custom WS address';
++
++  @override
++  String get phoneBridgeWsDialogHint =>
++      'e.g. wss://dsh.example.com/dsh-go/phone; leave empty to follow the web address';
++
+   @override
+   String phoneKeepTitle(String mode) {
+     String _temp0 = intl.Intl.selectLogic(mode, {
+@@ -29052,6 +29198,11 @@ class L10nEn extends L10n {
+   @override
+   String get statePasteFailed => 'Couldn’t read clipboard. Retry or type it in.';
+ 
++  @override
++  String stateHostWebLabel(String name) {
++    return '$name · Web';
++  }
++
+   @override
+   String get systemActionsTitle => 'System actions';
+ 
+@@ -36509,6 +36660,47 @@ class L10nEn extends L10n {
+   @override
+   String get webTargetTabMissing => 'Couldn’t find this tab. Its plugin may be off.';
+ 
++  @override
++  String get webCustomLinkTitle => 'Web link';
++
++  @override
++  String get webCustomLinkRowHint => 'Open any DSH Web address inside this app';
++
++  @override
++  String get webCustomLinkField => 'Web address';
++
++  @override
++  String get webCustomLinkDialogHint =>
++      'Paste the DSH Web address, with its ?token=… if it has one. The address stays on this phone.';
++
++  @override
++  String get webCustomLinkOpen => 'Open';
++
++  @override
++  String get webCustomLinkInvalid => 'Not a web address: it must start with http:// or https://';
++
++  @override
++  String get webCustomLinkKeywords => 'url,link,web,address,custom';
++
++  @override
++  String get webHostNoToken => 'The address carries no token: append ?token=… to the link';
++
++  @override
++  String get webHostSwitcher => 'Web host';
++
++  @override
++  String get webHostSwitcherHint => 'Connect straight to the DSH Web address you typed';
++
++  @override
++  String get webHostConnect => 'Save and connect';
++
++  @override
++  String get remoteCustomWebTitle => 'Custom web UI address';
++
++  @override
++  String get remoteCustomWebHint =>
++      'Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts.';
++
+   @override
+   String get workshopTitle => 'Workshop';
+ 

@@ -1,0 +1,61 @@
+diff --git a/app/lib/l10n/parts/phone_bridge_zh.arb b/app/lib/l10n/parts/phone_bridge_zh.arb
+new file mode 100644
+index 000000000..fab748ea9
+--- /dev/null
++++ b/app/lib/l10n/parts/phone_bridge_zh.arb
+@@ -0,0 +1,55 @@
++{
++  "phoneBridgeTitle": "手机桥",
++  "phoneBridgeSubtitle": "让电脑上的 DSH 在这台手机上执行命令，可选 root、Shizuku/ADB 或普通应用权限。关掉开关就立刻断开",
++  "phoneBridgePairCode": "配对码",
++  "phoneBridgeTokenUnset": "未填写",
++  "phoneBridgeStatus": "连接状态",
++  "phoneBridgePhaseOff": "已关闭",
++  "phoneBridgePhaseConnecting": "正在连接",
++  "phoneBridgePhaseConnected": "已连接",
++  "phoneBridgePhaseRetrying": "正在重连",
++  "phoneBridgePhaseFailed": "连接失败",
++  "phoneBridgeAudit": "最近执行的命令",
++  "phoneBridgeAuditEmpty": "还没有执行过命令",
++  "phoneBridgeTokenTitle": "手机桥配对码",
++  "phoneBridgeTokenHint": "与电脑端 DSH 插件 dsh-go-phone 配置的 token 一致",
++  "phoneBridgeTokenInvalid": "配对码不能为空",
++  "phoneBridgeNoHost": "先在远程主机里填网页版链接",
++  "phoneBridgeDevice": "设备",
++  "phoneBridgeExecCount": "已执行",
++  "phoneBridgeCommands": "{count} 条命令",
++  "@phoneBridgeCommands": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "phoneBridgeTokenDialogHint": "这个配对码只用于手机桥，和网页版启动令牌不是同一个。",
++  "phoneBridgeRootCheck": "Root 环境",
++  "phoneBridgeRootInstalled": "检测到 su，命令优先以 root 执行",
++  "phoneBridgeRootMissing": "未检测到 su，命令以普通应用权限执行",
++  "phoneBridgeRunMode": "执行身份",
++  "phoneBridgeRunModeRoot": "root",
++  "phoneBridgeRunModePrivileged": "Shizuku / ADB",
++  "phoneBridgeRunModeUser": "普通用户",
++  "phoneBridgeTier": "权限档位",
++  "phoneBridgeTierHint": "选择手机桥可用的最高权限；root 需要 su，第二档需要 Shizuku 或 ADB 授权，普通档只能以应用身份运行",
++  "phoneBridgeTierDialogTitle": "手机桥权限档位",
++  "phoneBridgeTierAuto": "自动",
++  "phoneBridgeTierRoot": "Root",
++  "phoneBridgeTierPrivileged": "Shizuku / ADB",
++  "phoneBridgeTierUser": "普通用户",
++  "phoneBridgeTierAutoHint": "有 su 时用 root，否则在 Shizuku/ADB 就绪时用它，最后回退普通用户",
++  "phoneBridgeTierRootHint": "只用 su；手机没有 su 或未就绪时自动降级到可用档位",
++  "phoneBridgeTierPrivilegedHint": "走 Shizuku 或无线 ADB 的 shell，uid 通常是 shell；选择这一档会自动开启并连接该 shell 能力",
++  "phoneBridgeTierUserHint": "只能以 App 自身权限执行普通命令",
++  "phoneBridgeShellPermissionNotice": "需授权 ADB / Shizuku 权限",
++  "phoneBridgeWsTitle": "自定义 WS 地址",
++  "phoneBridgeWsHint": "留空则从网页版链接推导；发布给别人用时填写完整 ws(s) 地址",
++  "phoneBridgeWsUnset": "跟随网页版链接",
++  "phoneBridgeWsSet": "已设置",
++  "phoneBridgeWsInvalid": "地址无效，需要 ws://、wss:// 或 http(s) 地址",
++  "phoneBridgeWsDialogTitle": "自定义 WS 地址",
++  "phoneBridgeWsDialogHint": "例如 wss://dsh.example.com/dsh-go/phone；留空表示跟随网页版链接"
++}

@@ -1,0 +1,34 @@
+diff --git a/app/lib/ui/plugins/islands/island_gate.dart b/app/lib/ui/plugins/islands/island_gate.dart
+index db5cea1d5..96a63a1a0 100644
+--- a/app/lib/ui/plugins/islands/island_gate.dart
++++ b/app/lib/ui/plugins/islands/island_gate.dart
+@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import '../../../plugins/seams/seat_state.dart' show seatRouteGuardReportProvider;
+ import '../../../remote/ssh/ssh_link.dart';
+ import '../../../runtime/runtime_state.dart';
++import '../../../remote/web/web_host_target.dart';
+ import '../../../state/connection_state.dart';
+ import '../../../state/hosts_state.dart';
++import '../../../state/settings_state.dart';
+ 
+ /// Whether a host's plugin routes refuse callers without the session cookie
+ /// (the route guard, §9).
+@@ -44,6 +46,7 @@ bool islandHostAllowed(
+ }) => switch (kind) {
+   HostKind.relay => false,
+   HostKind.ssh => true,
++  HostKind.web => true,
+   HostKind.local => override || (reported == true && probed == RouteGuard.present),
+ };
+ 
+@@ -142,6 +145,10 @@ final islandHostUrlProvider = Provider.autoDispose.family<Uri?, HostRef>((ref, h
+       final token = link is SshHostLink ? link.endpoint?.token : null;
+       if (port == null || token == null) return null;
+       return islandLaunchUri('http://127.0.0.1:$port', token);
++    case HostKind.web:
++      final target = WebHostTarget.parse(ref.watch(settingsProvider.select((s) => s.customWebUrl)));
++      if (target == null) return null;
++      return islandLaunchUri(target.baseUri.toString(), target.token);
+     case HostKind.relay:
+       return null;
+   }

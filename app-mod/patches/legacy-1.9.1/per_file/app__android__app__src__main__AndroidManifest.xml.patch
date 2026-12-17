@@ -1,0 +1,23 @@
+diff --git a/app/android/app/src/main/AndroidManifest.xml b/app/android/app/src/main/AndroidManifest.xml
+index 8728cc892..18655f67a 100644
+--- a/app/android/app/src/main/AndroidManifest.xml
++++ b/app/android/app/src/main/AndroidManifest.xml
+@@ -333,6 +333,18 @@
+         </service>
+ 
+         <!-- Keeps the floating pet's process up when only remote hosts are used (pet/PetOverlayService.kt). -->
++        <!-- Headless phone bridge (phone/bridge/PhoneBridgeHeadlessService.kt): phone link, exec and
++             virtual screen without the Flutter engine. Started explicitly by the app / bridge UI. -->
++        <service
++            android:name=".phone.bridge.PhoneBridgeHeadlessService"
++            android:exported="true"
++            android:permission="android.permission.DUMP"
++            android:foregroundServiceType="specialUse">
++            <property
++                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
++                android:value="Keeps the paired computer link, remote commands and virtual display running without the app UI" />
++        </service>
++
+         <service
+             android:name=".pet.PetOverlayService"
+             android:exported="false"

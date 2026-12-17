@@ -1,0 +1,6 @@
+{
+  "endpoint": "wss://your-dsh-host/dsh-go/phone",
+  "token": "replace-with-the-desktop-pairing-code",
+  "name": "ksu",
+  "insecure": false
+}

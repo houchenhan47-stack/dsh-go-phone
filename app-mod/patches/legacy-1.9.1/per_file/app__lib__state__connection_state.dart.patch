@@ -1,0 +1,66 @@
+diff --git a/app/lib/state/connection_state.dart b/app/lib/state/connection_state.dart
+index 04d52cd1b..a7b84d612 100644
+--- a/app/lib/state/connection_state.dart
++++ b/app/lib/state/connection_state.dart
+@@ -10,6 +10,8 @@ import '../remote/network_watch.dart';
+ import '../remote/relay/relay_backend.dart';
+ import '../remote/ssh/ssh_link.dart';
+ import '../remote/ssh/ssh_transport.dart';
++import '../remote/web/web_host_link.dart';
++import '../remote/web/web_host_target.dart';
+ import '../runtime/runtime_bridge.dart';
+ import '../runtime/container_paths.dart';
+ import 'workspaces_state.dart';
+@@ -199,6 +201,17 @@ final sshLinkFactoryProvider = Provider<SshLinkFactory>(
+   },
+ );
+ 
++/// Builds the link for a typed DSH Web address. Overridable so tests can fake it.
++typedef WebHostLinkFactory = WebHostLink Function(Ref ref, WebHostTarget target);
++
++final webHostLinkFactoryProvider = Provider<WebHostLinkFactory>(
++  (ref) => (ref, target) => WebHostLink(
++    baseUri: target.baseUri,
++    token: target.token,
++    kicks: ref.read(networkKicksProvider),
++  ),
++);
++
+ /// The live link to a remote host; null for 本机 or an unknown host. Kept while
+ /// something watches it (the active connection, a status row); closed after.
+ final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, host) {
+@@ -219,6 +232,14 @@ final hostLinkProvider = Provider.autoDispose.family<HostLink?, HostRef>((ref, h
+       _observeRemoteLink(ref, link, host.kind);
+       ref.onDispose(() => unawaited(link.close()));
+       return link;
++    case HostKind.web:
++      final url = ref.watch(settingsProvider.select((s) => s.customWebUrl));
++      final target = WebHostTarget.parse(url);
++      if (target == null) return null;
++      final link = ref.read(webHostLinkFactoryProvider)(ref, target);
++      _observeRemoteLink(ref, link, host.kind);
++      ref.onDispose(() => unawaited(link.close()));
++      return link;
+     case HostKind.relay:
+       final backend = ref.watch(relayBackendProvider);
+       final link = RelayHostLink(
+@@ -302,6 +323,10 @@ final hostNameProvider = Provider.autoDispose.family<String?, HostRef>((ref, hos
+   return switch (host.kind) {
+     HostKind.local => appL10n.commonThisPhone,
+     HostKind.ssh => ref.watch(hostsProvider.select((s) => s.sshById(host.id)?.name)),
++    HostKind.web => ref.watch(settingsProvider.select((s) {
++      final target = WebHostTarget.parse(s.customWebUrl);
++      return target?.baseUri.host;
++    })),
+     HostKind.relay => ref.watch(relayAccountProvider.select((a) => a.value?.hostById(host.id)?.name)) ?? host.name,
+   };
+ });
+@@ -600,6 +625,8 @@ AsyncValue<HostConnection?> _connectionForHost(Ref ref, HostRef host) {
+   switch (host.kind) {
+     case HostKind.local:
+       return ref.watch(localConnectionProvider);
++    case HostKind.web:
++      return ref.watch(remoteConnectionProvider(host));
+     case HostKind.ssh:
+       final known = ref.watch(hostsProvider.select((s) => !s.loaded || s.sshById(host.id) != null));
+       if (!known) return ref.watch(localConnectionProvider);

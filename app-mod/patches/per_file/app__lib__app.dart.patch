@@ -1,0 +1,21 @@
+diff --git a/app/lib/app.dart b/app/lib/app.dart
+index 2897c0884..5157cfc58 100644
+--- a/app/lib/app.dart
++++ b/app/lib/app.dart
+@@ -10,6 +10,7 @@ import 'companion/companion_initiative_owner.dart' show companionInitiativeProvi
+ import 'companion/companion_always_on.dart' show companionAlwaysOnOwnerProvider;
+ import 'companion/companion_residency.dart' show companionResidencyProvider;
+ import 'companion/companion_state.dart' show companionPhoneSessionsBridgeProvider;
++import 'state/phone_bridge_state.dart' show phoneBridgeProvider;
+ import 'state/phone_operator_state.dart' show phoneOperatorBridgeProvider;
+ import 'pets/pet_overlay_bridge.dart' show petOverlayBridgeProvider;
+ import 'pets/pet_sheets.dart';
+@@ -93,6 +94,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
+     if (ref.read(starPromptGateProvider)) ref.read(starPromptProvider);
+     // 伙伴小屋: her invitation ledger is read now, so it is known before the room opens.
+     ref.read(companionInitiativeProvider);
++    // 手机桥: keep the paired computer connection alive for as long as the app is.
++    ref.read(phoneBridgeProvider);
+     // 刷新率: some systems cap third-party apps at 60 Hz and then show their per-app
+     // switch as an in-app setting; the app answers frames to run at the fastest rate
+     // while it is actually drawing (see RefreshRateService).

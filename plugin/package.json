@@ -1,0 +1,39 @@
+{
+  "name": "dsh-go-phone",
+  "version": "1.0.6",
+  "description": "DSH 端手机桥：ws 下发命令/虚拟屏/端口转发 + 真 adb（模块内 ADB 协议）",
+  "type": "module",
+  "main": "lib/index.js",
+  "icon": "assets/icon.svg",
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "files": [
+    "lib",
+    "client",
+    "assets/icon.svg",
+    "cordis.patch.yml",
+    "README.md"
+  ]
+}

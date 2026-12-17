@@ -1,0 +1,26 @@
+name: plugin-ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Syntax check
+        run: |
+          node --check plugin/lib/index.js
+          node --check plugin/lib/adb-wire.js
+          node --check plugin/client/client.js
+      - name: Install ws for tests
+        run: npm install --no-save ws@8
+      - name: Protocol regression
+        env:
+          DSH_WS_MODULE: ${{ github.workspace }}/node_modules/ws/index.js
+        run: node plugin/tests/test-harness.mjs
