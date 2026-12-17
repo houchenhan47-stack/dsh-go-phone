@@ -220,7 +220,7 @@ dsh-go-phone/                          # 本仓库根目录
 - 最终 APK：`DSH-Go-2.0.0-phonebridge.apk`（GitHub Releases），versionName `2.0.0`，versionCode `12172115`，283,643,934 字节，sha256 `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`，签名证书 SHA-256 仍为 `e175c6811128a9f6acf3f8a079d3f1dff0c75a54df9c0f058dae347fd20e97f6`（可直接覆盖安装保留数据）。已确认 APK 内含 `assets/runtime/manifest.json`、rootfs、4 个 proot 库与 `TouchInjectorMain` / `phoneBridgeScreenTouch` / `dsh-bridge-touch`。
 
 **本次资源包补充项**
-1. **补全桌面端插件文件**：此前 `plugin/dsh-go-phone/` 只放了 3 个文件，缺少 `package.json` 引用的 `assets/icon.svg`、`cordis.patch.yml`、`README.md`，以及 `lib/adb-wire.js`、`docs/panel-0.5-old.png`；现已全部补齐，并附带 `plugin/test-harness.mjs`（独立插件协议回归/冒烟测试）。
+1. **补全桌面端插件文件**：此前 `plugin/dsh-go-phone/` 只放了 3 个文件，缺少 `package.json` 引用的 `assets/icon.svg`、`cordis.patch.yml`、`README.md`，以及 `lib/adb-wire.js`、`docs/panel.png`；现已全部补齐，并附带 `plugin/test-harness.mjs`（独立插件协议回归/冒烟测试）。
 2. **gradle wrapper**：官方 2.0 仓库的 `.gitignore` 忽略 `gradlew`、`gradlew.bat`、`gradle/wrapper/gradle-wrapper.jar`，干净源码树直接构建会报 wrapper 缺失。资料包新增 `gradle-wrapper/`（Gradle 9.3.1，来自 1.9.1 同款 wrapper），`apply-port.sh` 与 `build-apk.sh` 会自动补齐。
 3. **自动化脚本 `scripts/`**：
    - `apply-port.sh <源码目录> <官方同版本 APK>`：校验干净 git 树 → 应用 v2.0.0 完整补丁 → 补 gradle wrapper → 提取 runtime。
@@ -319,7 +319,7 @@ dsh-go-phone/                          # 本仓库根目录
 
 > 注：`modified_files/` 里包含了 `lib/l10n/app_*.arb` 和 `lib/l10n/gen/*` 这些生成文件，便于对照；移植到新版时建议用 `parts` 重新生成而不是直接整文件覆盖。
 >
-> 桌面端插件修复文件在 `plugin/dsh-go-phone/`（完整包文件：`package.json`、`cordis.patch.yml`、`README.md`、`assets/icon.svg`、`client/client.js`、`lib/index.js`、`lib/adb-wire.js`、`docs/panel-0.5-old.png`）；更新并重启 DSH 服务后才会加载新的插件逻辑。此前只打包了 `client.js`/`index.js`/`package.json` 三个文件，直接覆盖安装会导致 `cordis.patch.yml`、`adb-wire.js`、图标等缺失。
+> 桌面端插件修复文件在 `plugin/dsh-go-phone/`（完整包文件：`package.json`、`cordis.patch.yml`、`README.md`、`assets/icon.svg`、`client/client.js`、`lib/index.js`、`lib/adb-wire.js`、`docs/panel.png`）；更新并重启 DSH 服务后才会加载新的插件逻辑。此前只打包了 `client.js`/`index.js`/`package.json` 三个文件，直接覆盖安装会导致 `cordis.patch.yml`、`adb-wire.js`、图标等缺失。
 
 ### 4.3 关键持久化 key（兼容 1.6.1 旧数据）
 

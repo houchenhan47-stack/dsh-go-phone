@@ -36,7 +36,7 @@
 ## 发布前检查清单
 
 - [ ] 源码与示例中无真实域名、token、手机号、账号、本机路径、设备序列号。
-- [ ] 截图已脱敏（本仓库 `docs/screenshots/panel-0.5-old.png` 已模糊设备型号/设备 ID/工作区名）。
+- [ ] 截图已脱敏（本仓库 `docs/screenshots/panel.png` 已模糊设备型号/设备 ID/真实连接地址/工作区名）。
 - [ ] 无 `*.jks` / `*.keystore` / `*.apk` / `*.zip` / `*.tgz` 进入 git。
 - [ ] App 源码与补丁按 AGPL-3.0 提供，包含上游 NOTICE 与许可证全文。
 - [ ] Release 资产附 sha256，APK 注明签名证书指纹（debug 签名仅作测试分发）。
