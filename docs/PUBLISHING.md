@@ -7,7 +7,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `plugin/` | 电脑端插件 `dsh-go-phone` 源码（发布 `v2.0.0-phonebridge` 时为 1.0.6；当前已升至 1.0.7，新增局域网 WS 一键开关。`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`；tgz 由 `npm pack` 生成，属 Release 资产不进 git） |
+| `plugin/` | 电脑端插件 `dsh-go-phone` 源码（`v2.0.0-phonebridge` 为 1.0.7，含局域网 WS 一键开关。`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`；tgz 由 `npm pack` 生成，属 Release 资产不进 git） |
 | `ksu-module/` | KernelSU 模块 `dsh_phone` 1.4.8 源码（Go bridge + watchdog + module 脚本 + helper dex） |
 | `lsp-module/` | LSPosed 模块 `dsh-stage` 1.0.10 源码（lite / release 两个变体） |
 | `app-mod/` | DSH Go 2.0.0 修改版补丁与源码材料（45 个修改文件、全量/per-file 补丁、1.6.1 参考、脚本、runtime-fix） |
@@ -29,7 +29,7 @@ cd dsh-go-phone
 git init -b main
 git add .
 git status                       # 确认没有 apk/jks/keystore/build/dist 目录；仅资源包源码 zip 属于预期
-git commit -m "feat: DSH Go phone bridge suite (plugin 1.0.6, app-mod v2.0.0, ksu 1.4.8, lsp 1.0.10)"
+git commit -m "feat: DSH Go phone bridge suite (plugin 1.0.7, app-mod v2.0.0, ksu 1.4.8, lsp 1.0.10)"
 git remote add origin https://github.com/houchenhan47-stack/dsh-go-phone.git
 git push -u origin main
 ```
@@ -45,7 +45,7 @@ Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级）
   - `dsh-stage-release.apk` — 70,764 字节（LSPosed 虚拟屏保活，保守/发布版）
 - `ksu-channel.zip` — 2,733,005 字节。KSU 通道包，内含：
   - `dsh-go-ksu-1.4.8.zip` — 2,746,170 字节（内部已集成 release 版 `dsh-stage.apk`）
-- `dsh-go-phone-1.0.6.tgz` — 81,060 字节（电脑端插件，由 `plugin/` `npm pack` 生成）
+- `dsh-go-phone-1.0.7.tgz` — 86,783 字节（电脑端插件 1.0.7，含局域网 WS 开关，由 `plugin/` `npm pack` 生成）
 - `SHA256SUMS` — 上述 3 个资产的校验值
 
 重新生成通道压缩包（`-j` 表示不保留目录层级，文件直接放在 zip 根）：
@@ -54,7 +54,7 @@ Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级）
 cd release-v2.0.0-phonebridge
 zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
 zip -6 -j 'ksu-channel.zip' dsh-go-ksu-1.4.8.zip
-sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.6.tgz > SHA256SUMS
+sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.7.tgz > SHA256SUMS
 ```
 
 创建 Release：
@@ -63,7 +63,7 @@ sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.6.tgz > SHA256
 gh release create v2.0.0-phonebridge \
   release-v2.0.0-phonebridge/'dsh-go-channel.zip' \
   release-v2.0.0-phonebridge/'ksu-channel.zip' \
-  release-v2.0.0-phonebridge/dsh-go-phone-1.0.6.tgz \
+  release-v2.0.0-phonebridge/dsh-go-phone-1.0.7.tgz \
   --title "DSH Go 手机桥 v2.0.0-phonebridge" \
   --notes-file RELEASE_NOTES.md
 ```
@@ -82,7 +82,7 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
 | `ksu-channel.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
-| `dsh-go-phone-1.0.6.tgz` | 81,060 | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
+| `dsh-go-phone-1.0.7.tgz` | 86,783 | `67de2bbedfdc10e12c7a755d7f4b9a3a41b99667371cf6e166f0140d5b761075` |
 
 压缩包内文件期望值：
 

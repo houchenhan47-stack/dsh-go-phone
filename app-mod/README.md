@@ -10,7 +10,7 @@
 - **1.6.1 参考源码**：`/path/to/dsh-go-1.6.1-src`（本仓库归档见 `app-mod/reference_1.6.1/`），版本 `1.6.1+1`。这是最初从手机提取的 1.6.1 修改版源码，也是本次移植的功能和界面结构依据。
 - **最终修改版 APK**：GitHub Releases 中的 `DSH-Go-2.0.0-phonebridge.apk`（不提交进 git）（arm64 release，versionName `2.0.0`，versionCode `12172115`，283,643,934 字节 / 约 270 MiB，sha256 `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`，已做发布脱敏并用同一 debug 证书重签，适配官方 v2.0.0，含 touch5、手机桥大文件下载（自定义保存路径）与 TCP/UDP `phone_tunnel`，并内置 2.0.0 runtime r17）。
 - **KSU 模块包**：GitHub Releases 中的 `dsh-go-ksu-1.4.8.zip`（sha256 `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c`，支持 `file-offer` 流式下载到任意路径、`phone_tunnel` TCP/UDP 双协议、虚拟屏 H.264 推流）。
-- **桌面端插件**：本仓库 `plugin/` 已更新到 **1.0.6**（7 个工具、文件夹发送、TCP/UDP 隧道等）；本资源包快照内的 `plugin/dsh-go-phone/` 与 `patches/dsh-go-phone-plugin.patch` 停在 1.0.5，仅作为当时资源包的存档。
+- **桌面端插件**：本仓库 `plugin/` 已更新到 **1.0.7**（7 个工具、文件夹发送、TCP/UDP 隧道、局域网 WS 开关等）；本资源包快照内的 `plugin/dsh-go-phone/` 与 `patches/dsh-go-phone-plugin.patch` 停在 1.0.5，仅作为当时资源包的存档。
 - **资源包压缩包**：本目录下的 `dsh-go-mod-port-kit-source.zip` 是**最新版修改版资源包**的源码压缩包（205 个文件；在交付的资源包基础上将开发机示例路径替换为占位符、`ksu-module/module/module.prop` 作者改为 `dsh-go-mod`，并按 `scripts/pack-kit.sh` 的规则重建了 MANIFEST，不含 `release/` 二进制；sha256 `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b`）。
 - **适配原则**：
   1. 手机桥、自定义 Web 主机的**界面结构、交互、协议**以 1.6.1 为准。

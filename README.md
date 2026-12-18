@@ -23,9 +23,9 @@
 >
 > 两条通道互不依赖：不装 App 不影响 KSU 通道，不刷 KSU 不影响 App 通道。
 
-> **界面截图**：最新版（1.0.6）手机桥面板长图 —— 从上到下依次是设备连接、连接密码、本机 ws 地址、KSU 模块（无弹窗 ADB / USB 调试 / 无线调试）、发送文件到手机、虚拟屏（虚拟屏输入框与应用列表）、最近命令；设备型号/系统/设备 ID、真实连接地址、文件占位路径、已安装应用列表与侧栏工作区均已模糊处理：
+> **界面截图**：手机桥面板长图（截于 1.0.6，1.0.7 新增的「局域网 WS 地址」开关未包含在图中）—— 从上到下依次是设备连接、连接密码、本机 ws 地址、KSU 模块（无弹窗 ADB / USB 调试 / 无线调试）、发送文件到手机、虚拟屏（虚拟屏输入框与应用列表）、最近命令；设备型号/系统/设备 ID、真实连接地址、文件占位路径、已安装应用列表与侧栏工作区均已模糊处理：
 >
-> ![手机桥面板（1.0.6）](docs/screenshots/panel.png)
+> ![手机桥面板](docs/screenshots/panel.png)
 
 ## 功能一览
 
@@ -123,7 +123,7 @@ dsh-go-phone/
 
 当前 `plugin/` 源码版本为 **1.0.7**（新增局域网 WS 一键开关）；可先在 `plugin/` 执行 `npm pack` 生成
 `dsh-go-phone-1.0.7.tgz` 后安装：`"dsh-go-phone": "file:/path/to/dsh-go-phone-1.0.7.tgz"`。
-GitHub Release `v2.0.0-phonebridge` 中的 `dsh-go-phone-1.0.6.tgz` 是上一版安装包（不含局域网开关）。
+GitHub Release `v2.0.0-phonebridge` 中的 `dsh-go-phone-1.0.7.tgz` 即为当前版本（含局域网开关）。
 
 重启 DSH 后，侧边栏出现「手机桥」。首次启动会在 `~/.dsh/dsh-go-phone.json`（0600）
 生成随机配对码，侧边栏可查看/修改。
@@ -236,7 +236,7 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
 | `ksu-channel.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
-| `dsh-go-phone-1.0.6.tgz` | 81,060 | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
+| `dsh-go-phone-1.0.7.tgz` | 86,783 | `67de2bbedfdc10e12c7a755d7f4b9a3a41b99667371cf6e166f0140d5b761075` |
 
 压缩包内容：
 
@@ -247,15 +247,15 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 - `ksu-channel.zip`（KSU 通道）：`dsh-go-ksu-1.4.8.zip`（2,746,170 字节，SHA-256
   `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c`）；
   KSU 模块内部已集成 release 变体 `dsh-stage.apk`（70,764 字节）。
-- `dsh-go-phone-1.0.6.tgz`：电脑端 DSH 插件安装包（当时 `plugin/` 的 `npm pack` 产物；当前源码已升到 1.0.7，可自行 `npm pack` 生成新的 tgz）。
+- `dsh-go-phone-1.0.7.tgz`：电脑端 DSH 插件安装包（当前 `plugin/` 的 `npm pack` 产物，含局域网 WS 开关）。
 
 > 注：GitHub Release 的资产**文件名**被平台限制为 ASCII（中文会被自动去掉，例如 `dsh-go通道.zip` 会变成 `dsh-go.zip`），所以上面是英文文件名；下载页（Release 说明）里已用中文链接标注每个包对应哪个通道。
 
 APK 为同一 debug 证书重签的脱敏版（仅替换内嵌构建路径字符串），versionName/versionCode 与证书指纹不变，可覆盖安装手机上同版本。
 
-Release 标签：`v2.0.0-phonebridge`（App 2.0.0 / versionCode 12172115 / 插件 1.0.6 /
-KSU 1.4.8 / dsh-stage 1.0.10；仓库 `plugin/` 之后又增加了局域网 WS 开关，版本升为 1.0.7）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
-和电脑端插件 `dsh-go-phone-1.0.6.tgz`（`lite` 激进版不发布）。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
+Release 标签：`v2.0.0-phonebridge`（App 2.0.0 / versionCode 12172115 / 插件 1.0.7 /
+KSU 1.4.8 / dsh-stage 1.0.10）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
+和电脑端插件 `dsh-go-phone-1.0.7.tgz`（`lite` 激进版不发布）。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
 
 ## 已知限制
 

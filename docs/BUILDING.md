@@ -106,7 +106,7 @@ App APK 不在本仓库构建产物中自动发布；KSU zip 与 LSPosed APK 分
 cd release-v2.0.0-phonebridge
 zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
 zip -6 -j 'ksu-channel.zip' dsh-go-ksu-1.4.8.zip
-sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.6.tgz > SHA256SUMS
+sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.7.tgz > SHA256SUMS
 ```
 
 `dsh-go-channel.zip` 只放 App 通道产物（DSH Go APK + `dsh-stage-release.apk`）；

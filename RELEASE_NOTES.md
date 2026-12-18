@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | **DSH Go 通道（修改版 App 直连电脑）** | [DSH Go 通道.zip](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/dsh-go-channel.zip) | DSH Go 修改版 App（`DSH-Go-2.0.0-phonebridge.apk`）+ 虚拟屏保活 LSP 模块（`dsh-stage-release.apk`） |
 | **KSU 模块通道（KernelSU 模块直连电脑，不需要装 App）** | [KSU 模块通道.zip](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/ksu-channel.zip) | KernelSU 模块 `dsh-go-ksu-1.4.8.zip`（内部已经内置虚拟屏保活 LSP 模块，不用另外装） |
-| 电脑端 DSH 插件（两条通道都要装） | [dsh-go-phone-1.0.6.tgz](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/dsh-go-phone-1.0.6.tgz) | 电脑端插件 `dsh-go-phone` 1.0.6 安装包 |
+| 电脑端 DSH 插件（两条通道都要装） | [dsh-go-phone-1.0.7.tgz](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/dsh-go-phone-1.0.7.tgz) | 电脑端插件 `dsh-go-phone` 1.0.7 安装包（含局域网 WS 开关） |
 
 
 ## 组件版本
@@ -19,7 +19,7 @@
 | 组件 | 版本 | 说明 |
 | --- | --- | --- |
 | DSH Go 修改版 App | 2.0.0（versionCode 12172115） | 基于官方 v2.0.0，含手机桥、自定义 Web 主机、虚拟屏修复、文件下载、TCP/UDP 隧道、runtime r17 |
-| 电脑端插件 `dsh-go-phone` | 1.0.6 | 7 个工具、虚拟屏、文件 job、TCP/UDP 隧道、内置 ADB（1.0.5 tgz 之后的源码改动一并纳入） |
+| 电脑端插件 `dsh-go-phone` | 1.0.7 | 7 个工具、虚拟屏、文件 job、TCP/UDP 隧道、内置 ADB；新增局域网 WS 地址一键开关 |
 | KernelSU 模块 `dsh_phone` | 1.4.8 | root 常驻通道、文件保存、TCP/UDP 隧道、H.264 推流、ADB 自愈 |
 | LSPosed 模块 `dsh-stage` | 1.0.10 | 虚拟屏熄屏/锁屏保活（发布包为 release 保守版） |
 
@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
 | `ksu-channel.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
-| `dsh-go-phone-1.0.6.tgz` | 81,060 | `fcc0560c097b9704147d3526251bd0db97ebdfa9a7ad7ebb1f4451b599613099` |
+| `dsh-go-phone-1.0.7.tgz` | 86,783 | `67de2bbedfdc10e12c7a755d7f4b9a3a41b99667371cf6e166f0140d5b761075` |
 
 压缩包内容：
 
@@ -48,8 +48,8 @@
 
 ## 源码（仓库标签）
 
-- `plugin/`：电脑端插件 `dsh-go-phone` 1.0.6 源码（`npm pack` 即得到 Release 中的
-  `dsh-go-phone-1.0.6.tgz`）。
+- `plugin/`：电脑端插件 `dsh-go-phone` 1.0.7 源码（`npm pack` 即得到 Release 中的
+  `dsh-go-phone-1.0.7.tgz`）。
 - `ksu-module/`：KernelSU 模块 `dsh_phone` 1.4.8 源码。
 - `lsp-module/`：LSPosed 模块 `dsh-stage` 1.0.10 源码（含 lite / release 两个变体构建脚本）。
 - `app-mod/`：DSH Go 2.0.0 修改版补丁与源码材料（45 个修改文件 + 全量/per-file 补丁 +
@@ -73,6 +73,7 @@ APK Signature Scheme v2 重新签名（versionName `2.0.0` / versionCode `121721
 
 ### 新增
 
+- 电脑端插件 1.0.7 新增「局域网 WS 地址」一键开关：面板「WS 地址」卡片内开启后在 `0.0.0.0:33513` 提供仅限手机桥路径的 WS 代理，自动列出局域网 `ws://<IP>:33513/dsh-go/phone` 地址，状态持久化并在插件重载后恢复；自动跳过 Linux veth 等虚拟网卡。
 - 电脑端插件新增 `phone_send_file`（大文件/文件夹发送、后台 job、自定义保存路径、
   ticket + Range 下载、断线续传）、`phone_tunnel` TCP/UDP、`phone_adb` 内置 ADB 协议、
   `phone_adb_mode` 无弹窗 ADB 开关。
