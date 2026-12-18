@@ -1,7 +1,7 @@
 # dsh-go-ksu 模块源码快照（1.4.9）
 
 本目录是手机桥 KSU 独立通道模块的源码，对应 GitHub Releases 中的
-`dsh-go-ksu-1.4.9.zip`（sha256 `8ddd3d565a0b72e227e21cf6bac936cf9e22b60350578b15caa475ab66c9b053`）。
+`dsh-go-ksu-1.4.9.zip`（sha256 `53fd2da97e55dec36526fd3f17006ffad8cfdb3bcec6ee9b052b0bfd3e208174`）。
 虚拟屏 helper 与 LSPosed 保活模块位于同级目录 `../lsp-module/`（旧布局 `stage/` 仍兼容）。
 
 ## 主要功能

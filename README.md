@@ -239,7 +239,7 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 | 资产 | 大小 | SHA-256 |
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
-| `ksu-channel.zip` | 2,734,859 | `d12b6b6c0d95c39d2963445e2ae8b6488e105bbba6798dc18b1af81163a6282c` |
+| `ksu-channel.zip` | 2,734,854 | `418590feb3f533106f24a3659144c44daaa0c061d6d678e5ffc676366f7228ab` |
 | `dsh-go-phone-1.0.7.tgz` | 86,875 | `6ba079854e6b57180c958d515b812a2ff1b45d9f8888406dabb6f828d8401a5e` |
 
 压缩包内容：
@@ -248,8 +248,8 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
   `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`）+
   `dsh-stage-release.apk`（70,764 字节，SHA-256
   `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3`）。
-- `ksu-channel.zip`（KSU 通道）：`dsh-go-ksu-1.4.9.zip`（2,747,823 字节，SHA-256
-  `8ddd3d565a0b72e227e21cf6bac936cf9e22b60350578b15caa475ab66c9b053`）；
+- `ksu-channel.zip`（KSU 通道）：`dsh-go-ksu-1.4.9.zip`（2,747,820 字节，SHA-256
+  `53fd2da97e55dec36526fd3f17006ffad8cfdb3bcec6ee9b052b0bfd3e208174`）；
   KSU 模块内部已集成 release 变体 `dsh-stage.apk`（70,764 字节）。
 - `dsh-go-phone-1.0.7.tgz`：电脑端 DSH 插件安装包（当前 `plugin/` 的 `npm pack` 产物，含局域网 WS 开关）。
 

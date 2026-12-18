@@ -25,11 +25,11 @@ config_repair() {
   [ -d "$DATA" ] || return 0
   chown 0:0 "$DATA" 2>/dev/null
   chmod 700 "$DATA" 2>/dev/null
-  restorecon "$DATA" 2>/dev/null || chcon --reference=/data/adb "$DATA" 2>/dev/null || true
+  restorecon "$DATA" 2>/dev/null || chcon u:object_r:adb_data_file:s0 "$DATA" 2>/dev/null || true
   [ -f "$CONFIG" ] || return 0
   chown 0:0 "$CONFIG" 2>/dev/null
   chmod 600 "$CONFIG" 2>/dev/null
-  restorecon "$CONFIG" 2>/dev/null || chcon --reference="$DATA" "$CONFIG" 2>/dev/null || true
+  restorecon "$CONFIG" 2>/dev/null || chcon u:object_r:adb_data_file:s0 "$CONFIG" 2>/dev/null || true
 }
 
 # ---- config sanity ------------------------------------------------------

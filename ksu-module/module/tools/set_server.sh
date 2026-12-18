@@ -21,7 +21,7 @@ fail() { echo "set_server: $*" >&2; exit 1; }
 mkdir -p "$DATA" 2>/dev/null || fail "mkdir $DATA"
 chmod 700 "$DATA" 2>/dev/null
 chown 0:0 "$DATA" 2>/dev/null
-restorecon "$DATA" 2>/dev/null || chcon --reference=/data/adb "$DATA" 2>/dev/null || true
+restorecon "$DATA" 2>/dev/null || chcon u:object_r:adb_data_file:s0 "$DATA" 2>/dev/null || true
 
 if [ ! -f "$CFG" ]; then
   cp "$MODDIR/config.example.json" "$CFG" 2>/dev/null || fail "config missing: $CFG"
@@ -30,7 +30,7 @@ fi
 # 先修复旧配置的属主/权限/标签，桥已经因为标签不可读而卡住时也能救回来。
 chown 0:0 "$CFG" 2>/dev/null
 chmod 600 "$CFG" 2>/dev/null
-restorecon "$CFG" 2>/dev/null || chcon --reference="$DATA" "$CFG" 2>/dev/null || true
+restorecon "$CFG" 2>/dev/null || chcon u:object_r:adb_data_file:s0 "$CFG" 2>/dev/null || true
 
 TMP="/data/local/tmp/dsh-phone-cfg.$$"
 if ! cp -f "$CFG" "$TMP" 2>/dev/null; then
@@ -57,7 +57,7 @@ fi
 cat "$TMP" > "$CFG" 2>/dev/null || fail "write $CFG failed"
 chown 0:0 "$CFG" 2>/dev/null
 chmod 600 "$CFG" 2>/dev/null
-restorecon "$CFG" 2>/dev/null || chcon --reference="$DATA" "$CFG" 2>/dev/null || true
+restorecon "$CFG" 2>/dev/null || chcon u:object_r:adb_data_file:s0 "$CFG" 2>/dev/null || true
 
 # 只在真的改过配置时重启桥；而且延迟一拍，先把结果回给调用方，
 # 免得 WebUI 的这次 exec 跟着桥一起消失。

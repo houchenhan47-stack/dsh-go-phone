@@ -43,8 +43,8 @@ Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级）
 - `dsh-go-channel.zip` — 281,643,680 字节。App 通道包，内含：
   - `DSH-Go-2.0.0-phonebridge.apk` — 283,643,934 字节（2.0.0 / versionCode 12172115；脱敏后用同一 debug 证书重签，可覆盖安装手机上同版本）
   - `dsh-stage-release.apk` — 70,764 字节（LSPosed 虚拟屏保活，保守/发布版）
-- `ksu-channel.zip` — 2,734,859 字节。KSU 通道包，内含：
-  - `dsh-go-ksu-1.4.9.zip` — 2,747,823 字节（内部已集成 release 版 `dsh-stage.apk`）
+- `ksu-channel.zip` — 2,734,854 字节。KSU 通道包，内含：
+  - `dsh-go-ksu-1.4.9.zip` — 2,747,820 字节（内部已集成 release 版 `dsh-stage.apk`）
 - `dsh-go-phone-1.0.7.tgz` — 86,875 字节（电脑端插件 1.0.7，含局域网 WS 开关，由 `plugin/` `npm pack` 生成）
 - `SHA256SUMS` — 上述 3 个资产的校验值
 
@@ -81,7 +81,7 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 | 文件 | 大小（字节） | SHA-256 |
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
-| `ksu-channel.zip` | 2,734,859 | `d12b6b6c0d95c39d2963445e2ae8b6488e105bbba6798dc18b1af81163a6282c` |
+| `ksu-channel.zip` | 2,734,854 | `418590feb3f533106f24a3659144c44daaa0c061d6d678e5ffc676366f7228ab` |
 | `dsh-go-phone-1.0.7.tgz` | 86,875 | `6ba079854e6b57180c958d515b812a2ff1b45d9f8888406dabb6f828d8401a5e` |
 
 压缩包内文件期望值：
@@ -90,7 +90,7 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 | --- | --- | --- |
 | `DSH-Go-2.0.0-phonebridge.apk` | 283,643,934 | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
 | `dsh-stage-release.apk` | 70,764 | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
-| `dsh-go-ksu-1.4.9.zip` | 2,747,823 | `8ddd3d565a0b72e227e21cf6bac936cf9e22b60350578b15caa475ab66c9b053` |
+| `dsh-go-ksu-1.4.9.zip` | 2,747,820 | `53fd2da97e55dec36526fd3f17006ffad8cfdb3bcec6ee9b052b0bfd3e208174` |
 | `app-mod/dsh-go-mod-port-kit-source.zip` | — | `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b` |
 
 有变动时先更新 `README.md`、`RELEASE_NOTES.md` 与本文件的哈希，再重新生成 `MANIFEST.sha256`
