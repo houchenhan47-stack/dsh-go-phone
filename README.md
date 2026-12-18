@@ -29,7 +29,7 @@
 
 ## 功能一览
 
-- **手机桥 WebSocket**：`/dsh-go/phone`，手机主动连接电脑，支持 `app`（DSH Go App）与
+- **手机桥 WebSocket**：`/dsh-go/phone`，手机主动连接电脑（同局域网可用面板一键生成的局域网地址），支持 `app`（DSH Go App）与
   `ksu`（KernelSU 模块）两条通道，自动仲裁、KSU 优先、断线自动切换。
 - **远程执行 `phone_exec`**：在手机执行 shell，支持 root / Shizuku / ADB / 普通用户档位。
 - **真 ADB `phone_adb`**：插件内置 ADB 协议客户端（RSA 认证、shell、pull/push），
@@ -41,6 +41,7 @@
 - **文件发送 `phone_send_file`**：发送单个文件或整个文件夹（递归、保留目录结构），
   后台 job + 进度圆圈 + 传输锁定，支持自定义手机保存路径，通道切换/短暂断线自动重连续传。
 - **隧道 `phone_tunnel`**：TCP / UDP，本机 `127.0.0.1:localPort` → 手机 `host:remotePort`。
+- **局域网一键开关**：面板「WS 地址」卡片内一键开启局域网 WS 代理（默认 `0.0.0.0:33513`，仅代理手机桥路径），自动列出本机 Wi-Fi/有线 IPv4 的 `ws://<IP>:<端口>/dsh-go/phone` 地址，状态持久化并在插件重载后自动恢复；不需要改 DSH 监听地址或重启 DSH。
 - **状态与审计 `phone_status`**：通道、权限档位、设备信息与最近操作。
 - **LSPosed 保活 `dsh-stage`**：让虚拟屏在真机熄屏/锁屏后继续运行（独立 power group）。
 
@@ -52,7 +53,7 @@ dsh-go-phone/
 │   ├── lib/index.js     # 插件后端：WS 手机桥、工具注册、文件 job、虚拟屏、隧道
 │   ├── lib/adb-wire.js  # 内置 ADB 协议客户端
 │   ├── client/client.js # 网页控制台 UI
-│   └── tests/           # mock/协议回归测试（harness / 发送文件 / 隧道）
+│   └── tests/           # mock/协议回归测试（harness / 发送文件 / 隧道 / 局域网 WS 开关）
 ├── app-mod/             # DSH Go 2.0.0 修改版 App 的补丁与源码材料
 │   ├── modified_files/  # 45 个修改/新增的完整源文件
 │   ├── patches/         # 完整补丁 + per-file 补丁（基线 v2.0.0）
@@ -120,8 +121,9 @@ dsh-go-phone/
 }
 ```
 
-也可以直接使用 Release 资产 `dsh-go-phone-1.0.6.tgz`：
-`"dsh-go-phone": "file:/path/to/dsh-go-phone-1.0.6.tgz"`（先用 `npm pack` 或直接下载该 tgz）。
+当前 `plugin/` 源码版本为 **1.0.7**（新增局域网 WS 一键开关）；可先在 `plugin/` 执行 `npm pack` 生成
+`dsh-go-phone-1.0.7.tgz` 后安装：`"dsh-go-phone": "file:/path/to/dsh-go-phone-1.0.7.tgz"`。
+GitHub Release `v2.0.0-phonebridge` 中的 `dsh-go-phone-1.0.6.tgz` 是上一版安装包（不含局域网开关）。
 
 重启 DSH 后，侧边栏出现「手机桥」。首次启动会在 `~/.dsh/dsh-go-phone.json`（0600）
 生成随机配对码，侧边栏可查看/修改。
@@ -245,21 +247,21 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 - `ksu-channel.zip`（KSU 通道）：`dsh-go-ksu-1.4.8.zip`（2,746,170 字节，SHA-256
   `eaa2b6eeae1ce28aeabe769f35f87a4e87bf45f70ac195fc70aa306d7e0e252c`）；
   KSU 模块内部已集成 release 变体 `dsh-stage.apk`（70,764 字节）。
-- `dsh-go-phone-1.0.6.tgz`：电脑端 DSH 插件安装包（`plugin/` 的 `npm pack` 产物）。
+- `dsh-go-phone-1.0.6.tgz`：电脑端 DSH 插件安装包（当时 `plugin/` 的 `npm pack` 产物；当前源码已升到 1.0.7，可自行 `npm pack` 生成新的 tgz）。
 
 > 注：GitHub Release 的资产**文件名**被平台限制为 ASCII（中文会被自动去掉，例如 `dsh-go通道.zip` 会变成 `dsh-go.zip`），所以上面是英文文件名；下载页（Release 说明）里已用中文链接标注每个包对应哪个通道。
 
 APK 为同一 debug 证书重签的脱敏版（仅替换内嵌构建路径字符串），versionName/versionCode 与证书指纹不变，可覆盖安装手机上同版本。
 
 Release 标签：`v2.0.0-phonebridge`（App 2.0.0 / versionCode 12172115 / 插件 1.0.6 /
-KSU 1.4.8 / dsh-stage 1.0.10）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
+KSU 1.4.8 / dsh-stage 1.0.10；仓库 `plugin/` 之后又增加了局域网 WS 开关，版本升为 1.0.7）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
 和电脑端插件 `dsh-go-phone-1.0.6.tgz`（`lite` 激进版不发布）。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
 
 ## 已知限制
 
 - 文件发送已通过 3 文件/单文件 mock 回归，**9882 文件级别的大文件夹尚未完成真机端到端验证**。
 - 虚拟屏 `phone_screen` 依赖手机端 App 或 KSU 模块实际安装最新版；旧 App 只能以普通用户档连接。
-- 旧版 `dsh-go-phone-1.0.5.tgz`、资源包快照（`app-mod/dsh-go-mod-port-kit-source.zip`）内的 `plugin/` 都是历史快照（不含 `phone_send_file` 文件夹 job 与 UDP 隧道）；本仓库 `plugin/` 已升为 **1.0.6**，以这里为准。
+- 旧版 `dsh-go-phone-1.0.5.tgz`、资源包快照（`app-mod/dsh-go-mod-port-kit-source.zip`）内的 `plugin/` 都是历史快照（不含 `phone_send_file` 文件夹 job 与 UDP 隧道）；本仓库 `plugin/` 已升为 **1.0.7**，以这里为准。
 - `dsh-stage` 依赖 LSPosed 与系统版本（Android 16/17 的 `PowerGroup`/`LogicalDisplayMapper`
   方法签名）；不同 ROM 可能跳过部分 hook，状态页可查看生效情况。
 - 隧道仅支持端口级 TCP/UDP，不支持 ICMP、原始 IP、UDP 广播/组播。

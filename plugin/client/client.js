@@ -166,7 +166,16 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
     ".gp-app-icon{width:38px;height:38px;border-radius:10px;object-fit:contain;background:color-mix(in srgb,var(--gp-text) 7%,transparent)}",
     ".gp-app-label{font-size:11px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gp-text)}",
     ".gp-app-pkg{font-size:9.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--gp-muted);font-family:var(--gp-mono)}",
-    ".gp-link-line{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--gp-faint);margin-top:10px;word-break:break-all}"
+    ".gp-link-line{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--gp-faint);margin-top:10px;word-break:break-all}",
+    ".gp-lan-row{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 11px;border:1px solid var(--gp-border);border-radius:11px;background:color-mix(in srgb,var(--gp-text) 3%,transparent)}",
+    ".gp-lan-text{min-width:0;flex:1}",
+    ".gp-lan-title{font-size:12px;font-weight:600}",
+    ".gp-lan-sub{margin-top:3px;font-size:10.5px;line-height:1.55;color:var(--gp-muted)}",
+    ".gp-lan-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}",
+    ".gp-lan-item{display:flex;align-items:center;gap:7px;flex-wrap:wrap}",
+    ".gp-lan-iface{flex:0 0 auto;font-family:var(--gp-mono);font-size:10.5px;color:var(--gp-faint)}",
+    ".gp-lan-item .gp-input{flex:1 1 190px;letter-spacing:0;font-size:12px}",
+    ".gp-lan-note{margin-top:9px;font-size:11px;line-height:1.55;color:var(--gp-muted);word-break:break-word}"
   ].join("\n");
 
   function svgProps(props) {
@@ -502,6 +511,8 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
     var switches = swState[0], setSwitches = swState[1];
     var swBusyState = useState("");
     var swBusy = swBusyState[0], setSwBusy = swBusyState[1];
+    var lanBusyState = useState(false);
+    var lanBusy = lanBusyState[0], setLanBusy = lanBusyState[1];
     var live = status !== null && status.connected === true;
     var screenInfo = (status && status.screen) || {};
     var screenOn = screenInfo.active === true && screenInfo.starting !== true;
@@ -1340,6 +1351,23 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
       });
     }
 
+    function toggleLan() {
+      if (lanBusy) return;
+      var next = !(status && status.lan && status.lan.enabled === true);
+      setLanBusy(true);
+      setMessage("");
+      setError("");
+      api("/dsh-go/phone/manage/lan", { method: "POST", body: { enabled: next } }).then(function (body) {
+        setStatus(function (prev) {
+          return prev ? Object.assign({}, prev, { lan: body.lan || prev.lan }) : prev;
+        });
+        setMessage(next ? "局域网 WS 地址已开启。" : "局域网 WS 地址已关闭。");
+      }).catch(function (err) {
+        setError("局域网开关失败：" + err.message);
+        return api("/dsh-go/phone/manage/status").then(function (body) { setStatus(body); }).catch(function () {});
+      }).then(function () { setLanBusy(false); });
+    }
+
     function saveToken() {
       var value = draft.trim();
       if (value.length < 8) { setError("配对码至少 8 个字符。"); return; }
@@ -1442,12 +1470,16 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
       if (!/^https?:/i.test(o)) return "";
       return o.replace(/^http:/i, "ws:").replace(/^https:/i, "wss:") + "/dsh-go/phone";
     })();
+    var lanInfo = st.lan || {};
+    var lanOn = lanInfo.enabled === true;
+    var lanRunning = lanInfo.running === true;
+    var lanEntries = Array.isArray(lanInfo.addresses) ? lanInfo.addresses : [];
     var endpointCard = h(Section, {
       title: "WS 地址",
       icon: IcLink,
-      actions: h("span", { className: "gp-count" }, "本机")
+      actions: h("span", { className: "gp-count" }, lanOn ? "局域网已开" : "本机")
     },
-      h("p", { className: "gp-hint" }, "插件已自动注册，端口与 Web UI 相同；同一局域网时手机直接填这个地址。"),
+      h("p", { className: "gp-hint" }, "插件已自动注册，端口与 Web UI 相同；同一局域网时手机直接填这个地址。下方开关可一键生成局域网可访问的 WS 地址。"),
       h("div", { className: "gp-token-row" },
         h("input", { className: "gp-input", type: "text", value: localWs || "（后端未上报端口）", readOnly: true, spellCheck: false }),
         h("button", {
@@ -1456,7 +1488,45 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
             copyText(localWs).then(function () { setMessage("已复制本机 WS 地址。"); }).catch(function () { setMessage("复制失败，请手动选中。"); });
           }
         }, h(IcCopy, { size: 14 }), "复制")
-      )
+      ),
+      h("div", { className: "gp-lan-row" },
+        h("div", { className: "gp-lan-text" },
+          h("div", { className: "gp-lan-title" }, "局域网 WS 地址"),
+          h("div", { className: "gp-lan-sub" }, "一键在局域网开放手机桥入口（只代理手机桥路径，配对码不变）。")
+        ),
+        h("button", {
+          className: "gp-switch" + (lanOn ? " is-on" : ""),
+          role: "switch",
+          "aria-checked": lanOn ? "true" : "false",
+          "aria-label": "局域网 WS 地址开关",
+          disabled: lanBusy,
+          onClick: toggleLan
+        }, h("span", { className: "gp-switch-knob" }))
+      ),
+      lanOn ? h("div", { className: "gp-lan-list" },
+        lanRunning && lanEntries.length > 0
+          ? lanEntries.map(function (item, idx) {
+              var url = item && item.url ? item.url : "";
+              var label = item && item.interface
+                ? item.interface + (item.address ? " · " + item.address : "")
+                : ("局域网地址 " + (idx + 1));
+              return h("div", { className: "gp-lan-item", key: url || idx },
+                h("span", { className: "gp-lan-iface" }, label),
+                h("input", { className: "gp-input", type: "text", value: url, readOnly: true, spellCheck: false, onFocus: function (ev) { try { ev.target.select(); } catch (e) {} } }),
+                h("button", {
+                  className: "gp-btn",
+                  onClick: function () {
+                    copyText(url).then(function () { setMessage("已复制局域网 WS 地址。"); }).catch(function () { setMessage("复制失败，请手动选中。"); });
+                  }
+                }, h(IcCopy, { size: 14 }), "复制")
+              );
+            })
+          : h("div", { className: "gp-lan-note" },
+              lanInfo.error
+                ? ("开启失败：" + lanInfo.error)
+                : (!lanRunning ? "正在开启局域网监听…" : "未检测到可用的局域网 IPv4 地址，请确认电脑已连 Wi-Fi 或以太网。")
+            )
+      ) : null
     );
 
     var tokenCard = h(Section, {

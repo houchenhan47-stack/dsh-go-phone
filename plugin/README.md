@@ -144,6 +144,30 @@ root / Shizuku / ADB；虚拟屏打开期间任务不会占用同一通道。关
 `phone_screen` 与侧边栏、HTTP 管理接口共用同一个虚拟屏；谁启动的就由谁负责
 关闭。HTTP 管理接口仍然要求 DSH 浏览器 Cookie，agent 应优先用这个工具。
 
+## 局域网一键开关（面板）
+
+电脑端侧边栏「手机桥 → WS 地址」卡片下方有一个 **局域网 WS 地址** 开关：
+
+- 打开后插件会在 `0.0.0.0:33513`（被占用时自动尝试后续端口）启动一个只服务手机桥的
+  反向代理，只代理 `/dsh-go/phone`（WebSocket）、`/dsh-go/phone/status` 与
+  `/dsh-go/phone/download` 三条路径，其余路径一律 404；代理会改写 Host/Origin/Referer
+  以通过 DSH Web 的 Host 校验，不需要改 DSH 监听地址、`trustedHosts` 或重启 DSH。
+- 开关打开后，卡片里会列出本机所有可用的局域网 IPv4（Wi-Fi / 有线优先，自动跳过
+  `lo`、`virbr*`、`docker*`、`tun*`、`wg*`、`clash*` 等虚拟网卡），每行一个
+  `ws://<局域网 IP>:<端口>/dsh-go/phone`，点「复制」直接填到手机端自定义 WS 地址；
+  配对码仍通过 `?token=` 附加，与原来一致。
+- 开关状态、端口与上游端口会写入 `~/.dsh/dsh-go-phone.json`
+  （`lanEnabled` / `lanPort` / `lanTargetPort`）。插件重载/DSH 重启后自动恢复监听；
+  若 DSH 换了端口，第一次打开面板时会自动纠正上游端口。
+- 手机切到同一 Wi-Fi / 局域网后，把生成的地址粘贴到「远程主机 → 手机桥 → 自定义 WS
+  地址」即可；文件下载 URL 也会改用该局域网地址（`http://<IP>:<端口>/dsh-go/phone/download`）。
+- 关闭开关会立刻停止监听并断开经该代理连接的手机（手机会按原配置自动重连）。
+- 说明：如果主机同时装了 `dsh-go-bridge` 守卫插件（默认只放行 `upgrade /dsh-go/phone`
+  与 `exact /dsh-go/phone/download`），那么经代理访问 `/dsh-go/phone/status` 仍会被守卫
+  以 401 拒绝；这是守卫策略，不影响手机 WebSocket 建连与文件下载。需要从局域网查询
+  `/status` 时，在 profile 的 `dsh-go-bridge.openRoutes` 中加入
+  `exact /dsh-go/phone/status`，或带 DSH 网页 Cookie 访问。
+
 ## 自定义 WS 地址
 
 手机端「远程主机 → 手机桥 → 自定义 WS 地址」可以填完整地址或只填主机：
@@ -222,6 +246,8 @@ KSU 断开时回退到 App，不需要手动切换。
 - `GET /dsh-go/phone/screen`：独立虚拟屏页面（浏览器 Cookie 认证）。
 - `WS /dsh-go/phone/screen-stream`：向浏览器推送 JPEG 帧（浏览器 Cookie 认证）。
 - `GET /dsh-go/phone/manage/status`：侧边栏管理页状态（浏览器 Cookie 认证）。
+- `GET /dsh-go/phone/manage/lan`：读取局域网 WS 开关状态与地址列表（浏览器 Cookie 认证）。
+- `POST /dsh-go/phone/manage/lan`：`{"enabled":true|false}` 开关局域网 WS 代理（浏览器 Cookie 认证）。
 - `POST /dsh-go/phone/manage/token`：修改配对码。
 - `POST /dsh-go/phone/manage/disconnect`：断开当前手机。
 - `GET /dsh-go/phone/manage/screen/status`：虚拟屏状态。
@@ -264,6 +290,7 @@ KSU 断开时回退到 App，不需要手动切换。
 DSH_WS_MODULE=/path/to/ws/index.js node tests/test-harness.mjs    # 虚拟屏/触控协议（夹具 vdtest.out）
 DSH_WS_MODULE=/path/to/ws/index.js node tests/test-send-file.mjs  # 文件夹 → 手机 job（3 文件）
 DSH_WS_MODULE=/path/to/ws/index.js node tests/test-tunnel.mjs     # phone_tunnel 工具：TCP + UDP 环回
+DSH_WS_MODULE=/path/to/ws/index.js node tests/test-lan.mjs       # 局域网 WS 开关：代理、鉴权、关闭、持久化恢复
 ```
 
 ## 排错

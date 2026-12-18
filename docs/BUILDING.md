@@ -26,6 +26,7 @@ DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-harness.mjs
 ```sh
 DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-send-file.mjs  # 文件夹 → 手机 job（3 文件）
 DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-tunnel.mjs     # phone_tunnel 工具：TCP + UDP 环回
+DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-lan.mjs        # 局域网 WS 开关：代理、鉴权、关闭、持久化恢复
 ```
 
 ## 2. DSH Go 修改版 App

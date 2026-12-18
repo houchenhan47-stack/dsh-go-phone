@@ -16,8 +16,9 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { appendFileSync, closeSync, createReadStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { createSocket as createUdpSocket } from 'node:dgram'
-import { createServer as createNetServer } from 'node:net'
-import { homedir } from 'node:os'
+import { createServer as createHttpServer, request as createHttpRequest } from 'node:http'
+import { connect as createNetConnection, createServer as createNetServer } from 'node:net'
+import { homedir, networkInterfaces } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -114,6 +115,324 @@ function applyInner(ctx, config = {}) {
 
   /** @type {Set<any>} */
   const sockets = new Set()
+
+  // ── 局域网 WS 入口 ────────────────────────────────────────────────────────
+  // DSH Web 默认只监听 127.0.0.1 并校验 Host。这里按需在 0.0.0.0 上起一个小型
+  // 反向代理（默认端口 33513），只代理手机桥相关的 HTTP / WS 路径并改写
+  // Host/Origin，让同一局域网里的手机能直接连
+  // ws://<电脑局域网 IP>:<lanPort>/dsh-go/phone，不需要改 DSH 配置或重启。
+  const DEFAULT_LAN_PORT = 33513
+  const LAN_PROXY_PATHS = new Set(['/dsh-go/phone', '/dsh-go/phone/download', '/dsh-go/phone/status'])
+  const LAN_IFACE_SKIP = /^(lo|virbr|docker|br-|veth|vmnet|vboxnet|tun|tap|wg|tailscale|zt|utun|clash|mihomo|meta|flclash)/i
+  const initialLanConfig = readStoredConfig()
+  const initialLanPort = Number(initialLanConfig.lanPort)
+  const initialLanTarget = Number(initialLanConfig.lanTargetPort)
+  const lanBridge = {
+    enabled: initialLanConfig.lanEnabled === true,
+    server: null,
+    port: null,
+    targetPort: null,
+    portPref: Number.isInteger(initialLanPort) && initialLanPort > 0 && initialLanPort <= 65535 ? initialLanPort : DEFAULT_LAN_PORT,
+    targetHint: Number.isInteger(initialLanTarget) && initialLanTarget > 0 && initialLanTarget <= 65535 ? initialLanTarget : null,
+    error: null,
+    sockets: new Set(),
+    lastAutoAttempt: 0,
+  }
+  // 热重载时旧实例可能还没释放监听；先关掉孤儿 server，避免新实例被迫换端口。
+  const orphanLan = globalThis.__dshGoPhoneLanProxy
+  if (orphanLan && orphanLan.server) {
+    for (const sock of orphanLan.sockets ?? []) { try { sock.destroy() } catch {} }
+    try { orphanLan.server.close() } catch {}
+    globalThis.__dshGoPhoneLanProxy = null
+  }
+  let lanQueue = Promise.resolve()
+  let lanAutoInFlight = false
+
+  function lanSerial(fn) {
+    const run = lanQueue.then(fn, fn)
+    lanQueue = run.then(() => {}, () => {})
+    return run
+  }
+
+  function localPortOf(req) {
+    const port = req?.socket?.localPort
+    return Number.isInteger(port) && port > 0 && port <= 65535 ? port : null
+  }
+
+  function lanAddressList(port) {
+    const list = []
+    let ifaces = {}
+    try { ifaces = networkInterfaces() } catch {}
+    const isPrivate = (ip) => {
+      const p = ip.split('.').map(Number)
+      if (p.length !== 4 || p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false
+      return p[0] === 10 || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168)
+    }
+    const rank = (name) => /^(wl|wlan|wlp)/i.test(name) ? 0 : /^(en|eth|end)/i.test(name) ? 1 : 2
+    for (const [name, entries] of Object.entries(ifaces)) {
+      if (LAN_IFACE_SKIP.test(name)) continue
+      for (const entry of entries ?? []) {
+        if (!entry || entry.internal) continue
+        if (entry.family !== 'IPv4' && entry.family !== 4) continue
+        const address = String(entry.address ?? '')
+        if (!isPrivate(address)) continue
+        if (list.some((item) => item.address === address)) continue
+        list.push({ interface: name, address })
+      }
+    }
+    list.sort((a, b) => rank(a.interface) - rank(b.interface) || a.interface.localeCompare(b.interface) || a.address.localeCompare(b.address))
+    return list.map((item) => ({ ...item, url: 'ws://' + item.address + ':' + port + '/dsh-go/phone' }))
+  }
+
+  function lanSnapshot() {
+    const running = lanBridge.server !== null && lanBridge.port !== null
+    const entries = running ? lanAddressList(lanBridge.port) : []
+    return {
+      enabled: lanBridge.enabled === true,
+      running,
+      port: running ? lanBridge.port : null,
+      urls: entries.map((item) => item.url),
+      addresses: entries,
+      primaryUrl: entries.length > 0 ? entries[0].url : null,
+      error: lanBridge.error || null,
+    }
+  }
+
+  function rewriteProxyHeaders(req, upstreamPort) {
+    const headers = { ...req.headers }
+    headers.host = '127.0.0.1:' + upstreamPort
+    if (typeof headers.origin === 'string' && headers.origin.length > 0) headers.origin = 'http://127.0.0.1:' + upstreamPort
+    if (typeof headers.referer === 'string' && headers.referer.length > 0) {
+      try {
+        const ref = new URL(headers.referer)
+        ref.protocol = 'http:'
+        ref.host = '127.0.0.1:' + upstreamPort
+        headers.referer = ref.toString()
+      } catch {}
+    }
+    const remote = req.socket?.remoteAddress
+    if (typeof remote === 'string' && remote.length > 0) headers['x-forwarded-for'] = remote
+    headers['x-forwarded-proto'] = 'http'
+    return headers
+  }
+
+  function handleLanHttpRequest(req, res, upstreamPort) {
+    let pathname = ''
+    try { pathname = new URL(req.url ?? '/', 'http://phone.invalid').pathname } catch { res.writeHead(400).end(); return }
+    if (!LAN_PROXY_PATHS.has(pathname)) {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+      res.end('not found')
+      return
+    }
+    const upstream = createHttpRequest({
+      host: '127.0.0.1',
+      port: upstreamPort,
+      method: req.method,
+      path: req.url,
+      headers: rewriteProxyHeaders(req, upstreamPort),
+    }, (upstreamRes) => {
+      res.writeHead(upstreamRes.statusCode || 502, upstreamRes.headers)
+      upstreamRes.pipe(res)
+    })
+    upstream.on('error', () => {
+      if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' })
+      try { res.end('bad gateway') } catch {}
+    })
+    req.on('aborted', () => { try { upstream.destroy() } catch {} })
+    res.on('close', () => { try { upstream.destroy() } catch {} })
+    req.pipe(upstream)
+  }
+
+  function handleLanUpgradeRequest(req, socket, head, upstreamPort) {
+    let pathname = ''
+    try { pathname = new URL(req.url ?? '/', 'http://phone.invalid').pathname } catch { socket.destroy(); return }
+    if (pathname !== '/dsh-go/phone') { socket.destroy(); return }
+    const rawHeaders = Array.isArray(req.rawHeaders) ? req.rawHeaders : []
+    const lines = ['GET ' + (req.url ?? '/') + ' HTTP/1.1']
+    let hasForwardedFor = false
+    for (let i = 0; i + 1 < rawHeaders.length; i += 2) {
+      const key = rawHeaders[i]
+      let value = rawHeaders[i + 1]
+      const lower = key.toLowerCase()
+      if (lower === 'host') value = '127.0.0.1:' + upstreamPort
+      else if (lower === 'origin') value = 'http://127.0.0.1:' + upstreamPort
+      else if (lower === 'x-forwarded-for') { hasForwardedFor = true; value = value + ', ' + (req.socket?.remoteAddress ?? '') }
+      lines.push(key + ': ' + value)
+    }
+    if (!hasForwardedFor) lines.push('X-Forwarded-For: ' + (req.socket?.remoteAddress ?? ''))
+    lines.push('X-Forwarded-Proto: http')
+    const raw = lines.join('\r\n') + '\r\n\r\n'
+    const upstream = createNetConnection({ host: '127.0.0.1', port: upstreamPort })
+    const track = (sock) => {
+      lanBridge.sockets.add(sock)
+      sock.on('close', () => lanBridge.sockets.delete(sock))
+    }
+    track(socket)
+    track(upstream)
+    upstream.on('connect', () => {
+      upstream.write(raw)
+      if (head && head.length > 0) upstream.write(head)
+      upstream.pipe(socket)
+      socket.pipe(upstream)
+    })
+    upstream.on('error', () => { try { socket.destroy() } catch {} })
+    upstream.on('close', () => { try { socket.destroy() } catch {} })
+    socket.on('error', () => { try { upstream.destroy() } catch {} })
+    socket.on('close', () => { try { upstream.destroy() } catch {} })
+  }
+
+  function listenLanOnce(server, port) {
+    return new Promise((resolve, reject) => {
+      const onError = (error) => { server.off('listening', onListening); reject(error) }
+      const onListening = () => { server.off('error', onError); resolve() }
+      server.once('error', onError)
+      server.once('listening', onListening)
+      server.listen({ host: '0.0.0.0', port })
+    })
+  }
+
+  function makeLanServer(targetPort) {
+    const server = createHttpServer((req, res) => handleLanHttpRequest(req, res, targetPort))
+    server.on('connection', (sock) => {
+      lanBridge.sockets.add(sock)
+      sock.on('close', () => lanBridge.sockets.delete(sock))
+    })
+    server.on('upgrade', (req, socket, head) => handleLanUpgradeRequest(req, socket, head, targetPort))
+    server.on('clientError', (_error, socket) => {
+      try { socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n') } catch {}
+    })
+    return server
+  }
+
+  async function stopLanProxyServer() {
+    const server = lanBridge.server
+    lanBridge.server = null
+    for (const sock of lanBridge.sockets) { try { sock.destroy() } catch {} }
+    lanBridge.sockets.clear()
+    if (server !== null) {
+      await new Promise((resolve) => {
+        try { server.close(() => resolve()) } catch { resolve() }
+      })
+    }
+    if (globalThis.__dshGoPhoneLanProxy?.server === server) globalThis.__dshGoPhoneLanProxy = null
+    lanBridge.port = null
+    lanBridge.targetPort = null
+  }
+
+  async function startLanProxy(targetPort, preferredPort) {
+    if (!Number.isInteger(targetPort) || targetPort < 1 || targetPort > 65535) throw new Error('upstream-port-invalid')
+    if (lanBridge.server !== null && lanBridge.targetPort === targetPort) return lanBridge.port
+    await stopLanProxyServer()
+    const start = Number.isInteger(preferredPort) && preferredPort > 0 && preferredPort <= 65535 ? preferredPort : DEFAULT_LAN_PORT
+    let server = null
+    let bound = null
+    let lastError = null
+    for (let offset = 0; offset <= 16; offset += 1) {
+      const candidate = start + offset
+      if (candidate > 65535) break
+      const attempt = makeLanServer(targetPort)
+      try {
+        await listenLanOnce(attempt, candidate)
+        server = attempt
+        bound = candidate
+        break
+      } catch (error) {
+        lastError = error
+        try { attempt.close() } catch {}
+        if (error?.code !== 'EADDRINUSE') break
+      }
+    }
+    if (bound === null) {
+      const attempt = makeLanServer(targetPort)
+      try {
+        await listenLanOnce(attempt, 0)
+        const address = attempt.address()
+        if (address && typeof address === 'object' && typeof address.port === 'number') {
+          server = attempt
+          bound = address.port
+        } else {
+          try { attempt.close() } catch {}
+        }
+      } catch (error) {
+        lastError = error
+        try { attempt.close() } catch {}
+      }
+    }
+    if (server === null || bound === null) throw lastError ?? new Error('lan-listen-failed')
+    server.unref?.()
+    lanBridge.server = server
+    lanBridge.port = bound
+    lanBridge.targetPort = targetPort
+    lanBridge.error = null
+    globalThis.__dshGoPhoneLanProxy = { server, sockets: lanBridge.sockets }
+    return bound
+  }
+
+  function enableLanProxy(targetPort) {
+    return lanSerial(async () => {
+      try {
+        await startLanProxy(targetPort, lanBridge.portPref)
+      } catch (error) {
+        lanBridge.error = String(error?.message ?? error)
+        if (lanBridge.server === null) {
+          lanBridge.enabled = false
+          lanBridge.targetHint = null
+          try { persistConfig({ lanEnabled: false }) } catch {}
+        }
+        throw error
+      }
+      lanBridge.enabled = true
+      lanBridge.error = null
+      lanBridge.portPref = lanBridge.port
+      lanBridge.targetHint = targetPort
+      try { persistConfig({ lanEnabled: true, lanPort: lanBridge.port, lanTargetPort: targetPort }) } catch (error) {
+        console.warn('[dsh-go-phone] 保存局域网开关失败：', error?.message ?? error)
+      }
+      return lanBridge.port
+    })
+  }
+
+  function disableLanProxy() {
+    return lanSerial(async () => {
+      lanBridge.enabled = false
+      lanBridge.error = null
+      lanBridge.targetHint = null
+      await stopLanProxyServer()
+      try { persistConfig({ lanEnabled: false }) } catch (error) {
+        console.warn('[dsh-go-phone] 保存局域网开关失败：', error?.message ?? error)
+      }
+    })
+  }
+
+  function autoStartLan(targetPort) {
+    return lanSerial(async () => {
+      if (!lanBridge.enabled) return null
+      try {
+        const port = await startLanProxy(targetPort, lanBridge.portPref)
+        lanBridge.portPref = port
+        lanBridge.targetHint = targetPort
+        lanBridge.error = null
+        try { persistConfig({ lanEnabled: true, lanPort: port, lanTargetPort: targetPort }) } catch {}
+        return port
+      } catch (error) {
+        lanBridge.error = String(error?.message ?? error)
+        return null
+      }
+    })
+  }
+
+  function ensureLanForRequest(req) {
+    if (!lanBridge.enabled) return
+    const localPort = localPortOf(req)
+    if (localPort === null) return
+    if (lanBridge.server !== null && lanBridge.targetPort === localPort) return
+    if (lanAutoInFlight) return
+    if (lanBridge.error && Date.now() - lanBridge.lastAutoAttempt < 5000) return
+    lanAutoInFlight = true
+    lanBridge.lastAutoAttempt = Date.now()
+    void autoStartLan(localPort).finally(() => { lanAutoInFlight = false })
+  }
+
   /**
    * Two independent phone links, one per channel:
    *  - `app`: the App bridge — the full-feature link (exec/screen/applist/appicon/tunnel).
@@ -657,6 +976,7 @@ function applyInner(ctx, config = {}) {
       pending: pending.size,
       screen: screenStatus(),
       publicEndpoint: publicEndpoint || null,
+      lan: lanSnapshot(),
       audit: audit.slice(-20),
     }
   }
@@ -2087,6 +2407,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
       let route = ''
       try { route = new URL(req.url ?? '/', 'http://phone.invalid').pathname } catch {}
       if (!gate(req, res)) return
+      ensureLanForRequest(req)
       if (route === '/dsh-go/phone/manage/status' && req.method === 'GET') {
         // 本机 ws 端点由监听端口推出来：前端在 dsh-app:// 壳里拼不出可用地址。
         const port = req.socket?.localPort
@@ -2094,6 +2415,37 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
           ? 'ws://127.0.0.1:' + port + '/dsh-go/phone'
           : null
         jsonResponse(res, 200, { ...statusSnapshot(), token, localWs })
+        return
+      }
+
+      if (route === '/dsh-go/phone/manage/lan') {
+        if (req.method === 'GET') {
+          jsonResponse(res, 200, { ok: true, lan: lanSnapshot() })
+          return
+        }
+        if (req.method === 'POST') {
+          void (async () => {
+            try {
+              const body = await readJsonBody(req).catch(() => ({}))
+              const enabled = body?.enabled === true
+              if (enabled) {
+                const targetPort = localPortOf(req)
+                if (targetPort === null) {
+                  jsonResponse(res, 500, { ok: false, error: 'local-port-unknown', lan: lanSnapshot() })
+                  return
+                }
+                await enableLanProxy(targetPort)
+              } else {
+                await disableLanProxy()
+              }
+              jsonResponse(res, 200, { ok: true, lan: lanSnapshot() })
+            } catch (error) {
+              jsonResponse(res, 500, { ok: false, error: String(error?.message ?? error), lan: lanSnapshot() })
+            }
+          })()
+          return
+        }
+        jsonResponse(res, 405, { ok: false, error: 'method-not-allowed' })
         return
       }
 
@@ -3419,6 +3771,18 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px;gap:10p
       return { ...reply }
     },
   }))
+
+  // 局域网开关：插件装载时若上次是开启的，自动恢复监听；卸载/重载时停掉。
+  ctx.effect(() => {
+    if (lanBridge.enabled && lanBridge.targetHint !== null) {
+      lanAutoInFlight = true
+      lanBridge.lastAutoAttempt = Date.now()
+      void autoStartLan(lanBridge.targetHint).finally(() => { lanAutoInFlight = false })
+    }
+    return () => {
+      void lanSerial(() => stopLanProxyServer())
+    }
+  })
 
   // 插件卸载/重载时收拾连接。
   ctx.effect(() => () => {

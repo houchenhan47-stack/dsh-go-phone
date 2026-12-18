@@ -23,4 +23,8 @@ jobs:
       - name: Protocol regression
         env:
           DSH_WS_MODULE: ${{ github.workspace }}/node_modules/ws/index.js
-        run: node plugin/tests/test-harness.mjs
+        run: |
+          node plugin/tests/test-harness.mjs
+          node plugin/tests/test-send-file.mjs
+          node plugin/tests/test-tunnel.mjs
+          node plugin/tests/test-lan.mjs

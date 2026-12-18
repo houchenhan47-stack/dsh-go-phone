@@ -1,6 +1,6 @@
 {
   "name": "dsh-go-phone",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "DSH 端手机桥：ws 下发命令/虚拟屏/端口转发 + 真 adb（模块内 ADB 协议）",
   "type": "module",
   "main": "lib/index.js",

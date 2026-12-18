@@ -7,7 +7,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
-| `plugin/` | 电脑端插件 `dsh-go-phone` 1.0.6 源码（`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`；tgz 由 `npm pack` 生成，属 Release 资产不进 git） |
+| `plugin/` | 电脑端插件 `dsh-go-phone` 源码（发布 `v2.0.0-phonebridge` 时为 1.0.6；当前已升至 1.0.7，新增局域网 WS 一键开关。`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`；tgz 由 `npm pack` 生成，属 Release 资产不进 git） |
 | `ksu-module/` | KernelSU 模块 `dsh_phone` 1.4.8 源码（Go bridge + watchdog + module 脚本 + helper dex） |
 | `lsp-module/` | LSPosed 模块 `dsh-stage` 1.0.10 源码（lite / release 两个变体） |
 | `app-mod/` | DSH Go 2.0.0 修改版补丁与源码材料（45 个修改文件、全量/per-file 补丁、1.6.1 参考、脚本、runtime-fix） |
