@@ -173,8 +173,8 @@ window.__ModuleLoader__.load({ id: "dsh-go-phone", factory: (require) => {
     ".gp-lan-sub{margin-top:3px;font-size:10.5px;line-height:1.55;color:var(--gp-muted)}",
     ".gp-lan-list{display:flex;flex-direction:column;gap:7px;margin-top:9px}",
     ".gp-lan-item{display:flex;align-items:center;gap:7px;flex-wrap:wrap}",
-    ".gp-lan-iface{flex:0 0 auto;font-family:var(--gp-mono);font-size:10.5px;color:var(--gp-faint)}",
-    ".gp-lan-item .gp-input{flex:1 1 190px;letter-spacing:0;font-size:12px}",
+    ".gp-lan-iface{flex:0 0 100%;font-family:var(--gp-mono);font-size:10.5px;color:var(--gp-faint)}",
+    ".gp-lan-item .gp-input{flex:1 1 auto;min-width:0;letter-spacing:0;font-size:11.5px}",
     ".gp-lan-note{margin-top:9px;font-size:11px;line-height:1.55;color:var(--gp-muted);word-break:break-word}"
   ].join("\n");
 
