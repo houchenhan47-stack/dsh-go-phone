@@ -37,7 +37,7 @@
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
 | `ksu-channel.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
-| `dsh-go-phone-1.0.7.tgz` | 86,783 | `67de2bbedfdc10e12c7a755d7f4b9a3a41b99667371cf6e166f0140d5b761075` |
+| `dsh-go-phone-1.0.7.tgz` | 87,102 | `69f1b639a25200f719ab8f686797f27b0e0ae8c1c261f4e0c253257e0ab339fd` |
 
 压缩包内容：
 

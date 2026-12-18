@@ -45,7 +45,7 @@ Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级）
   - `dsh-stage-release.apk` — 70,764 字节（LSPosed 虚拟屏保活，保守/发布版）
 - `ksu-channel.zip` — 2,733,005 字节。KSU 通道包，内含：
   - `dsh-go-ksu-1.4.8.zip` — 2,746,170 字节（内部已集成 release 版 `dsh-stage.apk`）
-- `dsh-go-phone-1.0.7.tgz` — 86,783 字节（电脑端插件 1.0.7，含局域网 WS 开关，由 `plugin/` `npm pack` 生成）
+- `dsh-go-phone-1.0.7.tgz` — 87,102 字节（电脑端插件 1.0.7，含局域网 WS 开关，由 `plugin/` `npm pack` 生成）
 - `SHA256SUMS` — 上述 3 个资产的校验值
 
 重新生成通道压缩包（`-j` 表示不保留目录层级，文件直接放在 zip 根）：
@@ -82,7 +82,7 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
 | `ksu-channel.zip` | 2,733,005 | `e772b695b8b23e6225126735d4747e15a5e871b22d084d68ef9147f21d9464c3` |
-| `dsh-go-phone-1.0.7.tgz` | 86,783 | `67de2bbedfdc10e12c7a755d7f4b9a3a41b99667371cf6e166f0140d5b761075` |
+| `dsh-go-phone-1.0.7.tgz` | 87,102 | `69f1b639a25200f719ab8f686797f27b0e0ae8c1c261f4e0c253257e0ab339fd` |
 
 压缩包内文件期望值：
 
