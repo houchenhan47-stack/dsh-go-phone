@@ -6,13 +6,31 @@ DATA=/data/adb/dsh-phone
 CONFIG="$DATA/config.json"
 
 umask 077
-mkdir -p "$DATA"
+mkdir -p "$DATA" 2>/dev/null
 chmod 700 "$DATA" 2>/dev/null
+chown 0:0 "$DATA" 2>/dev/null
 
 if [ ! -f "$CONFIG" ]; then
-  cp "$MODDIR/config.example.json" "$CONFIG"
-  chmod 600 "$CONFIG"
+  cp "$MODDIR/config.example.json" "$CONFIG" 2>/dev/null
 fi
+
+# ---- config ownership / mode / SELinux label ----------------------------
+# The bridge runs from the KSU service domain and opens config.json itself.
+# Some devices end up with config.json replaced by another domain (WebUI save,
+# file manager, module reinstall) with a label/owner that domain cannot read,
+# which shows up as:
+#   config: open /data/adb/dsh-phone/config.json: permission denied
+# Repair it on every boot and never replace the file with a temp-file rename.
+config_repair() {
+  [ -d "$DATA" ] || return 0
+  chown 0:0 "$DATA" 2>/dev/null
+  chmod 700 "$DATA" 2>/dev/null
+  restorecon "$DATA" 2>/dev/null || chcon --reference=/data/adb "$DATA" 2>/dev/null || true
+  [ -f "$CONFIG" ] || return 0
+  chown 0:0 "$CONFIG" 2>/dev/null
+  chmod 600 "$CONFIG" 2>/dev/null
+  restorecon "$CONFIG" 2>/dev/null || chcon --reference="$DATA" "$CONFIG" 2>/dev/null || true
+}
 
 # ---- config sanity ------------------------------------------------------
 # The example file ships a placeholder host, and an old desktop-side edit left
@@ -22,8 +40,14 @@ config_heal() {
   [ -f "$CONFIG" ] || return
   # 别在这里代填任何人的域名。占位符就让它留着，由用户在自己那台机器的
   # WebUI「服务器」里填；只有 wss->ws 的降级修补是普适的（nrtun 只服明文）。
-  sed -i 's#^  *"endpoint": *"wss://#  "endpoint": "ws://#' "$CONFIG" 2>/dev/null || true
-  chmod 600 "$CONFIG" 2>/dev/null
+  # 写入时经过已有 inode（cat > config），不保留 sed -i 的临时文件 rename，
+  # 避免把 config.json 的 SELinux 标签/属主换掉。
+  TMP="$DATA/.config.heal.$$"
+  if sed 's#^  *"endpoint": *"wss://#  "endpoint": "ws://#' "$CONFIG" > "$TMP" 2>/dev/null; then
+    cat "$TMP" > "$CONFIG" 2>/dev/null || true
+  fi
+  rm -f "$TMP" 2>/dev/null
+  config_repair
 }
 
 # ---- adb over TCP + key authorization ----------------------------------
@@ -83,6 +107,7 @@ adb_keys_watch() {
   done
 }
 
+config_repair
 config_heal
 (adb_heal) &
 (adb_keys_watch) &
