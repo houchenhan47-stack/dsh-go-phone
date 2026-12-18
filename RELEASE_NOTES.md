@@ -10,7 +10,7 @@
 | 我要用的通道 | 下载（中文链接） | 里面有什么 |
 | --- | --- | --- |
 | **DSH Go 通道（修改版 App 直连电脑）** | [DSH Go 通道.zip](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/dsh-go-channel.zip) | DSH Go 修改版 App（`DSH-Go-2.0.0-phonebridge.apk`）+ 虚拟屏保活 LSP 模块（`dsh-stage-release.apk`） |
-| **KSU 模块通道（KernelSU 模块直连电脑，不需要装 App）** | [KSU 模块通道.zip](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/ksu-channel.zip) | KernelSU 模块 `dsh-go-ksu-1.4.9.zip`（内部已经内置虚拟屏保活 LSP 模块，不用另外装） |
+| **KSU 模块通道（KernelSU 模块直连电脑，不需要装 App）** | [KSU 模块通道.zip](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/ksu-channel.zip) | KernelSU 模块 `dsh-go-ksu-1.4.10.zip`（内部已经内置虚拟屏保活 LSP 模块，不用另外装） |
 | 电脑端 DSH 插件（两条通道都要装） | [dsh-go-phone-1.0.7.tgz](https://github.com/houchenhan47-stack/dsh-go-phone/releases/download/v2.0.0-phonebridge/dsh-go-phone-1.0.7.tgz) | 电脑端插件 `dsh-go-phone` 1.0.7 安装包（含局域网 WS 开关） |
 
 
@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | DSH Go 修改版 App | 2.0.0（versionCode 12172115） | 基于官方 v2.0.0，含手机桥、自定义 Web 主机、虚拟屏修复、文件下载、TCP/UDP 隧道、runtime r17 |
 | 电脑端插件 `dsh-go-phone` | 1.0.7 | 7 个工具、虚拟屏、文件 job、TCP/UDP 隧道、内置 ADB；新增局域网 WS 地址一键开关 |
-| KernelSU 模块 `dsh_phone` | 1.4.9 | root 常驻通道、文件保存、TCP/UDP 隧道、H.264 推流、ADB 自愈 |
+| KernelSU 模块 `dsh_phone` | 1.4.10 | root 常驻通道、文件保存、TCP/UDP 隧道、H.264 推流、ADB 自愈 |
 | LSPosed 模块 `dsh-stage` | 1.0.10 | 虚拟屏熄屏/锁屏保活（发布包为 release 保守版） |
 
 ## 通道与适配
@@ -36,7 +36,7 @@
 | 文件 | 大小（字节） | SHA-256 |
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
-| `ksu-channel.zip` | 2,734,854 | `418590feb3f533106f24a3659144c44daaa0c061d6d678e5ffc676366f7228ab` |
+| `ksu-channel.zip` | 2,734,863 | `8f797e35d1b2e78d125a922c4d5cca99375d670d82cbd5e3023111237f44beef` |
 | `dsh-go-phone-1.0.7.tgz` | 86,875 | `6ba079854e6b57180c958d515b812a2ff1b45d9f8888406dabb6f828d8401a5e` |
 
 压缩包内容：
@@ -44,13 +44,13 @@
 | 压缩包 | 内容 |
 | --- | --- |
 | `dsh-go-channel.zip` | `DSH-Go-2.0.0-phonebridge.apk`（283,643,934 字节，SHA-256 `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`）+ `dsh-stage-release.apk`（70,764 字节，SHA-256 `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3`） |
-| `ksu-channel.zip` | `dsh-go-ksu-1.4.9.zip`（2,747,820 字节，SHA-256 `53fd2da97e55dec36526fd3f17006ffad8cfdb3bcec6ee9b052b0bfd3e208174`；内部已集成 release 变体 `dsh-stage.apk`） |
+| `ksu-channel.zip` | `dsh-go-ksu-1.4.10.zip`（2,747,901 字节，SHA-256 `5ca5eb76ef11f02ab2fed02a5255437929d8341ffd5276e87ef3926d52f3c596`；内部已集成 release 变体 `dsh-stage.apk`） |
 
 ## 源码（仓库标签）
 
 - `plugin/`：电脑端插件 `dsh-go-phone` 1.0.7 源码（`npm pack` 即得到 Release 中的
   `dsh-go-phone-1.0.7.tgz`）。
-- `ksu-module/`：KernelSU 模块 `dsh_phone` 1.4.9 源码。
+- `ksu-module/`：KernelSU 模块 `dsh_phone` 1.4.10 源码。
 - `lsp-module/`：LSPosed 模块 `dsh-stage` 1.0.10 源码（含 lite / release 两个变体构建脚本）。
 - `app-mod/`：DSH Go 2.0.0 修改版补丁与源码材料（45 个修改文件 + 全量/per-file 补丁 +
   1.6.1 参考源码 + 构建脚本）；不含官方 DSH Go 完整源码。
@@ -66,7 +66,7 @@ APK 签名：Android Debug（证书 SHA-256
 路径字符串替换为等长占位路径（`/home/xyz/...`），并用同一张 Android Debug 证书按
 APK Signature Scheme v2 重新签名（versionName `2.0.0` / versionCode `12172115` /
 签名证书指纹不变，可直接覆盖安装手机上已装的同版本；除该条目该字符串外其余文件逐字节一致）。
-`dsh-go-ksu-1.4.9.zip` 的 `module.prop` 作者改为 `dsh-go-mod`；`dsh-go-mod-port-kit-source.zip`
+`dsh-go-ksu-1.4.10.zip` 的 `module.prop` 作者改为 `dsh-go-mod`；`dsh-go-mod-port-kit-source.zip`
 同步做了路径占位符化/作者匿名化并重建内部 `MANIFEST.sha256`。
 
 ## 变更
@@ -78,14 +78,14 @@ APK Signature Scheme v2 重新签名（versionName `2.0.0` / versionCode `121721
   ticket + Range 下载、断线续传）、`phone_tunnel` TCP/UDP、`phone_adb` 内置 ADB 协议、
   `phone_adb_mode` 无弹窗 ADB 开关。
 - DSH Go App：手机桥大文件下载与 `saveToPath`、TCP/UDP 隧道、触摸注入与虚拟屏修复。
-- KSU 模块 1.4.9：`file-offer` 任意路径写入、TCP/UDP 隧道、虚拟屏 H.264 推流、
+- KSU 模块 1.4.10：`file-offer` 任意路径写入、TCP/UDP 隧道、虚拟屏 H.264 推流、
   ADB key/adbd/TCP 5555 自愈、`dsh-stage` 开机自愈。
 - LSPosed 模块 `dsh-stage` 1.0.10：修正 `OWN_DISPLAY_GROUP` 虚拟屏的 `displayGroupId`，
   阻止主屏熄屏/锁屏时休眠虚拟屏。
 
 ### 修复
 
-- KernelSU 模块 1.4.9 修复部分设备上 `config.json` 权限 / SELinux 标签异常导致 `dsh-bridge` 报 `config: open /data/adb/dsh-phone/config.json: permission denied`、WebUI 保存目标服务器不生效的问题：启动和保存时自动修复目录/配置文件的属主、权限与标签，写配置改为写回原文件 inode，保存后校验写回并在失败时提示原因。
+- KernelSU 模块 1.4.10 修复部分设备上 `config.json` 权限 / SELinux 标签异常导致 `dsh-bridge` 报 `config: open /data/adb/dsh-phone/config.json: permission denied`、WebUI 保存目标服务器不生效的问题：启动和保存时自动修复目录/配置文件的属主、权限与标签，写配置改为写回原文件 inode，保存后校验写回并在失败时提示原因。1.4.10 进一步改为通过 `sh` 读取并执行 `set_server.sh`（不依赖脚本可执行位），并在开机时补 `chmod 755`，修复 WebUI 报 `set_server.sh: can't execute: Permission denied` 的问题。
 - 虚拟屏长动画卡顿与触摸注入（App 与插件两端需同步更新）。
 - 文件发送在通道切换/短暂断线时自动等待重连并续传。
 - 测试夹具与 `test-harness.mjs` 相对路径（可直接从仓库根或 `plugin/` 运行）。
@@ -95,7 +95,7 @@ APK Signature Scheme v2 重新签名（versionName `2.0.0` / versionCode `121721
 1. 升级电脑端插件 `dsh-go-phone` 并重启 DSH；在 profile 中放行
    `exact /dsh-go/phone/download`。
 2. 从 `dsh-go-channel.zip` 解压并安装 `DSH-Go-2.0.0-phonebridge.apk`（如签名不一致需先卸载旧版，会清数据）。
-3. 需要 root 常驻通道：从 `ksu-channel.zip` 解压出 `dsh-go-ksu-1.4.9.zip` 并刷入，填写 `/data/adb/dsh-phone/config.json`
+3. 需要 root 常驻通道：从 `ksu-channel.zip` 解压出 `dsh-go-ksu-1.4.10.zip` 并刷入，填写 `/data/adb/dsh-phone/config.json`
    后重启或 `killall dsh-bridge`。
 4. 需要虚拟屏熄屏保活：安装 `dsh-go-channel.zip` 内的 `dsh-stage-release.apk`（或直接使用 KSU zip 内置的 release 版），
    在 LSPosed 中启用并勾选系统框架（KSU 模块自愈会自动完成）。

@@ -1,7 +1,7 @@
-# dsh-go-ksu 模块源码快照（1.4.9）
+# dsh-go-ksu 模块源码快照（1.4.10）
 
 本目录是手机桥 KSU 独立通道模块的源码，对应 GitHub Releases 中的
-`dsh-go-ksu-1.4.9.zip`（sha256 `53fd2da97e55dec36526fd3f17006ffad8cfdb3bcec6ee9b052b0bfd3e208174`）。
+`dsh-go-ksu-1.4.10.zip`（sha256 `5ca5eb76ef11f02ab2fed02a5255437929d8341ffd5276e87ef3926d52f3c596`）。
 虚拟屏 helper 与 LSPosed 保活模块位于同级目录 `../lsp-module/`（旧布局 `stage/` 仍兼容）。
 
 ## 主要功能
@@ -18,7 +18,7 @@
 
 ```bash
 cd ksu-module
-VERSION=1.4.9 ./build.sh release   # 先构建 ../lsp-module 生成 dist/dsh-stage-release.apk
+VERSION=1.4.10 ./build.sh release   # 先构建 ../lsp-module 生成 dist/dsh-stage-release.apk
 ```
 
 前置：Go 工具链、Android NDK（`ANDROID_NDK_ROOT`），以及已构建好的
@@ -34,4 +34,4 @@ VERSION=1.4.9 ./build.sh release   # 先构建 ../lsp-module 生成 dist/dsh-sta
 - App 端：对应 `DSH-Go-2.0.0-phonebridge.apk`（versionCode 12172115+），
   App 通道也实现了文件下载与 TCP/UDP 隧道，不需要 root。
 - 完整安装包与配置示例见模块 zip 内的 `config.example.json`、`module.prop` 和
-  `service.sh`；安装后模块版本显示为 `1.4.9`。
+  `service.sh`；安装后模块版本显示为 `1.4.10`。

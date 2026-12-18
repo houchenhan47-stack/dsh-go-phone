@@ -113,7 +113,7 @@ config_heal
 (adb_keys_watch) &
 
 chmod 755 "$MODDIR/system/bin/dsh-watchdog" "$MODDIR/system/bin/dsh-bridge" 2>/dev/null
-chmod 755 "$MODDIR/tools/lsql" 2>/dev/null
+chmod 755 "$MODDIR/tools/lsql" "$MODDIR/tools/set_server.sh" 2>/dev/null
 chmod 644 "$MODDIR/screen-helper/classes.dex" "$MODDIR/dsh-stage.apk" 2>/dev/null
 
 # The virtual display now gets its own power group (LSPosed module dsh-stage),

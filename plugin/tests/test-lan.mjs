@@ -129,7 +129,7 @@ for (const item of r.body?.lan?.addresses ?? []) {
   ws.on('open', () => {
     ws.send(JSON.stringify({
       type: 'hello',
-      device: { id: 'lan-d1', name: 'LAN-PHONE', model: 'LAN-PHONE', android: '16', appVersion: 'ksu-1.4.9', suInstalled: true },
+      device: { id: 'lan-d1', name: 'LAN-PHONE', model: 'LAN-PHONE', android: '16', appVersion: 'ksu-1.4.10', suInstalled: true },
       link: { tier: 'root', preference: 'ksu', channel: 'ksu', virtualScreen: true, capabilities: ['exec', 'screen'], backend: 'ksu', endpoint: 'ws://10.255.255.1:' + lanPort + '/dsh-go/phone' },
     }))
   })

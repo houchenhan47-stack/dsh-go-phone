@@ -286,7 +286,8 @@ $('save').addEventListener('click', async () => {
   if (!ep) { toast('请填写目标服务器地址'); return; }
   if (!/^wss?:\/\//i.test(ep)) { toast('地址要以 ws:// 或 wss:// 开头'); return; }
   const q = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
-  const cmd = MODULE_DIR + '/tools/set_server.sh ' + q(ep) + ' ' + q(tk);
+  // 通过 sh 读取脚本执行，不依赖 set_server.sh 的可执行位，也不会被 noexec/SELinux exec 拦截
+  const cmd = 'sh ' + MODULE_DIR + '/tools/set_server.sh ' + q(ep) + ' ' + q(tk);
   const r = await runResult(cmd);
   if (r.errno !== 0) {
     const why = (r.err || r.out || '').trim().split('\n').filter(Boolean).pop() || ('exit ' + r.errno);

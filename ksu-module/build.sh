@@ -98,7 +98,7 @@ else
 fi
 cp "$ROOT/module/tools/set_server.sh" "$STAGE/tools/set_server.sh"
 
-chmod 755 "$STAGE/service.sh" "$STAGE/uninstall.sh" "$STAGE/system/bin/dsh-watchdog" "$STAGE/system/bin/dsh-bridge"
+chmod 755 "$STAGE/service.sh" "$STAGE/uninstall.sh" "$STAGE/system/bin/dsh-watchdog" "$STAGE/system/bin/dsh-bridge" "$STAGE/tools/set_server.sh"
 [ -f "$STAGE/tools/lsql" ] && chmod 755 "$STAGE/tools/lsql"
 chmod 644 "$STAGE/module.prop" "$STAGE/config.example.json"
 for f in "$STAGE/screen-helper/classes.dex" "$STAGE/dsh-stage.apk"; do [ -f "$f" ] && chmod 644 "$f"; done
