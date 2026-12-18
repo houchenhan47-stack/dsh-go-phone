@@ -169,8 +169,17 @@ function applyInner(ctx, config = {}) {
       return p[0] === 10 || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168)
     }
     const rank = (name) => /^(wl|wlan|wlp)/i.test(name) ? 0 : /^(en|eth|end)/i.test(name) ? 1 : 2
+    // Linux 容器/虚拟机常以 veth 对（名字任意）接入宿主网络；其 iflink 指向另一个
+    // 命名空间里的网卡（ifindex != iflink），局域网里的手机无法访问，不能当成候选地址。
+    const isVethPeer = (name) => {
+      try {
+        const ifindex = Number(readFileSync('/sys/class/net/' + name + '/ifindex', 'utf8').trim())
+        const iflink = Number(readFileSync('/sys/class/net/' + name + '/iflink', 'utf8').trim())
+        return Number.isInteger(ifindex) && Number.isInteger(iflink) && ifindex !== iflink
+      } catch { return false }
+    }
     for (const [name, entries] of Object.entries(ifaces)) {
-      if (LAN_IFACE_SKIP.test(name)) continue
+      if (LAN_IFACE_SKIP.test(name) || isVethPeer(name)) continue
       for (const entry of entries ?? []) {
         if (!entry || entry.internal) continue
         if (entry.family !== 'IPv4' && entry.family !== 4) continue

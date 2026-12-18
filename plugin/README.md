@@ -153,7 +153,8 @@ root / Shizuku / ADB；虚拟屏打开期间任务不会占用同一通道。关
   `/dsh-go/phone/download` 三条路径，其余路径一律 404；代理会改写 Host/Origin/Referer
   以通过 DSH Web 的 Host 校验，不需要改 DSH 监听地址、`trustedHosts` 或重启 DSH。
 - 开关打开后，卡片里会列出本机所有可用的局域网 IPv4（Wi-Fi / 有线优先，自动跳过
-  `lo`、`virbr*`、`docker*`、`tun*`、`wg*`、`clash*` 等虚拟网卡），每行一个
+  `lo`、`virbr*`、`docker*`、`veth*`、`tun*`、`wg*`、`clash*` 等虚拟网卡，以及 Linux
+  上 `ifindex != iflink` 的 veth 对等网卡——例如容器/虚拟机桥接出来的 `10.177.0.1/30`），每行一个
   `ws://<局域网 IP>:<端口>/dsh-go/phone`，点「复制」直接填到手机端自定义 WS 地址；
   配对码仍通过 `?token=` 附加，与原来一致。
 - 开关状态、端口与上游端口会写入 `~/.dsh/dsh-go-phone.json`
