@@ -143,32 +143,34 @@ stage_heal() {
   done
   sleep 5
 
-  # 1) package present and readable by LSPosed
-  if ! pm path "$STAGE_PKG" >/dev/null 2>&1; then
-    if [ -f "$APK" ]; then
-      echo "$(date) installing $STAGE_PKG" >>"$LOG"
-      pm install -r -d "$APK" >>"$LOG" 2>&1
-      sleep 2
-    else
-      echo "$(date) $APK missing" >>"$LOG"
-    fi
-  fi
-  APKPATH=$(pm path "$STAGE_PKG" 2>/dev/null | sed -n 's/^package://p' | head -1)
-
-  # 2) enable + scope rows (LSPosed 2.2.x schema)
+  # 0) 没装 LSPosed 就不装/不启用，避免多出一个无用的普通 APK
   j=0
   while [ ! -f "$DB" ] && [ "$j" -lt 90 ]; do
     sleep 2
     j=$((j + 1))
   done
-  [ -x "$LSQL" ] || { echo "$(date) lsql missing" >>"$LOG"; return; }
-  [ -f "$DB" ] || { echo "$(date) lsposed db missing" >>"$LOG"; return; }
+  [ -f "$DB" ] || { echo "$(date) lsposed db missing; skip" >>"$LOG"; return; }
 
+  # 1) 确保模块 APK 已安装。部分 ROM 的 `pm path` 在包不存在时也返回 0，
+  #    所以必须看输出是否为空，不能看退出码。
+  APKPATH=$(pm path "$STAGE_PKG" 2>/dev/null | sed -n 's/^package://p' | head -1)
+  if [ -z "$APKPATH" ] && [ -f "$APK" ]; then
+    echo "$(date) installing $STAGE_PKG" >>"$LOG"
+    pm install -r -d "$APK" >>"$LOG" 2>&1
+    sleep 2
+    APKPATH=$(pm path "$STAGE_PKG" 2>/dev/null | sed -n 's/^package://p' | head -1)
+  fi
+  if [ -z "$APKPATH" ]; then
+    [ -f "$APK" ] || echo "$(date) $APK missing" >>"$LOG"
+    echo "$(date) stage apk install failed; skip" >>"$LOG"
+    return
+  fi
+
+  # 2) enable + scope rows (LSPosed 2.2.x schema)
+  [ -x "$LSQL" ] || { echo "$(date) lsql missing" >>"$LOG"; return; }
   k=0
   while [ "$k" -lt 10 ]; do
-    if [ -n "$APKPATH" ]; then
-      "$LSQL" "$DB" "insert or replace into modules(module_pkg_name,apk_path) values('$STAGE_PKG','$APKPATH');" >>"$LOG" 2>&1
-    fi
+    "$LSQL" "$DB" "insert or replace into modules(module_pkg_name,apk_path) values('$STAGE_PKG','$APKPATH');" >>"$LOG" 2>&1
     "$LSQL" "$DB" "insert or replace into modules_state(module_pkg_name,user_id,enabled,scope_request_blocked) values('$STAGE_PKG',0,1,0);" >>"$LOG" 2>&1
     "$LSQL" "$DB" "insert or replace into scope(module_pkg_name,app_pkg_name,user_id) values('$STAGE_PKG','system',0);" >>"$LOG" 2>&1
     if "$LSQL" "$DB" "select enabled from modules_state where module_pkg_name='$STAGE_PKG' and user_id=0;" 2>/dev/null | grep -q '^1'; then

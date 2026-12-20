@@ -160,7 +160,7 @@ WS 地址（`ws://<host>/dsh-go/phone`，通过反向代理时用 `wss://`）。
 > KSU 通道与 App 通道完全独立：**只装 KSU 模块时无需安装 DSH Go App**，两条通道都装时
 > 也不需要在手机上做额外配置。
 
-从 Releases 下载 `ksu-channel.zip`，解压得到 `dsh-go-ksu-1.4.10.zip`，在 KernelSU / 兼容 root 管理器的模块页刷入并重启。
+从 Releases 下载 `ksu-channel.zip`，解压得到 `dsh-go-ksu-1.4.11.zip`，在 KernelSU / 兼容 root 管理器的模块页刷入并重启。
 首次启动生成 `/data/adb/dsh-phone/config.json`，填入 `endpoint` 与 `token` 后
 `killall dsh-bridge`（或使用模块 WebUI 的 `tools/set_server.sh`）。
 
@@ -192,7 +192,7 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
   补丁，再按 `app-mod/runtime-fix/` 补齐 runtime 资产，最后用 Flutter 构建。
   完整步骤见 [app-mod/README.md](app-mod/README.md) 与 [docs/BUILDING.md](docs/BUILDING.md)。
 - **LSPosed 模块**：`cd lsp-module && ./build.sh release`（JDK 17 + Android SDK platform-36 + build-tools 36.0.0；个人激进版可用 `./build.sh lite`）。
-- **KernelSU 模块**：先构建 `lsp-module`，再 `cd ksu-module && VERSION=1.4.10 bash build.sh release`
+- **KernelSU 模块**：先构建 `lsp-module`，再 `cd ksu-module && VERSION=1.4.11 bash build.sh release`
   （Go + Android NDK 28.2.13676358）。
 
 > App 的完整源码不存放在本仓库：本仓库只包含相对官方 `v2.0.0` 的补丁与修改文件。
@@ -239,7 +239,7 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 | 资产 | 大小 | SHA-256 |
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
-| `ksu-channel.zip` | 2,734,863 | `8f797e35d1b2e78d125a922c4d5cca99375d670d82cbd5e3023111237f44beef` |
+| `ksu-channel.zip` | 2,735,160 | `3cc97ea582cde4229398f52f140e8d52fbff02bb56595373774dfee240d1f73f` |
 | `dsh-go-phone-1.0.7.tgz` | 86,875 | `6ba079854e6b57180c958d515b812a2ff1b45d9f8888406dabb6f828d8401a5e` |
 
 压缩包内容：
@@ -248,8 +248,8 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
   `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`）+
   `dsh-stage-release.apk`（70,764 字节，SHA-256
   `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3`）。
-- `ksu-channel.zip`（KSU 通道）：`dsh-go-ksu-1.4.10.zip`（2,747,901 字节，SHA-256
-  `5ca5eb76ef11f02ab2fed02a5255437929d8341ffd5276e87ef3926d52f3c596`）；
+- `ksu-channel.zip`（KSU 通道）：`dsh-go-ksu-1.4.11.zip`（2,748,096 字节，SHA-256
+  `2eda9229c0ab78d2ae073fe6220e1b3ba7c97c721dd6910ee5dfbe73711d496d`）；
   KSU 模块内部已集成 release 变体 `dsh-stage.apk`（70,764 字节）。
 - `dsh-go-phone-1.0.7.tgz`：电脑端 DSH 插件安装包（当前 `plugin/` 的 `npm pack` 产物，含局域网 WS 开关）。
 
@@ -258,7 +258,7 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 APK 为同一 debug 证书重签的脱敏版（仅替换内嵌构建路径字符串），versionName/versionCode 与证书指纹不变，可覆盖安装手机上同版本。
 
 Release 标签：`v2.0.0-phonebridge`（App 2.0.0 / versionCode 12172115 / 插件 1.0.7 /
-KSU 1.4.10 / dsh-stage 1.0.10）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
+KSU 1.4.11 / dsh-stage 1.0.10）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
 和电脑端插件 `dsh-go-phone-1.0.7.tgz`（`lite` 激进版不发布）。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
 
 ## 已知限制

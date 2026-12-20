@@ -1,6 +1,6 @@
 id=dsh_phone
 name=手机桥（KSU 独立通道）
-version=1.4.10
-versionCode=1050
+version=1.4.11
+versionCode=1051
 author=dsh-go-mod
 description=仅 root 的独立手机桥：WS、命令执行、虚拟屏、TCP/UDP 隧道与真 adb，不依赖任何 App。开机自愈 adb key、adbd 与 adb over TCP；可选的「无弹窗 ADB」模式会关闭 adbd 的密钥验证。需要 KernelSU 或兼容的 root 管理器。

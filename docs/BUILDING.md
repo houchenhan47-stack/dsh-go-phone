@@ -86,8 +86,8 @@ cd lsp-module
 
 ```sh
 cd ksu-module
-VERSION=1.4.10 ./build.sh release
-# -> build/dsh-go-ksu-1.4.10.zip
+VERSION=1.4.11 ./build.sh release
+# -> build/dsh-go-ksu-1.4.11.zip
 ```
 
 - `build.sh` 默认读取同级 `../lsp-module/`（旧布局 `stage/` 也兼容）。
@@ -95,7 +95,7 @@ VERSION=1.4.10 ./build.sh release
 - 打包内容：`module/`（`module.prop`、`service.sh`、`post-fs-data.sh`、`uninstall.sh`、
   `webroot/`、`tools/set_server.sh`）、`system/bin/dsh-bridge`、`system/bin/dsh-watchdog`、
   `screen-helper/classes.dex`、`tools/lsql`、`dsh-stage.apk`、`config.example.json`。
-- 模块 `version=` 字段必须与 `VERSION` 一致（发布版本 1.4.10）。
+- 模块 `version=` 字段必须与 `VERSION` 一致（发布版本 1.4.11）。
 
 ## 5. 一次性打包发布物
 
@@ -105,7 +105,7 @@ App APK 不在本仓库构建产物中自动发布；KSU zip 与 LSPosed APK 分
 ```sh
 cd release-v2.0.0-phonebridge
 zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
-zip -6 -j 'ksu-channel.zip' dsh-go-ksu-1.4.10.zip
+zip -6 -j 'ksu-channel.zip' dsh-go-ksu-1.4.11.zip
 sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.7.tgz > SHA256SUMS
 ```
 
