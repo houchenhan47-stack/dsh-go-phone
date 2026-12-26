@@ -1,4 +1,4 @@
-55904a88ec0d8c18ed3a693854d567553668f9a044ae9a824515658e56509bbb  ./README.md
+e7e5445a245f4f273fa8795fedc224d359eb201abaa0300b445e15959905d400  ./README.md
 16caeaf66d57a0d1d2087fef6a97efa62de8da69afa5b908f40db35afc4342da  ./gradle-wrapper/gradle-wrapper.jar
 ec56c02543666d92d9ac5ae7fcc48f88ce4de0deb8b7f9b39928ca46f68c1b2b  ./gradle-wrapper/gradlew
 c13c6e91b9a517783976de213d46398c661ea9e17651376d7301e839eaedcc62  ./gradle-wrapper/gradlew.bat
@@ -73,8 +73,10 @@ bc991435a931d18ba452b2706a91be2687321a200a4b26ae1ba422da0a6ae73d  ./modified_fil
 5a3d0d628f907ee41dcb45ca802b1a357fd2d8114d53f1c9b47f8e588acb983b  ./modified_files/app/lib/ui/web/custom_web_link.dart
 72d94816dda6753afb365d2580f89fc1d7b966807fcf9d8f26a3839abdc7e516  ./modified_files/app/lib/ui/web/dsh_web_launcher.dart
 d2df6eb7f4b2021808ec971f1cfb0cf020275549a7f76bf348c5d21fd6fbeea2  ./modified_files/app/lib/ui/web/web_home.dart
-f92ebd0b0ec584a27c69545710e59d80defa63996b0a7bc447c1ba8f2928c06a  ./patches/dsh-go-2.3.3-phonebridge-full.patch
-18ded923b144970ca7cb28adf0c31979ba5ba6c0a643650a346e8cf3fe52830c  ./patches/dsh-go-2.3.3-phonebridge-patches.zip
+cff7a8678abc1f95d5563699df455489e8a95a1aad2d0e6cb1c9a1229f93aa0e  ./modified_files/app/pubspec.lock
+0dda7bca01298cba6913310495e9b9439402bd9ae2db60a462d8b7038da64489  ./modified_files/app/pubspec.yaml
+f7b598d8e50e76ba2713e1640767ebccb90497fbc598b2c2dc3849642497f370  ./patches/dsh-go-2.3.3-phonebridge-full.patch
+cf6bb168aa3fee670c78698faccbd2eee951a20ea51f5c34fe818783323c052b  ./patches/dsh-go-2.3.3-phonebridge-patches.zip
 648fb10a9f523be484a372acde1ec641eb2a5e46d8b36eec23c5b8ae3f2ca92b  ./patches/dsh-go-phone-plugin.patch
 99e03c60597b1f0914009bd900924f4c08d003e63b100c5102e61055b47ef74c  ./patches/legacy-1.9.1/dsh-go-1.9.1-phonebridge-full.patch
 6ec8f099235c8a6da7d0458aafa5e573e079b1a8535c70b78bba2025dfde336c  ./patches/legacy-1.9.1/per_file/app__android__app__build.gradle.kts.patch
@@ -238,6 +240,8 @@ e8b06c18f8725ce83debba6daf134b026be8c087186940a674becef2ac018cae  ./patches/per_
 5ab5652a9aecc110d1560d99de9b597df00fff5091bb09e5559fb6b4e18d2e18  ./patches/per_file/app__lib__ui__web__custom_web_link.dart.patch
 8dc862f08e693dd5efe18c7290a05b735ab33a4fb95ea3537b0666eda2e27ee8  ./patches/per_file/app__lib__ui__web__dsh_web_launcher.dart.patch
 36eabe001a9389b7de0a9845c260cdece0458d592692edbf36675ec6c6c971b2  ./patches/per_file/app__lib__ui__web__web_home.dart.patch
+e86f76dbe85ae8e9212a47fc1b69b03a3a93f3f07b78b5630485246db25ceb04  ./patches/per_file/app__pubspec.lock.patch
+0982be1556f042dd0a96d027a8cc3f5bedfe1d2c6775086e876a60e837172400  ./patches/per_file/app__pubspec.yaml.patch
 a6139c3cb8d2411a0bc6809acee3d1738d92cca21fdbe314dae29716921f139d  ./reference_1.6.1/app/android/app/src/main/AndroidManifest.xml
 ee1b0153774c40ab51d32c67fc747996c9f11c012055da7b1b1cb78baca039ff  ./reference_1.6.1/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/PhonePlugin.kt
 28d27343096d0564a25af261767be89b0c72f4bf60aa97d2187dd8092603a7b4  ./reference_1.6.1/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPreviewState.kt

@@ -55,12 +55,14 @@ flutter build apk --release --flavor arm64 --no-pub
 - 官方 APK 校验值见 `app-mod/runtime-fix/official-2.0.0.sha256`。
 - 必须用 `flutter build apk --release --flavor arm64 --no-pub`；直接调用 `gradlew`
   会导致 versionName 变成 `1.0`。
-- 成功产物的 versionCode 应为 `12261719`；若升级 Flutter 后 versionCode 变化，需更新
+- 成功产物的 versionCode 应为 `12270049`；若升级 Flutter 后 versionCode 变化，需更新
   README/Release 记录，并在 Release 校验更新后的 sha256。
 - 更详细移植步骤与文件清单见 [`app-mod/README.md`](../app-mod/README.md)。
+- **不要事后改字节做“脱敏”**：Flutter 会把 `-Dflutter.dart_plugin_registrant=<URI>`（路径在开发机 home 下）编进 `libapp.so`，引擎启动时按该 URI 找 Dart 插件注册库。若发布前对 `libapp.so` 做字符串字节替换，会改坏这个 URI，`shared_preferences` 等插件全部 `MissingPluginException`（表现为设置存不上、手机桥开关灰色/点了不生效）。正确做法是**在中性路径下构建**（复制源码到不含用户名的目录后再 `flutter build apk --release --flavor arm64 --no-pub`），产物本来就没有开发机路径。
+- `app/pubspec.yaml` 的 `dependency_overrides: shared_preferences_android: 2.5.4` 必须保留（官方 2.3.3 就是 2.5.4；2.5.5 的 native interop 实现与本 App 引擎不兼容，同样会 `MissingPluginException`）。
 
 > 也可以直接使用最新版修改版资源包的源码压缩包
-> `app-mod/dsh-go-mod-port-kit-source.zip`（271 文件，已脱敏并重建 MANIFEST）：
+> `app-mod/dsh-go-mod-port-kit-source.zip`（275 文件，已脱敏并重建 MANIFEST）：
 > `unzip app-mod/dsh-go-mod-port-kit-source.zip -d /path/to/kit` 后即可得到
 > `dsh-go-mod-port-kit/` 目录；完整版 full 包（含 `release/` 二进制）由该目录 +
 > Release 中的 APK / KSU zip 组成。

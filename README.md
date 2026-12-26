@@ -59,7 +59,7 @@ dsh-go-phone/
 │   ├── client/client.js # 网页控制台 UI
 │   └── tests/           # mock/协议回归测试（harness / 发送文件 / 隧道 / 局域网 WS 开关）
 ├── app-mod/             # DSH Go 2.3.3 修改版 App 的补丁与源码材料
-│   ├── modified_files/  # 71 个修改/新增的完整源文件
+│   ├── modified_files/  # 73 个修改/新增的完整源文件
 │   ├── patches/         # 完整补丁 + per-file 补丁（基线 v2.3.3）
 │   ├── reference_1.6.1/ # 最初的 1.6.1 参考实现
 │   ├── scripts/         # apply-port / build-apk / make-patches 等
@@ -73,9 +73,9 @@ dsh-go-phone/
 └── .github/workflows/   # 插件 CI（语法检查 + 协议回归）
 ```
 
-> `app-mod/dsh-go-mod-port-kit-source.zip`（20,086,486 字节，sha256
-> `a1f4e9a7ea63175723f3b730f1db33a36bcde4a9e213c201ea5c24c1ef572457`）是
-> **最新版 DSH Go 修改版资源包**的源码压缩包：与 `app-mod/` 内容同源，共 271 个文件，
+> `app-mod/dsh-go-mod-port-kit-source.zip`（20,147,115 字节，sha256
+> `eeb6e2c9c75841a7722cb8b8d4fccc009ce96b192f163e2002c0096ebc4e8053`）是
+> **最新版 DSH Go 修改版资源包**的源码压缩包：与 `app-mod/` 内容同源，共 275 个文件，
 > 含 `modified_files/`、`patches/`（含补丁 zip）、`reference_1.6.1/`、`scripts/`、
 > `runtime-fix/`、`gradle-wrapper/`、`ksu-module/` 与资源包 README/MANIFEST。
 > 包内已将开发机路径替换为占位符、作者字段匿名化为 `dsh-go-mod`，并重建了 `MANIFEST.sha256`。完整版资源包
@@ -127,7 +127,7 @@ dsh-go-phone/
 
 当前 `plugin/` 源码版本为 **1.0.7**（新增局域网 WS 一键开关）；可先在 `plugin/` 执行 `npm pack` 生成
 `dsh-go-phone-1.0.7.tgz` 后安装：`"dsh-go-phone": "file:/path/to/dsh-go-phone-1.0.7.tgz"`。
-GitHub Release `v2.3.3-phonebridge` 中的 `dsh-go-phone-1.0.7.tgz` 即为当前版本（含局域网开关）。
+GitHub Release `v2.3.3-phonebridge-r2` 中的 `dsh-go-phone-1.0.7.tgz` 即为当前版本（含局域网开关）。
 
 重启 DSH 后，侧边栏出现「手机桥」。首次启动会在 `~/.dsh/dsh-go-phone.json`（0600）
 生成随机配对码，侧边栏可查看/修改。
@@ -201,10 +201,10 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 ## 用修改版资源包适配最新官方 DSH Go
 
 `app-mod/` 与 `app-mod/dsh-go-mod-port-kit-source.zip`（最新版 **DSH Go 修改版资源包**源码快照，
-271 个文件，sha256 `a1f4e9a7ea63175723f3b730f1db33a36bcde4a9e213c201ea5c24c1ef572457`）就是给用户
+275 个文件，sha256 `eeb6e2c9c75841a7722cb8b8d4fccc009ce96b192f163e2002c0096ebc4e8053`）就是给用户
 **自己把本插件的 App 侧适配到官方 DSH Go 最新版**用的。资源包内含：
 
-- `modified_files/app/`：相对官方 `v2.3.3` 的 71 个修改/新增完整源文件（Kotlin + Dart + Gradle/Manifest）；
+- `modified_files/app/`：相对官方 `v2.3.3` 的 73 个修改/新增完整源文件（Kotlin + Dart + Gradle/Manifest）；
 - `patches/`：`dsh-go-2.3.3-phonebridge-full.patch` 全量补丁、`per_file/*.patch` 按文件拆分补丁、
   `legacy-2.0.0/`、`legacy-1.9.1/` 历史补丁归档；
 - `reference_1.6.1/`：最初从手机提取的 1.6.1 参考实现（功能与界面依据）；
@@ -238,14 +238,14 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 
 | 资产 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `dsh-go-channel.zip` | 286,097,764 | `69dea9338e1e39afa6c3bbb6abb76c3fd356022e630c69193460478b088ea3a9` |
+| `dsh-go-channel.zip` | 285,976,331 | `23d7b3f3f8704af7f3595ab6d417b2c44cb9966c2428c15f8e454e8546fbff8d` |
 | `ksu-channel.zip` | 2,748,466 | `23e92c17f729a139fa1d5ae41806f8cbc9a54e79e4cd8ef22913668e76695fb3` |
 | `dsh-go-phone-1.0.7.tgz` | 86,875 | `6ba079854e6b57180c958d515b812a2ff1b45d9f8888406dabb6f828d8401a5e` |
 
 压缩包内容：
 
-- `dsh-go-channel.zip`（App 通道）：`DSH-Go-2.3.3-phonebridge.apk`（286,619,395 字节，SHA-256
-  `7166105bda81aa60c5eec637868b638fbce683a2ebacfae6b10d2a3a318a058d`）+
+- `dsh-go-channel.zip`（App 通道）：`DSH-Go-2.3.3-phonebridge.apk`（288,329,424 字节，SHA-256
+  `ee36800e514589caea3c8c562029503b04b279e700016c91d5c268611136d401`）+
   `dsh-stage-release.apk`（70,764 字节，SHA-256
   `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3`）。
 - `ksu-channel.zip`（KSU 通道）：它就是 KernelSU 模块包本身（不再套一层，zip 根目录即 `module.prop`），
@@ -256,10 +256,10 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 
 > 注：GitHub Release 的资产**文件名**被平台限制为 ASCII（中文会被自动去掉，例如 `dsh-go通道.zip` 会变成 `dsh-go.zip`），所以上面是英文文件名；下载页（Release 说明）里已用中文链接标注每个包对应哪个通道。
 
-APK 为同一 debug 证书重签的脱敏版（仅替换内嵌构建路径字符串），versionName/versionCode 与证书指纹不变，可覆盖安装手机上同版本。
+APK 为在中性构建路径下直接编译、同一 debug 证书签名（无字节改写），可覆盖安装手机上同版本。
 
-Release 标签：`v2.3.3-phonebridge`（App 2.3.3 / versionCode 12261719 / 插件 1.0.7 /
-KSU 1.4.11 / dsh-stage 1.0.10）；`ksu-channel.zip` 已更新到 `v2.0.1-ksu`（KSU 1.4.12，可直接刷入）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
+Release 标签：`v2.3.3-phonebridge-r2`（App 2.3.3 / versionCode 12270049 / 插件 1.0.7 /
+KSU 1.4.12 / dsh-stage 1.0.10）；三个资产都在该 Release 里。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
 和电脑端插件 `dsh-go-phone-1.0.7.tgz`（`lite` 激进版不发布）。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
 
 ## 已知限制

@@ -8599,3 +8599,31 @@ index bc16a82e4..c1e97cdbc 100644
              ),
            ),
          ),
+diff --git a/app/pubspec.lock b/app/pubspec.lock
+index ba527fe92..831f923ba 100644
+--- a/app/pubspec.lock
++++ b/app/pubspec.lock
+@@ -969,7 +969,7 @@ packages:
+     source: hosted
+     version: "2.5.6"
+   shared_preferences_android:
+-    dependency: transitive
++    dependency: "direct overridden"
+     description:
+       name: shared_preferences_android
+       sha256: "33b38b07d9ac7d16aff0426c61418752fd3e7a8c7dc8be786c875d6ce673b002"
+diff --git a/app/pubspec.yaml b/app/pubspec.yaml
+index 06b735ca2..0a7c41160 100644
+--- a/app/pubspec.yaml
++++ b/app/pubspec.yaml
+@@ -266,3 +266,10 @@ flutter:
+   #
+   # For details regarding fonts from package dependencies,
+   # see https://flutter.dev/to/font-from-package
++
++# dsh-go-mod: 固定 shared_preferences_android 2.5.4（与官方 2.3.3 一致）。
++# 2.5.5 的原生端把旧的 MethodChannel 实现换成了 Pigeon/native interop，
++# 本 App 的引擎里 Dart 侧插件注册未生效时回退到 plugins.flutter.io/shared_preferences，
++# 在 2.5.5 上会抛 MissingPluginException，表现为设置保存不了、手机桥开关不生效。
++dependency_overrides:
++  shared_preferences_android: 2.5.4
