@@ -108,7 +108,7 @@ KSU zip 由同级 `../ksu-module/build.sh` 生成，第一个参数选 LSPosed �
 ```sh
 cd ksu-module
 ./build.sh release   # 默认；个人激进版可用 lite
-# -> build/dsh-go-ksu-1.4.11.zip（含 dsh-stage.apk、tools/lsql、新 service.sh）
+# -> build/dsh-go-ksu-1.4.12.zip（含 dsh-stage.apk、tools/lsql、新 service.sh）
 ```
 
 发布产物（GitHub Releases，不提交进 git）：
@@ -117,7 +117,7 @@ cd ksu-module
 | --- | --- |
 | `dsh-stage-lite.apk` | `c0c71916e1fd399e0eeca30a3b8cd1d048670c95c7730fb7f244f4aacaca99bd` |
 | `dsh-stage-release.apk` | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
-| `dsh-go-ksu-1.4.11.zip` | `2eda9229c0ab78d2ae073fe6220e1b3ba7c97c721dd6910ee5dfbe73711d496d` |
+| `dsh-go-ksu-1.4.12.zip`（发布名 `ksu-channel.zip`） | `23e92c17f729a139fa1d5ae41806f8cbc9a54e79e4cd8ef22913668e76695fb3` |
 
 ## 启用 / 排障（LSPosed 2.2.2，无管理器 UI 时）
 

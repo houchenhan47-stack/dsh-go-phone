@@ -127,8 +127,11 @@ export DSH_KSU_CONFIG="$CONFIG"
 export DSH_KSU_WATCHDOG_LOG="$DATA/watchdog.log"
 
 # ---- dsh-stage self-heal ------------------------------------------------
-# A reinstall of the module APK wipes the LSPosed enable/scope rows, and the
-# manager UI is not always reachable; repair both from here on every boot.
+# The module ships dsh-stage.apk (the LSPosed module that keeps the virtual
+# display alive). It is installed on every boot whenever the phone's copy is
+# missing or differs from the bundled one - this runs even when LSPosed is not
+# installed, so flashing the KSU module always installs the LSP module. When
+# LSPosed's DB exists the enable/scope rows are repaired too.
 stage_heal() {
   LOG="$DATA/stage-heal.log"
   STAGE_PKG=com.dshgo.stage
@@ -143,30 +146,61 @@ stage_heal() {
   done
   sleep 5
 
-  # 0) 没装 LSPosed 就不装/不启用，避免多出一个无用的普通 APK
+  # 1) 安装 dsh-stage.apk，不依赖 LSPosed 是否已装（普通 APK 先落地，LSPosed
+  #    装上后即可识别）。部分 ROM 的 `pm path` 在包不存在时也返回 0，所以
+  #    判断输出是否为空，不能看退出码。
+  if [ ! -f "$APK" ]; then
+    echo "$(date) $APK missing" >>"$LOG"
+    return
+  fi
+  apk_hash() {
+    if command -v sha256sum >/dev/null 2>&1; then
+      sha256sum "$1" 2>/dev/null | cut -d' ' -f1
+    else
+      echo "size:$(stat -c %s "$1" 2>/dev/null)"
+    fi
+  }
+  SRC_HASH=$(apk_hash "$APK")
+  APKPATH=$(pm path "$STAGE_PKG" 2>/dev/null | sed -n 's/^package://p' | head -1)
+  NEED_INSTALL=1
+  if [ -n "$APKPATH" ] && [ -f "$APKPATH" ]; then
+    DST_HASH=$(apk_hash "$APKPATH")
+    [ -n "$SRC_HASH" ] && [ "$SRC_HASH" = "$DST_HASH" ] && NEED_INSTALL=0
+  fi
+  if [ "$NEED_INSTALL" = "1" ]; then
+    n=0
+    while [ "$n" -lt 5 ]; do
+      echo "$(date) installing $STAGE_PKG (try $((n + 1)))" >>"$LOG"
+      pm install -r -d "$APK" >>"$LOG" 2>&1
+      sleep 2
+      APKPATH=$(pm path "$STAGE_PKG" 2>/dev/null | sed -n 's/^package://p' | head -1)
+      if [ -n "$APKPATH" ] && [ -f "$APKPATH" ] && [ "$(apk_hash "$APKPATH")" = "$SRC_HASH" ]; then
+        break
+      fi
+      n=$((n + 1))
+      sleep 5
+    done
+    if [ -n "$APKPATH" ] && [ "$(apk_hash "$APKPATH")" != "$SRC_HASH" ]; then
+      echo "$(date) stage apk hash still differs after install" >>"$LOG"
+    fi
+  fi
+  if [ -z "$APKPATH" ]; then
+    echo "$(date) stage apk install failed; skip" >>"$LOG"
+    return
+  fi
+
+  # 2) 没装 LSPosed（DB 不存在）就到此为止，APK 已装但不会被启用。
   j=0
   while [ ! -f "$DB" ] && [ "$j" -lt 90 ]; do
     sleep 2
     j=$((j + 1))
   done
-  [ -f "$DB" ] || { echo "$(date) lsposed db missing; skip" >>"$LOG"; return; }
-
-  # 1) 确保模块 APK 已安装。部分 ROM 的 `pm path` 在包不存在时也返回 0，
-  #    所以必须看输出是否为空，不能看退出码。
-  APKPATH=$(pm path "$STAGE_PKG" 2>/dev/null | sed -n 's/^package://p' | head -1)
-  if [ -z "$APKPATH" ] && [ -f "$APK" ]; then
-    echo "$(date) installing $STAGE_PKG" >>"$LOG"
-    pm install -r -d "$APK" >>"$LOG" 2>&1
-    sleep 2
-    APKPATH=$(pm path "$STAGE_PKG" 2>/dev/null | sed -n 's/^package://p' | head -1)
-  fi
-  if [ -z "$APKPATH" ]; then
-    [ -f "$APK" ] || echo "$(date) $APK missing" >>"$LOG"
-    echo "$(date) stage apk install failed; skip" >>"$LOG"
+  if [ ! -f "$DB" ]; then
+    echo "$(date) lsposed db missing; apk installed at $APKPATH" >>"$LOG"
     return
   fi
 
-  # 2) enable + scope rows (LSPosed 2.2.x schema)
+  # 3) enable + scope rows (LSPosed 2.2.x schema)
   [ -x "$LSQL" ] || { echo "$(date) lsql missing" >>"$LOG"; return; }
   k=0
   while [ "$k" -lt 10 ]; do

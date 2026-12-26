@@ -8,7 +8,7 @@
 | 路径 | 内容 |
 | --- | --- |
 | `plugin/` | 电脑端插件 `dsh-go-phone` 源码（`v2.0.0-phonebridge` 为 1.0.7，含局域网 WS 一键开关。`lib/index.js`、`lib/adb-wire.js`、`client/client.js`、`tests/`；tgz 由 `npm pack` 生成，属 Release 资产不进 git） |
-| `ksu-module/` | KernelSU 模块 `dsh_phone` 1.4.11 源码（Go bridge + watchdog + module 脚本 + helper dex） |
+| `ksu-module/` | KernelSU 模块 `dsh_phone` 1.4.12 源码（Go bridge + watchdog + module 脚本 + helper dex） |
 | `lsp-module/` | LSPosed 模块 `dsh-stage` 1.0.10 源码（lite / release 两个变体） |
 | `app-mod/` | DSH Go 2.0.0 修改版补丁与源码材料（45 个修改文件、全量/per-file 补丁、1.6.1 参考、脚本、runtime-fix） |
 | `app-mod/dsh-go-mod-port-kit-source.zip` | 最新版修改版资源包源码快照压缩包（3,026,120 字节，205 文件，已脱敏并重建 MANIFEST） |
@@ -19,7 +19,7 @@
 > 完整版资源包 `dsh-go-mod-port-kit-full.zip`（约 284MB，另含 `release/` 中的 APK 与
 > KSU zip）超过 GitHub 单文件 100MB 硬限制，**不能直接提交进 git**。源码压缩包
 > `app-mod/dsh-go-mod-port-kit-source.zip` 已在仓库中；需要完整版时，把 `dsh-go-channel.zip`
-> 内的 `DSH-Go-2.0.0-phonebridge.apk` 与 `ksu-channel.zip` 内的 `dsh-go-ksu-1.4.11.zip`
+> 内的 `DSH-Go-2.0.0-phonebridge.apk` 与 `ksu-channel.zip`（`dsh_phone` 1.4.12 模块包本身）
 > 放进解压后的 `release/` 目录再重新 zip 即可，与 `dsh-go-mod-port-kit-full.zip` 内容一致。
 
 ## 2. 推送仓库
@@ -29,7 +29,7 @@ cd dsh-go-phone
 git init -b main
 git add .
 git status                       # 确认没有 apk/jks/keystore/build/dist 目录；仅资源包源码 zip 属于预期
-git commit -m "feat: DSH Go phone bridge suite (plugin 1.0.7, app-mod v2.0.0, ksu 1.4.11, lsp 1.0.10)"
+git commit -m "feat: DSH Go phone bridge suite (plugin 1.0.7, app-mod v2.0.0, ksu 1.4.12, lsp 1.0.10)"
 git remote add origin https://github.com/houchenhan47-stack/dsh-go-phone.git
 git push -u origin main
 ```
@@ -43,8 +43,7 @@ Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级）
 - `dsh-go-channel.zip` — 281,643,680 字节。App 通道包，内含：
   - `DSH-Go-2.0.0-phonebridge.apk` — 283,643,934 字节（2.0.0 / versionCode 12172115；脱敏后用同一 debug 证书重签，可覆盖安装手机上同版本）
   - `dsh-stage-release.apk` — 70,764 字节（LSPosed 虚拟屏保活，保守/发布版）
-- `ksu-channel.zip` — 2,735,160 字节。KSU 通道包，内含：
-  - `dsh-go-ksu-1.4.11.zip` — 2,748,096 字节（内部已集成 release 版 `dsh-stage.apk`）
+- `ksu-channel.zip` — 2,748,466 字节。KSU 通道包：就是 `dsh-go-ksu-1.4.12.zip` 模块包本身（zip 根目录即 `module.prop`，可直接刷入，不再嵌套），内含 release 版 `dsh-stage.apk`、`tools/lsql`
 - `dsh-go-phone-1.0.7.tgz` — 86,875 字节（电脑端插件 1.0.7，含局域网 WS 开关，由 `plugin/` `npm pack` 生成）
 - `SHA256SUMS` — 上述 3 个资产的校验值
 
@@ -53,7 +52,7 @@ Release 资产暂存在 `release-v2.0.0-phonebridge/`（与仓库目录同级）
 ```sh
 cd release-v2.0.0-phonebridge
 zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
-zip -6 -j 'ksu-channel.zip' dsh-go-ksu-1.4.11.zip
+cp 'dsh-go-ksu-1.4.12.zip' 'ksu-channel.zip'   # 不套层：KSU 通道包 = 模块包
 sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.7.tgz > SHA256SUMS
 ```
 
@@ -81,7 +80,7 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 | 文件 | 大小（字节） | SHA-256 |
 | --- | --- | --- |
 | `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
-| `ksu-channel.zip` | 2,735,160 | `3cc97ea582cde4229398f52f140e8d52fbff02bb56595373774dfee240d1f73f` |
+| `ksu-channel.zip` | 2,748,466 | `23e92c17f729a139fa1d5ae41806f8cbc9a54e79e4cd8ef22913668e76695fb3` |
 | `dsh-go-phone-1.0.7.tgz` | 86,875 | `6ba079854e6b57180c958d515b812a2ff1b45d9f8888406dabb6f828d8401a5e` |
 
 压缩包内文件期望值：
@@ -90,7 +89,7 @@ cd release-v2.0.0-phonebridge && sha256sum -c SHA256SUMS && cd ..
 | --- | --- | --- |
 | `DSH-Go-2.0.0-phonebridge.apk` | 283,643,934 | `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8` |
 | `dsh-stage-release.apk` | 70,764 | `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3` |
-| `dsh-go-ksu-1.4.11.zip` | 2,748,096 | `2eda9229c0ab78d2ae073fe6220e1b3ba7c97c721dd6910ee5dfbe73711d496d` |
+| `ksu-channel.zip` 内的 `module.prop`（version 1.4.12 / versionCode 1052） | — | 与 `ksu-channel.zip` 相同：`23e92c17f729a139fa1d5ae41806f8cbc9a54e79e4cd8ef22913668e76695fb3` |
 | `app-mod/dsh-go-mod-port-kit-source.zip` | — | `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b` |
 
 有变动时先更新 `README.md`、`RELEASE_NOTES.md` 与本文件的哈希，再重新生成 `MANIFEST.sha256`

@@ -186,7 +186,7 @@ root / Shizuku / ADB；虚拟屏打开期间任务不会占用同一通道。关
 
 ## KernelSU 独立通道
 
-配套的 `dsh-go-ksu-1.4.11.zip`（源码见本仓库 `../ksu-module/`）是 Android 端的 root 常驻模块，
+配套的 `ksu-channel.zip`（即 `dsh-go-ksu-1.4.12.zip`，源码见本仓库 `../ksu-module/`）是 Android 端的 root 常驻模块，
 适合“DSH Go 完全关闭也要能连手机”的场景：
 
 1. 在 KernelSU / 兼容 root 管理器的「模块」页刷入 zip，重启手机。
