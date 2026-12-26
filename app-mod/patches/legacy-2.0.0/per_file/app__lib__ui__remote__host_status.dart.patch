@@ -1,0 +1,19 @@
+diff --git a/app/lib/ui/remote/host_status.dart b/app/lib/ui/remote/host_status.dart
+index 5c1e77204..9ce6ebd20 100644
+--- a/app/lib/ui/remote/host_status.dart
++++ b/app/lib/ui/remote/host_status.dart
+@@ -50,6 +50,7 @@ HostStatusView watchHostStatus(WidgetRef ref, HostRef host, {bool showRelayPath
+ IconData hostKindIcon(HostKind kind) => switch (kind) {
+   HostKind.local => AppIcons.thisPhone,
+   HostKind.ssh => AppIcons.sshHost,
++  HostKind.web => AppIcons.webApp,
+   HostKind.relay => AppIcons.computer,
+ };
+ 
+@@ -57,5 +58,6 @@ IconData hostKindIcon(HostKind kind) => switch (kind) {
+ int hostKindTint(HostKind kind) => switch (kind) {
+   HostKind.local => 0,
+   HostKind.ssh => 6,
++  HostKind.web => 2,
+   HostKind.relay => 1,
+ };

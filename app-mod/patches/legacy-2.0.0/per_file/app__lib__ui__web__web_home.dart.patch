@@ -1,0 +1,70 @@
+diff --git a/app/lib/ui/web/web_home.dart b/app/lib/ui/web/web_home.dart
+index bc16a82e4..c1e97cdbc 100644
+--- a/app/lib/ui/web/web_home.dart
++++ b/app/lib/ui/web/web_home.dart
+@@ -49,6 +49,7 @@ import '../pets/pet_settings_page.dart';
+ import '../remote/remote_web/remote_web_page.dart';
+ import '../shell/page_frame.dart';
+ import '../theme/app_icons.dart';
++import 'custom_web_link.dart';
+ import 'dsh_web_launcher.dart';
+ import 'local_web_screen.dart';
+ import 'web_handle.dart';
+@@ -209,6 +210,20 @@ class _WebHomeState extends ConsumerState<WebHome> {
+         session: session,
+         leading: _handle(44),
+       ),
++      WebUrlDshWeb(:final url) => WebViewPage(
++        key: ValueKey((link, url, phoneLayout)),
++        url: url,
++        title: context.l10n.webTitle,
++        subtitle: url.host,
++        allowOpenExternal: true,
++        reloadAfterBackground: const Duration(seconds: 60),
++        dshWeb: true,
++        phoneLayout: phoneLayout,
++        leading: _handle,
++        root: true,
++        link: link,
++        onSession: onSession,
++      ),
+       NoDshWeb(:final reason) => _NoWeb(reason: reason, handle: _handle),
+     };
+     return ChatAlertHost(
+@@ -263,14 +278,15 @@ class _PetHostState extends ConsumerState<_PetHost> {
+ /// The active host has no web page the app can reach right now (not yet
+ /// connected, a DSH Remote host without DSH Web, HarmonyOS over DSH Remote):
+ /// say so, with the handle's ways out at hand.
+-class _NoWeb extends StatelessWidget {
++class _NoWeb extends ConsumerWidget {
+   const _NoWeb({required this.reason, required this.handle});
+ 
+   final String reason;
+   final Widget Function(double size) handle;
+ 
+   @override
+-  Widget build(BuildContext context) {
++  Widget build(BuildContext context, WidgetRef ref) {
++    final saved = ref.watch(settingsProvider.select((s) => s.customWebUrl));
+     return AppPage(
+       title: context.l10n.commonWeb,
+       showLargeTitle: false,
+@@ -281,7 +297,17 @@ class _NoWeb extends StatelessWidget {
+           child: Padding(
+             padding: const EdgeInsets.only(bottom: 80),
+             child: Center(
+-              child: EmptyView(icon: AppIcons.webApp, title: context.l10n.webHostUnavailable, message: reason),
++              child: Column(
++                mainAxisSize: MainAxisSize.min,
++                children: [
++                  EmptyView(icon: AppIcons.webApp, title: context.l10n.webHostUnavailable, message: reason),
++                  const SizedBox(height: 16),
++                  FilledButton.tonal(
++                    onPressed: () => unawaited(openCustomWebLink(context, ref)),
++                    child: Text(saved.isEmpty ? context.l10n.webCustomLinkTitle : context.l10n.webCustomLinkOpen),
++                  ),
++                ],
++              ),
+             ),
+           ),
+         ),

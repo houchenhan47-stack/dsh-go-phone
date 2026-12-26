@@ -1,8 +1,8 @@
 diff --git a/app/lib/l10n/gen/app_localizations_en.dart b/app/lib/l10n/gen/app_localizations_en.dart
-index 0c7994bd9..930c16458 100644
+index 8eba446ba..eb49ff1b1 100644
 --- a/app/lib/l10n/gen/app_localizations_en.dart
 +++ b/app/lib/l10n/gen/app_localizations_en.dart
-@@ -19443,6 +19443,152 @@ class L10nEn extends L10n {
+@@ -22510,6 +22510,152 @@ class L10nEn extends L10n {
    String get phonePrivilegedRootRiskBody =>
        'Magisk, KernelSU, or APatch will prompt you. Once allowed, DSH Go runs its background service as root.\n\nIt auto-renews after a disconnect or restart only if “Keep root channel” is on.';
  
@@ -155,7 +155,21 @@ index 0c7994bd9..930c16458 100644
    @override
    String phoneKeepTitle(String mode) {
      String _temp0 = intl.Intl.selectLogic(mode, {
-@@ -29052,6 +29198,11 @@ class L10nEn extends L10n {
+@@ -27849,6 +27995,13 @@ class L10nEn extends L10n {
+   @override
+   String get remoteWebUnavailable => 'Temporarily unable to open. Please try again later.';
+ 
++  @override
++  String get remoteCustomWebTitle => 'Custom web UI address';
++
++  @override
++  String get remoteCustomWebHint =>
++      'Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts.';
++
+   @override
+   String get riskDontShowAgain => 'Don’t show again';
+ 
+@@ -32758,6 +32911,11 @@ class L10nEn extends L10n {
    @override
    String get statePasteFailed => 'Couldn’t read clipboard. Retry or type it in.';
  
@@ -167,7 +181,7 @@ index 0c7994bd9..930c16458 100644
    @override
    String get systemActionsTitle => 'System actions';
  
-@@ -36509,6 +36660,47 @@ class L10nEn extends L10n {
+@@ -40225,6 +40383,37 @@ class L10nEn extends L10n {
    @override
    String get webTargetTabMissing => 'Couldn’t find this tab. Its plugin may be off.';
  
@@ -191,9 +205,6 @@ index 0c7994bd9..930c16458 100644
 +  String get webCustomLinkInvalid => 'Not a web address: it must start with http:// or https://';
 +
 +  @override
-+  String get webCustomLinkKeywords => 'url,link,web,address,custom';
-+
-+  @override
 +  String get webHostNoToken => 'The address carries no token: append ?token=… to the link';
 +
 +  @override
@@ -204,13 +215,6 @@ index 0c7994bd9..930c16458 100644
 +
 +  @override
 +  String get webHostConnect => 'Save and connect';
-+
-+  @override
-+  String get remoteCustomWebTitle => 'Custom web UI address';
-+
-+  @override
-+  String get remoteCustomWebHint =>
-+      'Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts.';
 +
    @override
    String get workshopTitle => 'Workshop';

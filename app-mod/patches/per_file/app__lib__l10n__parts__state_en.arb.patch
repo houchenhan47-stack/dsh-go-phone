@@ -1,13 +1,12 @@
 diff --git a/app/lib/l10n/parts/state_en.arb b/app/lib/l10n/parts/state_en.arb
-index ab8864dc0..fa6af93a7 100644
+index d559aea47..fae22e582 100644
 --- a/app/lib/l10n/parts/state_en.arb
 +++ b/app/lib/l10n/parts/state_en.arb
-@@ -389,5 +389,7 @@
+@@ -389,5 +389,6 @@
    "statePasteEmpty": "No text on the clipboard to paste",
    "statePasteDenied": "Paste wasn’t allowed. Tap Paste again.",
    "statePasteBusy": "The paste prompt is still closing. Finish or cancel it, then retry.",
 -  "statePasteFailed": "Couldn’t read clipboard. Retry or type it in."
 +  "statePasteFailed": "Couldn’t read clipboard. Retry or type it in.",
-+  "stateHostWebLabel": "{name} · Web",
-+  "@stateHostWebLabel": {"placeholders": {"name": {"type": "String"}}}
++  "stateHostWebLabel": "{name} · Web"
  }

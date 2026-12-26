@@ -1,8 +1,8 @@
 diff --git a/app/lib/l10n/app_zh.arb b/app/lib/l10n/app_zh.arb
-index edd9ef146..1065d5f5f 100644
+index 4e1f7f6ae..4f677593d 100644
 --- a/app/lib/l10n/app_zh.arb
 +++ b/app/lib/l10n/app_zh.arb
-@@ -10644,6 +10644,59 @@
+@@ -12871,6 +12871,59 @@
    "phonePrivilegedSuggested": "建议",
    "phonePrivilegedRootRiskTitle": "给 DSH Go root 权限？",
    "phonePrivilegedRootRiskBody": "Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。",
@@ -62,7 +62,16 @@ index edd9ef146..1065d5f5f 100644
    "phoneKeepTitle": "{mode, select, shizuku{保持 Shizuku 通道} sui{保持 Sui 通道} root{保持 root 通道} adb{保持自连 ADB 通道} other{保持这个通道}}",
    "@phoneKeepTitle": {
      "placeholders": {
-@@ -16603,6 +16656,14 @@
+@@ -16388,6 +16441,8 @@
+   "remoteWebPlatformUnavailable": "当前平台暂不支持此网页入口。请使用原生远程界面。",
+   "remoteWebTryAgain": "暂时无法打开网页，请检查主机连接后重试。",
+   "remoteWebUnavailable": "暂时无法打开，请稍后重试",
++  "remoteCustomWebTitle": "自定义 Web UI 地址",
++  "remoteCustomWebHint": "填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。",
+   "riskDontShowAgain": "不再提示",
+   "riskAskAi": "不确定？问 AI",
+   "riskConfirmAlwaysAction": "始终免确认",
+@@ -19138,6 +19193,14 @@
    "statePasteDenied": "未获粘贴权限，请再点一次「粘贴」",
    "statePasteBusy": "粘贴弹窗还没关好，请先完成或取消再试",
    "statePasteFailed": "读不到剪贴板，请重试或手动输入",
@@ -77,7 +86,7 @@ index edd9ef146..1065d5f5f 100644
    "systemActionsTitle": "系统操作",
    "systemActionsSubtitle": "让 AI 帮你打开应用和系统页面，随时可以关",
    "systemActionsReady": "已开启",
-@@ -21876,6 +21937,19 @@
+@@ -24414,6 +24477,16 @@
      }
    },
    "webTargetTabMissing": "没找到这个标签页，可能它的插件没开",
@@ -87,13 +96,10 @@ index edd9ef146..1065d5f5f 100644
 +  "webCustomLinkDialogHint": "粘贴 DSH 网页版地址，可带 ?token=…。地址只保存在本机。",
 +  "webCustomLinkOpen": "打开",
 +  "webCustomLinkInvalid": "地址无效，需要以 http:// 或 https:// 开头",
-+  "webCustomLinkKeywords": "网址,链接,网页,地址,url,自定义",
 +  "webHostNoToken": "地址里没有 token：请在链接末尾加上 ?token=…",
 +  "webHostSwitcher": "网页主机",
 +  "webHostSwitcherHint": "直接连接你填写的 DSH 网页版地址",
 +  "webHostConnect": "保存并连接",
-+  "remoteCustomWebTitle": "自定义 Web UI 地址",
-+  "remoteCustomWebHint": "填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。",
    "workshopTitle": "创意工坊",
    "workshopSubtitle": "大家做的主题、宠物和伙伴，挑喜欢的装上",
    "workshopEntrySubtitle": "找别人做的宠物和伙伴",

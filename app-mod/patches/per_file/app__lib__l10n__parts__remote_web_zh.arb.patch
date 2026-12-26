@@ -1,0 +1,13 @@
+diff --git a/app/lib/l10n/parts/remote_web_zh.arb b/app/lib/l10n/parts/remote_web_zh.arb
+index 154eb246a..c3e05a985 100644
+--- a/app/lib/l10n/parts/remote_web_zh.arb
++++ b/app/lib/l10n/parts/remote_web_zh.arb
+@@ -12,5 +12,7 @@
+   "remoteWebSessionExpired": "网页连接已过期，请重试。",
+   "remoteWebPlatformUnavailable": "当前平台暂不支持此网页入口。请使用原生远程界面。",
+   "remoteWebTryAgain": "暂时无法打开网页，请检查主机连接后重试。",
+-  "remoteWebUnavailable": "暂时无法打开，请稍后重试"
++  "remoteWebUnavailable": "暂时无法打开，请稍后重试",
++  "remoteCustomWebTitle": "自定义 Web UI 地址",
++  "remoteCustomWebHint": "填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。"
+ }

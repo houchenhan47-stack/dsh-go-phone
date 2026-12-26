@@ -1,5 +1,5 @@
 diff --git a/app/android/gradle.properties b/app/android/gradle.properties
-index 4fbca9ee7..7f21cc839 100644
+index b9feac86b..7f21cc839 100644
 --- a/app/android/gradle.properties
 +++ b/app/android/gradle.properties
 @@ -1,12 +1,13 @@
@@ -13,7 +13,7 @@ index 4fbca9ee7..7f21cc839 100644
  android.newDsl=false
  # This builtInKotlin flag was added by the Flutter template
  android.builtInKotlin=false
--kotlin.daemon.jvmargs=-Xmx1g
+-kotlin.daemon.jvmargs=-Xmx1536m
 +kotlin.daemon.jvmargs=-Xmx1792m
 +org.gradle.workers.max=2
  # Flutter's plugin otherwise fills defaultConfig's abiFilters with every ABI it

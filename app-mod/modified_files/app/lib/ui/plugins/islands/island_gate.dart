@@ -44,7 +44,7 @@ bool islandHostAllowed(
   RouteGuard probed = RouteGuard.unknown,
   bool override = false,
 }) => switch (kind) {
-  HostKind.relay => false,
+  HostKind.relay || HostKind.computer => false,
   HostKind.ssh => true,
   HostKind.web => true,
   HostKind.local => override || (reported == true && probed == RouteGuard.present),
@@ -149,7 +149,7 @@ final islandHostUrlProvider = Provider.autoDispose.family<Uri?, HostRef>((ref, h
       final target = WebHostTarget.parse(ref.watch(settingsProvider.select((s) => s.customWebUrl)));
       if (target == null) return null;
       return islandLaunchUri(target.baseUri.toString(), target.token);
-    case HostKind.relay:
+    case HostKind.relay || HostKind.computer:
       return null;
   }
 });

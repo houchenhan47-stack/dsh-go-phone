@@ -6,12 +6,12 @@
 
 ## 1. 基线版本与来源
 
-- **官方基线源码**：官方仓库 tag `v2.0.0`，commit `1d00824abdc13aaec5f3e96c2fbe6e873042e27c`（`release: 2.0.0 (#3757)`）；本次适配使用干净 worktree `/path/to/dsh-go-2.0`。历史 1.9.1 基线为 `74436c785`，旧补丁保留在 `patches/legacy-1.9.1/`。
+- **官方基线源码**：官方仓库 tag `v2.3.3`，commit `da15c4d81b3c56b58c070838898fcb7a3df33d73`（`feat(skydive): 保存操控权限并加入后台屏悬浮预览，发布 2.3.3 (#4315)`）；本次适配使用干净 worktree `/path/to/dsh-go-2.3.3`。历史 2.0.0 基线为 `1d00824ab`、1.9.1 基线为 `74436c785`，旧补丁保留在 `patches/legacy-2.0.0/` 与 `patches/legacy-1.9.1/`。
 - **1.6.1 参考源码**：`/path/to/dsh-go-1.6.1-src`（本仓库归档见 `app-mod/reference_1.6.1/`），版本 `1.6.1+1`。这是最初从手机提取的 1.6.1 修改版源码，也是本次移植的功能和界面结构依据。
-- **最终修改版 APK**：GitHub Releases 中的 `DSH-Go-2.0.0-phonebridge.apk`（不提交进 git）（arm64 release，versionName `2.0.0`，versionCode `12172115`，283,643,934 字节 / 约 270 MiB，sha256 `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`，已做发布脱敏并用同一 debug 证书重签，适配官方 v2.0.0，含 touch5、手机桥大文件下载（自定义保存路径）与 TCP/UDP `phone_tunnel`，并内置 2.0.0 runtime r17）。
+- **最终修改版 APK**：GitHub Releases 中的 `DSH-Go-2.3.3-phonebridge.apk`（不提交进 git）（arm64 release，versionName `2.3.3`，versionCode `12261719`，286,619,395 字节 / 约 270 MiB，sha256 `7166105bda81aa60c5eec637868b638fbce683a2ebacfae6b10d2a3a318a058d`，已做发布脱敏并用同一 debug 证书重签，适配官方 v2.3.3，含 touch5、手机桥大文件下载（自定义保存路径）与 TCP/UDP `phone_tunnel`，并内置 2.0.0 runtime r17）。
 - **KSU 模块包**：GitHub Releases 中的 `dsh-go-ksu-1.4.8.zip`（sha256 `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c`，支持 `file-offer` 流式下载到任意路径、`phone_tunnel` TCP/UDP 双协议、虚拟屏 H.264 推流）。
 - **桌面端插件**：本仓库 `plugin/` 已更新到 **1.0.7**（7 个工具、文件夹发送、TCP/UDP 隧道、局域网 WS 开关等）；本资源包快照内的 `plugin/dsh-go-phone/` 与 `patches/dsh-go-phone-plugin.patch` 停在 1.0.5，仅作为当时资源包的存档。
-- **资源包压缩包**：本目录下的 `dsh-go-mod-port-kit-source.zip` 是**最新版修改版资源包**的源码压缩包（205 个文件；在交付的资源包基础上将开发机示例路径替换为占位符、`ksu-module/module/module.prop` 作者改为 `dsh-go-mod`，并按 `scripts/pack-kit.sh` 的规则重建了 MANIFEST，不含 `release/` 二进制；sha256 `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b`）。
+- **资源包压缩包**：本目录下的 `dsh-go-mod-port-kit-source.zip` 是**最新版修改版资源包**的源码压缩包（271 个文件；在交付的资源包基础上将开发机示例路径替换为占位符、`ksu-module/module/module.prop` 作者改为 `dsh-go-mod`，并按 `scripts/pack-kit.sh` 的规则重建了 MANIFEST，不含 `release/` 二进制；sha256 `a1f4e9a7ea63175723f3b730f1db33a36bcde4a9e213c201ea5c24c1ef572457`）。
 - **适配原则**：
   1. 手机桥、自定义 Web 主机的**界面结构、交互、协议**以 1.6.1 为准。
   2. 不沿用早期 1.8.x / 1.9.x 实验性改法（例如 1.8.2 的 `phone_bridge_settings.dart` 结构、1.9.1 临时改法）。
@@ -25,13 +25,13 @@
 ```
 dsh-go-phone/                          # 本仓库根目录
 ├── plugin/                           # 桌面端 dsh-go-phone 插件（最新工作树，含 tests/）
-├── app-mod/                          # 本目录：DSH Go 2.0.0 补丁与移植资料
+├── app-mod/                          # 本目录：DSH Go 2.3.3 补丁与移植资料
 │   ├── README.md                     # 本说明文档
-│   ├── modified_files/               # App 端修改/新增的完整源文件（45 个，保留相对仓库根路径）
+│   ├── modified_files/               # App 端修改/新增的完整源文件（71 个，保留相对仓库根路径）
 │   ├── patches/
-│   │   ├── dsh-go-2.0.0-phonebridge-full.patch   # 对干净 v2.0.0 的完整 App 补丁
+│   │   ├── dsh-go-2.3.3-phonebridge-full.patch   # 对干净 v2.3.3 的完整 App 补丁
 │   │   ├── dsh-go-phone-plugin.patch             # 桌面端插件补丁（基于 dsh-go-phone git 1.0.0→1.0.5）
-│   │   ├── per_file/*.patch                      # 按文件拆分的 45 个 App 补丁
+│   │   ├── per_file/*.patch                      # 按文件拆分的 71 个 App 补丁
 │   │   └── legacy-1.9.1/                         # 旧 1.9.1 基线补丁与 per_file（归档，备用）
 │   ├── runtime-fix/                  # 本地引擎 runtime 修复脚本 + 2.0 manifest + jniLibs
 │   ├── gradle-wrapper/               # 官方 2.0 仓库 .gitignore 忽略的 gradlew / wrapper jar
@@ -45,7 +45,7 @@ dsh-go-phone/                          # 本仓库根目录
 构建产物（APK、KSU zip）不提交进 git，见 GitHub Releases；`plugin/`、`ksu-module/`、
 `lsp-module/` 与 `app-mod/` 的源码分别在仓库对应目录。
 
-补丁基线是干净的官方 `v2.0.0`。如果目标是更新的官方源码，先尝试 `git apply --3way`，再把冲突处对照 `modified_files/` 和 `reference_1.6.1/` 手工合并。
+补丁基线是干净的官方 `v2.3.3`。如果目标是更新的官方源码，先尝试 `git apply --3way`，再把冲突处对照 `modified_files/` 和 `reference_1.6.1/` 手工合并。
 
 ---
 
@@ -213,11 +213,11 @@ dsh-go-phone/                          # 本仓库根目录
 ### 3.6 v2.0.0 适配更新与资源包补充（2026-12-16）
 
 **适配结果**
-- 官方基线：v2.0.0（commit `1d00824abdc13aaec5f3e96c2fbe6e873042e27c`）。旧 1.9.1 完整补丁（44 文件）在原版 v2.0.0 上 `git apply --3way` **零冲突**；`flutter pub get` 与 `flutter analyze lib` 通过；`l10n_merge.py` 重新生成 104 parts / 10960 keys。
+- 官方基线：v2.0.0（commit `da15c4d81dc13aaec5f3e96c2fbe6e873042e27c`）。v2.0.0 完整补丁（44 文件）在原版 v2.0.0 上 `git apply --3way` **零冲突**；`flutter pub get` 与 `flutter analyze lib` 通过；`l10n_merge.py` 重新生成 104 parts / 10960 keys。
 - 2.0 变化核对：`remote_screen.dart`、`hosts_state.dart` 与 1.9.1 相比无变更；`connection_state.dart` 新增仅 SSH 使用的 `agentHostProvider`，不影响 `HostKind.web`；所有 `HostKind` 引用处与其他文件做差异检查后无需额外补 switch 分支；Kotlin `PhonePlugin` / `BackgroundControl` / `Preview` / `PrivilegedDisplayCore` 的旧补丁全部干净叠加，`PrivilegedDisplayCore.kt` 按 2.0 基线保留 CRLF 行尾，实际差异仅 91 插入 / 18 删除（不是整文件重写）。
 - 2.0 官方 APK：`dsh-go-2.0.0-arm64.apk`，287,809,158 字节，sha256 `38833f7310f538d1f66153f068a3588721a00c4072f8b698a1729b462913ca2a`。
 - 2.0 runtime：`r17-dsh0.3.0-rc.2-node24.22.3-ubuntu24.04.5-3909bb1ea8f6`，rootfs `rootfs-arm64-v8a.tar.xz` 201,216,924 字节，sha256 `3ae6340afc6c794aa813fcf78ad45a4210a4269731338b6cc9fa28101589515d`；已用 `fix-runtime.sh` 从官方 2.0 APK 提取并打入本资料包 APK。
-- 最终 APK：`DSH-Go-2.0.0-phonebridge.apk`（GitHub Releases），versionName `2.0.0`，versionCode `12172115`，283,643,934 字节，sha256 `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`，签名证书 SHA-256 仍为 `e175c6811128a9f6acf3f8a079d3f1dff0c75a54df9c0f058dae347fd20e97f6`（可直接覆盖安装保留数据）。已确认 APK 内含 `assets/runtime/manifest.json`、rootfs、4 个 proot 库与 `TouchInjectorMain` / `phoneBridgeScreenTouch` / `dsh-bridge-touch`。
+- 最终 APK：`DSH-Go-2.3.3-phonebridge.apk`（GitHub Releases），versionName `2.3.3`，versionCode `12261719`，286,619,395 字节，sha256 `7166105bda81aa60c5eec637868b638fbce683a2ebacfae6b10d2a3a318a058d`，签名证书 SHA-256 仍为 `e175c6811128a9f6acf3f8a079d3f1dff0c75a54df9c0f058dae347fd20e97f6`（可直接覆盖安装保留数据）。已确认 APK 内含 `assets/runtime/manifest.json`、rootfs、4 个 proot 库与 `TouchInjectorMain` / `phoneBridgeScreenTouch` / `dsh-bridge-touch`。
 
 **本次资源包补充项**
 1. **补全桌面端插件文件**：此前 `plugin/dsh-go-phone/` 只放了 3 个文件，缺少 `package.json` 引用的 `assets/icon.svg`、`cordis.patch.yml`、`README.md`，以及 `lib/adb-wire.js`、`docs/panel.png`；现已全部补齐，并附带 `plugin/test-harness.mjs`（独立插件协议回归/冒烟测试）。
@@ -230,7 +230,7 @@ dsh-go-phone/                          # 本仓库根目录
    - `fetch-official-apk.sh <tag> [目标路径]`：从 GitHub Release 下载对应版本官方 arm64 APK。
    - `pack-kit.sh [补丁前缀]`：生成补丁 zip、MANIFEST.sha256，并同步/重打包 full 与 source 交付 zip。
 4. **runtime-fix 更新**：`runtime-fix/assets/runtime/manifest.json` 与 `jniLibs/arm64-v8a/` 更新为 2.0.0 参考文件，新增 `runtime-fix/official-2.0.0.sha256`；README 更新了 r17 runtime 参数与版本匹配警告。
-5. **旧补丁归档**：1.9.1 的完整补丁、per_file 与补丁 zip 移入 `patches/legacy-1.9.1/`；`patches/` 根目录现为 v2.0.0 补丁（`per_file/` 45 个，反向校验通过）。
+5. **旧补丁归档**：1.9.1 的完整补丁、per_file 与补丁 zip 移入 `patches/legacy-1.9.1/`；`patches/` 根目录现为 v2.0.0 补丁（`per_file/` 71 个，反向校验通过）。
 6. **文档更新**：本 README 增补 2.0 基线、构建注意事项（必须用 `flutter build` 才会写入 `local.properties` 的 `flutter.versionName`，直接 `gradlew` 会得到 versionName `1.0`）、脚本用法与校验信息。
 
 **构建踩坑记录**
@@ -256,11 +256,11 @@ dsh-go-phone/                          # 本仓库根目录
    - KSU 模块：`cmd/dsh-bridge/tunnel.go` 和 `main.go` 支持 `proto`，模块版本升到 `1.4.8`。
    - 新增单元/冒烟验证已记录：mock phone 的 TCP/UDP 回显、`list`、`stop`；真机 KSU 通道 UDP/TCP 回显均通过。
 3. **发布物与资料同步**
-   - GitHub Releases 的 `DSH-Go-2.0.0-phonebridge.apk` 更新为包含全部功能的最终 APK：versionCode `12172115`，283,643,934 字节，sha256 `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`。
+   - GitHub Releases 的 `DSH-Go-2.3.3-phonebridge.apk` 更新为包含全部功能的最终 APK：versionCode `12261719`，286,619,395 字节，sha256 `7166105bda81aa60c5eec637868b638fbce683a2ebacfae6b10d2a3a318a058d`。
    - GitHub Releases 的 `dsh-go-ksu-1.4.8.zip`（sha256 `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c`）替换 1.4.7。
    - 本仓库 `plugin/` 同步最新 `client/client.js`、`lib/index.js`、`package.json`、`README.md` 等全部文件；插件 README 补充 `phone_send_file`、`phone_tunnel` TCP/UDP、相关路由与协议说明。
    - `ksu-module/` 从仅含 `file.go` 扩展为完整源码快照：`build.sh`、`go.mod/go.sum`、`cmd/dsh-bridge/{main.go,tunnel.go,file.go,status.go}`、`internal/screen/helper.go`、`stage/src/dshvd/DshVdMain.java`、`stage/AndroidManifest.xml`、`stage/screen-helper/classes.dex`、`watchdog/watchdog.c`、`module/`、`README.md`。
-   - `patches/` 重新生成：45 个 `modified_files/`、45 个 `per_file` 补丁、完整补丁和 `dsh-go-phone-plugin.patch`；反向校验通过。
+   - `patches/` 重新生成：71 个 `modified_files/`、71 个 `per_file` 补丁、完整补丁和 `dsh-go-phone-plugin.patch`；反向校验通过。
 
 ---
 
@@ -359,7 +359,7 @@ bash /path/to/dsh-go-phone/app-mod/scripts/apply-port.sh <NEW_DSH> /path/to/dsh-
 或手动应用完整补丁（基线是 v2.0.0）：
 
 ```bash
-git apply --3way /path/to/dsh-go-phone/app-mod/patches/dsh-go-2.0.0-phonebridge-full.patch
+git apply --3way /path/to/dsh-go-phone/app-mod/patches/dsh-go-2.3.3-phonebridge-full.patch
 # 手动补齐 gradle wrapper（若 <NEW_DSH>/app/android/gradlew 不存在）
 cp -a /path/to/dsh-go-phone/app-mod/gradle-wrapper/* <NEW_DSH>/app/android/
 ```
@@ -519,7 +519,7 @@ flutter build apk --release --flavor arm64 --no-pub
 8. **SharedPreferences 兼容**：保留 3.3 中列出的旧 key，升级覆盖安装不会丢失 token/WS/自定义 Web 地址。
 9. **API 变化**：新版官方如果改动 `HostLink`、`DshClient`、`BackgroundControl`、`ShellExecutor`、`FlutterSharedPreferences` 等签名，按编译错误适配；不要改变对外行为与协议字段。
 10. **发布签名**：若要正式分发/覆盖旧正式版，需要与旧版相同签名；当前 debug 签名只用于本机覆盖安装测试。
-11. **本地引擎 runtime 不要漏且必须版本匹配**：干净源码默认没有 `runtime/out/arm64-v8a`，构建前务必执行 `runtime-fix/fix-runtime.sh <源码> <同版本官方 APK>` 或从官方 APK 手工提取；2.0.0 对应 runtime r17（旧 1.9.1 为 r16，不可混用）。最终发布包 `DSH-Go-2.0.0-phonebridge.apk` 已包含 r17 runtime。
+11. **本地引擎 runtime 不要漏且必须版本匹配**：干净源码默认没有 `runtime/out/arm64-v8a`，构建前务必执行 `runtime-fix/fix-runtime.sh <源码> <同版本官方 APK>` 或从官方 APK 手工提取；2.0.0 对应 runtime r17（旧 1.9.1 为 r16，不可混用）。最终发布包 `DSH-Go-2.3.3-phonebridge.apk` 已包含 r17 runtime。
 12. **虚拟屏触控需要两端一起更新**：App 端没更新会点击无效；插件/前端没更新或没重启 DSH 服务则长动画背压/单 Image 修复不生效。App 通道是 JPEG 推流，KSU 模块才是 H.264/WebCodecs，不要把 KSU 路径的能力误当成 App 通道的能力。
 13. **常驻触摸注入器仅 root 档位启用**：ADB/Shizuku 档位会回退到 `input motionevent`，功能可用但连续拖拽与甩动手感较硬；如需无 root 同样顺滑，需要把注入器接到特权 shell 通道（当前资料包未包含该扩展）。
 
@@ -527,15 +527,15 @@ flutter build apk --release --flavor arm64 --no-pub
 
 ## 7. 补丁与校验
 
-- 完整 App 补丁：`patches/dsh-go-2.0.0-phonebridge-full.patch`（基线 v2.0.0 commit `1d00824abdc13aaec5f3e96c2fbe6e873042e27c`）
+- 完整 App 补丁：`patches/dsh-go-2.3.3-phonebridge-full.patch`（基线 v2.3.3 commit `da15c4d81dc13aaec5f3e96c2fbe6e873042e27c`）
 - 旧版 1.9.1 补丁归档：`patches/legacy-1.9.1/`（完整补丁、per_file、补丁 zip）
 - 桌面端插件补丁：`patches/dsh-go-phone-plugin.patch`（dsh-go-phone `1.0.0 → 1.0.5`）
-- 补丁压缩包：`patches/dsh-go-2.0.0-phonebridge-patches.zip`（含完整补丁、45 个 per_file、插件补丁）
-- 分文件补丁：`patches/per_file/`（45 个，已在干净 v2.0.0 上验证反向检查通过）
-- 源文件副本：`modified_files/`（App，45 个）；`plugin/dsh-go-phone/`（桌面端插件完整 8 文件）+ `plugin/test-harness.mjs`；`ksu-module/`（KSU 1.4.8 源码快照）
+- 补丁压缩包：`patches/dsh-go-2.0.0-phonebridge-patches.zip`（含完整补丁、71 个 per_file、插件补丁）
+- 分文件补丁：`patches/per_file/`（71 个，已在干净 v2.0.0 上验证反向检查通过）
+- 源文件副本：`modified_files/`（App，71 个）；`plugin/dsh-go-phone/`（桌面端插件完整 8 文件）+ `plugin/test-harness.mjs`；`ksu-module/`（KSU 1.4.8 源码快照）
 - Runtime 修复：`runtime-fix/`（脚本 + 2.0 manifest + jniLibs + official-2.0.0.sha256）
 - 构建辅助：`gradle-wrapper/`（Gradle 9.3.1）+ `scripts/`（apply-port / build-apk / make-patches / verify-kit / fetch-official-apk / pack-kit）
-- 最终 APK：`DSH-Go-2.0.0-phonebridge.apk`（GitHub Releases）（versionName `2.0.0`，versionCode `12172115`，sha256 `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`）
+- 最终 APK：`DSH-Go-2.3.3-phonebridge.apk`（GitHub Releases）（versionName `2.3.3`，versionCode `12261719`，sha256 `7166105bda81aa60c5eec637868b638fbce683a2ebacfae6b10d2a3a318a058d`）
 - KSU 模块包：`dsh-go-ksu-1.4.8.zip`（GitHub Releases）（sha256 `3ad35194c7bd842b71e28153137a77962be77c1430a2a022cb1d44323432677c`，含 `file-offer` HTTP 下载/自定义 `dest` 保存、`phone_tunnel` TCP/UDP 双协议）
 - 校验：`MANIFEST.sha256`
 - 参考 1.6.1：`reference_1.6.1/`

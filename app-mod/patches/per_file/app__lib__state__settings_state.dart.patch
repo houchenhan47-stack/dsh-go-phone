@@ -1,19 +1,19 @@
 diff --git a/app/lib/state/settings_state.dart b/app/lib/state/settings_state.dart
-index b1b73a170..d0d6df483 100644
+index 15fd940e7..14370b933 100644
 --- a/app/lib/state/settings_state.dart
 +++ b/app/lib/state/settings_state.dart
-@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
- import 'package:shared_preferences/shared_preferences.dart';
- 
+@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
+ import '../companion/companion_mind.dart';
+ import '../desktop/platform.dart';
  import '../performance/performance_state.dart';
 +import '../remote/phone/phone_bridge.dart';
  import '../secrets/secure_storage.dart';
  import 'provider_keys.dart';
  import 'read_list_epoch.dart';
-@@ -27,6 +28,11 @@ class AppSettings {
-     this.visualReplies = true,
-     this.customProviderIds = const {},
+@@ -35,6 +36,11 @@ class AppSettings {
      this.companionLightModel = 'deepseek-flash',
+     this.companionPicked,
+     this.companionTyped,
 +    this.customWebUrl = '',
 +    this.phoneBridgeEnabled = false,
 +    this.phoneBridgeToken = '',
@@ -22,10 +22,10 @@ index b1b73a170..d0d6df483 100644
      this.loaded = false,
    });
  
-@@ -82,6 +88,20 @@ class AppSettings {
-   /// The DeepSeek model the companion uses in light mode (伙伴小屋 → 她的模型).
-   final String companionLightModel;
- 
+@@ -106,6 +112,19 @@ class AppSettings {
+   /// What she thinks with on the phone.
+   CompanionMind get companionMind =>
+       companionPicked ?? CompanionMind.deepseek(apiKey: apiKey, model: companionLightModel);
 +  /// 设置 → 界面 → 网页版链接: a DSH Web address the user typed in,
 +  /// connected as a host of its own ([HostKind.web]).
 +  final String customWebUrl;
@@ -39,14 +39,13 @@ index b1b73a170..d0d6df483 100644
 +
 +  /// Optional full ws(s) address for the phone bridge; empty follows [customWebUrl].
 +  final String phoneBridgeWsUrl;
-+
+ 
    /// A DeepSeek key or a custom provider on the local engine.
    bool get hasModelAccess => hasApiKey || customProviderIds.isNotEmpty;
- 
-@@ -101,6 +121,11 @@ class AppSettings {
-     bool? visualReplies,
-     Set<String>? customProviderIds,
+@@ -130,6 +149,11 @@ class AppSettings {
      String? companionLightModel,
+     CompanionMind? Function()? companionPicked,
+     CompanionMind? companionTyped,
 +    String? customWebUrl,
 +    bool? phoneBridgeEnabled,
 +    String? phoneBridgeToken,
@@ -55,10 +54,10 @@ index b1b73a170..d0d6df483 100644
      bool? loaded,
    }) => AppSettings(
      apiKey: apiKey ?? this.apiKey,
-@@ -118,6 +143,11 @@ class AppSettings {
-     visualReplies: visualReplies ?? this.visualReplies,
-     customProviderIds: customProviderIds ?? this.customProviderIds,
+@@ -151,6 +175,11 @@ class AppSettings {
      companionLightModel: companionLightModel ?? this.companionLightModel,
+     companionPicked: companionPicked == null ? this.companionPicked : companionPicked(),
+     companionTyped: companionTyped ?? this.companionTyped,
 +    customWebUrl: customWebUrl ?? this.customWebUrl,
 +    phoneBridgeEnabled: phoneBridgeEnabled ?? this.phoneBridgeEnabled,
 +    phoneBridgeToken: phoneBridgeToken ?? this.phoneBridgeToken,
@@ -67,10 +66,10 @@ index b1b73a170..d0d6df483 100644
      loaded: loaded ?? this.loaded,
    );
  }
-@@ -145,6 +175,11 @@ class SettingsController extends Notifier<AppSettings> {
-   static const _foldTurnsKey = 'fold_completed_turns';
-   static const _visualRepliesKey = 'visual_replies';
-   static const _companionLightModelKey = 'companion_light_model';
+@@ -185,6 +214,11 @@ class SettingsController extends Notifier<AppSettings> {
+   // In the secure storage whole: they carry a key or a service's own headers.
+   static const _companionPickedKey = 'companion_mind';
+   static const _companionTypedKey = 'companion_mind_typed';
 +  static const _customWebUrlKey = 'custom_web_url';
 +  static const _phoneBridgeEnabledKey = 'phone_bridge_enabled';
 +  static const _phoneBridgeTokenKey = 'phone_bridge_token';
@@ -79,10 +78,10 @@ index b1b73a170..d0d6df483 100644
    static const _secure = AppSecureStorage();
    late Future<void> _loaded;
  
-@@ -218,6 +253,11 @@ class SettingsController extends Notifier<AppSettings> {
-       visualReplies: prefs?.getBool(_visualRepliesKey) ?? true,
-       customProviderIds: creds.providerIds,
+@@ -277,6 +311,11 @@ class SettingsController extends Notifier<AppSettings> {
        companionLightModel: prefs?.getString(_companionLightModelKey) ?? const AppSettings().companionLightModel,
+       companionPicked: creds.picked,
+       companionTyped: creds.typed,
 +      customWebUrl: prefs?.getString(_customWebUrlKey) ?? '',
 +      phoneBridgeEnabled: prefs?.getBool(_phoneBridgeEnabledKey) ?? false,
 +      phoneBridgeToken: prefs?.getString(_phoneBridgeTokenKey) ?? '',
@@ -91,49 +90,59 @@ index b1b73a170..d0d6df483 100644
        loaded: true,
      );
    }
-@@ -344,6 +384,47 @@ class SettingsController extends Notifier<AppSettings> {
+@@ -454,6 +493,57 @@ class SettingsController extends Notifier<AppSettings> {
      await prefs.setBool(_chatSuggestionsKey, value);
    }
  
 +  Future<void> setCustomWebUrl(String value) async {
 +    final trimmed = value.trim();
++    await _loaded;
++    if (!ref.mounted) return;
++    state = state.copyWith(customWebUrl: trimmed);
 +    final prefs = await SharedPreferences.getInstance();
 +    if (trimmed.isEmpty) {
 +      await prefs.remove(_customWebUrlKey);
 +    } else {
 +      await prefs.setString(_customWebUrlKey, trimmed);
 +    }
-+    state = state.copyWith(customWebUrl: trimmed);
 +  }
 +
 +  Future<void> setPhoneBridgeEnabled(bool value) async {
++    await _loaded;
++    if (!ref.mounted) return;
++    state = state.copyWith(phoneBridgeEnabled: value);
 +    final prefs = await SharedPreferences.getInstance();
 +    await prefs.setBool(_phoneBridgeEnabledKey, value);
-+    state = state.copyWith(phoneBridgeEnabled: value);
 +  }
 +
 +  Future<void> setPhoneBridgeToken(String value) async {
 +    final trimmed = value.trim();
++    await _loaded;
++    if (!ref.mounted) return;
++    state = state.copyWith(phoneBridgeToken: trimmed);
 +    final prefs = await SharedPreferences.getInstance();
 +    await prefs.setString(_phoneBridgeTokenKey, trimmed);
-+    state = state.copyWith(phoneBridgeToken: trimmed);
 +  }
 +
 +  Future<void> setPhoneBridgeTier(PhoneBridgeTier value) async {
++    await _loaded;
++    if (!ref.mounted) return;
++    state = state.copyWith(phoneBridgeTier: value);
 +    final prefs = await SharedPreferences.getInstance();
 +    await prefs.setString(_phoneBridgeTierKey, value.name);
-+    state = state.copyWith(phoneBridgeTier: value);
 +  }
 +
 +  Future<void> setPhoneBridgeWsUrl(String value) async {
 +    final trimmed = value.trim();
++    await _loaded;
++    if (!ref.mounted) return;
++    state = state.copyWith(phoneBridgeWsUrl: trimmed);
 +    final prefs = await SharedPreferences.getInstance();
 +    if (trimmed.isEmpty) {
 +      await prefs.remove(_phoneBridgeWsUrlKey);
 +    } else {
 +      await prefs.setString(_phoneBridgeWsUrlKey, trimmed);
 +    }
-+    state = state.copyWith(phoneBridgeWsUrl: trimmed);
 +  }
 +
    Future<void> setAutoStartLocal(bool value) async {

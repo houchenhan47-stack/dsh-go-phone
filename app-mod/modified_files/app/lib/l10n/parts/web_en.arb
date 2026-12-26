@@ -47,11 +47,8 @@
   "webCustomLinkDialogHint": "Paste the DSH Web address, with its ?token=… if it has one. The address stays on this phone.",
   "webCustomLinkOpen": "Open",
   "webCustomLinkInvalid": "Not a web address: it must start with http:// or https://",
-  "webCustomLinkKeywords": "url,link,web,address,custom",
   "webHostNoToken": "The address carries no token: append ?token=… to the link",
   "webHostSwitcher": "Web host",
   "webHostSwitcherHint": "Connect straight to the DSH Web address you typed",
-  "webHostConnect": "Save and connect",
-  "remoteCustomWebTitle": "Custom web UI address",
-  "remoteCustomWebHint": "Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts."
+  "webHostConnect": "Save and connect"
 }

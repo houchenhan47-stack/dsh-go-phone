@@ -1,8 +1,8 @@
 diff --git a/app/android/app/src/main/AndroidManifest.xml b/app/android/app/src/main/AndroidManifest.xml
-index 8728cc892..18655f67a 100644
+index 129bd86d9..37e39eda9 100644
 --- a/app/android/app/src/main/AndroidManifest.xml
 +++ b/app/android/app/src/main/AndroidManifest.xml
-@@ -333,6 +333,18 @@
+@@ -342,6 +342,18 @@
          </service>
  
          <!-- Keeps the floating pet's process up when only remote hosts are used (pet/PetOverlayService.kt). -->

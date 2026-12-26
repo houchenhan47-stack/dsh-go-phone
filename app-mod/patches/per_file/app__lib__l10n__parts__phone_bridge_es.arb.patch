@@ -1,0 +1,61 @@
+diff --git a/app/lib/l10n/parts/phone_bridge_es.arb b/app/lib/l10n/parts/phone_bridge_es.arb
+new file mode 100644
+index 000000000..3db59f5ec
+--- /dev/null
++++ b/app/lib/l10n/parts/phone_bridge_es.arb
+@@ -0,0 +1,55 @@
++{
++  "phoneBridgeTitle": "Puente del teléfono",
++  "phoneBridgeSubtitle": "Deja que DSH en el ordenador ejecute comandos en este teléfono con root, Shizuku/ADB o permisos de app. Si apagas el interruptor, se corta al instante",
++  "phoneBridgePairCode": "Código de emparejamiento",
++  "phoneBridgeTokenUnset": "Sin definir",
++  "phoneBridgeStatus": "Estado del enlace",
++  "phoneBridgePhaseOff": "Apagado",
++  "phoneBridgePhaseConnecting": "Conectando",
++  "phoneBridgePhaseConnected": "Conectado",
++  "phoneBridgePhaseRetrying": "Reconectando",
++  "phoneBridgePhaseFailed": "Error de conexión",
++  "phoneBridgeAudit": "Comandos recientes",
++  "phoneBridgeAuditEmpty": "Aún no se ha ejecutado ningún comando",
++  "phoneBridgeTokenTitle": "Código de emparejamiento del puente del teléfono",
++  "phoneBridgeTokenHint": "Debe coincidir con el token del plugin dsh-go-phone en el ordenador",
++  "phoneBridgeTokenInvalid": "El código de emparejamiento no puede estar vacío",
++  "phoneBridgeNoHost": "Primero pon la dirección web en Hosts remotos",
++  "phoneBridgeDevice": "Dispositivo",
++  "phoneBridgeExecCount": "Ejecutados",
++  "phoneBridgeCommands": "{count} comandos",
++  "@phoneBridgeCommands": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "phoneBridgeTokenDialogHint": "Este código solo sirve para el puente del teléfono; no es el token de inicio de la web.",
++  "phoneBridgeRootCheck": "Entorno Root",
++  "phoneBridgeRootInstalled": "Se encontró su; los comandos se ejecutan como root si es posible",
++  "phoneBridgeRootMissing": "No se encontró su; los comandos se ejecutan como usuario de la app",
++  "phoneBridgeRunMode": "Ejecutar como",
++  "phoneBridgeRunModeRoot": "root",
++  "phoneBridgeRunModePrivileged": "Shizuku / ADB",
++  "phoneBridgeRunModeUser": "Usuario de la app",
++  "phoneBridgeTier": "Nivel de permiso",
++  "phoneBridgeTierHint": "El permiso máximo que puede usar el puente: root necesita su, el segundo nivel Shizuku o ADB, y el básico ejecuta como la app",
++  "phoneBridgeTierDialogTitle": "Nivel de permiso del puente del teléfono",
++  "phoneBridgeTierAuto": "Automático",
++  "phoneBridgeTierRoot": "Root",
++  "phoneBridgeTierPrivileged": "Shizuku / ADB",
++  "phoneBridgeTierUser": "Usuario de la app",
++  "phoneBridgeTierAutoHint": "Root si hay su; si no, Shizuku/ADB cuando esté listo; por último, el usuario de la app",
++  "phoneBridgeTierRootHint": "Solo su; si falta o no está listo, baja automáticamente al nivel disponible",
++  "phoneBridgeTierPrivilegedHint": "Shell de Shizuku o ADB inalámbrico (normalmente uid shell); al elegir este nivel se activa y conecta esa capacidad",
++  "phoneBridgeTierUserHint": "Solo comandos normales con los permisos de la propia app",
++  "phoneBridgeShellPermissionNotice": "Primero concede permiso de ADB / Shizuku",
++  "phoneBridgeWsTitle": "Dirección WS personalizada",
++  "phoneBridgeWsHint": "Vacío: se deriva de la dirección web; al compartir con otros, pon la dirección ws(s) completa",
++  "phoneBridgeWsUnset": "Seguir la dirección web",
++  "phoneBridgeWsSet": "Definida",
++  "phoneBridgeWsInvalid": "Dirección no válida: usa ws://, wss:// o una dirección http(s)",
++  "phoneBridgeWsDialogTitle": "Dirección WS personalizada",
++  "phoneBridgeWsDialogHint": "p. ej. wss://dsh.example.com/dsh-go/phone; vacío para seguir la dirección web"
++}

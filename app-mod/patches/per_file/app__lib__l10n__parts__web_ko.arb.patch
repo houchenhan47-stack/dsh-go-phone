@@ -1,0 +1,21 @@
+diff --git a/app/lib/l10n/parts/web_ko.arb b/app/lib/l10n/parts/web_ko.arb
+index 90923f9e1..6b62e9e8c 100644
+--- a/app/lib/l10n/parts/web_ko.arb
++++ b/app/lib/l10n/parts/web_ko.arb
+@@ -40,5 +40,15 @@
+   "webTargetNewChatFailed": "새 채팅을 만들지 못해 DSH Web 홈 화면에 머물렀어요",
+   "webTargetPageFailed": "이 페이지를 바로 열지 못해 DSH Web 홈 화면에 머물렀어요",
+   "webConnectHostFirst": "아직 '{name}'에 연결되지 않았어요. 연결한 뒤 DSH Web을 열어 주세요",
+-  "webTargetTabMissing": "이 탭을 찾지 못했어요. 관련 플러그인이 꺼져 있을 수 있어요"
++  "webTargetTabMissing": "이 탭을 찾지 못했어요. 관련 플러그인이 꺼져 있을 수 있어요",
++  "webCustomLinkTitle": "웹 링크",
++  "webCustomLinkRowHint": "웹 주소를 입력하면 이 앱에서 바로 열립니다",
++  "webCustomLinkField": "웹 주소",
++  "webCustomLinkDialogHint": "DSH 웹 주소를 붙여넣으세요(?token=… 포함 가능). 주소는 이 기기에만 저장됩니다.",
++  "webCustomLinkOpen": "열기",
++  "webCustomLinkInvalid": "잘못된 주소입니다. http:// 또는 https://로 시작해야 합니다",
++  "webHostNoToken": "주소에 token이 없습니다. 링크 끝에 ?token=…를 붙이세요",
++  "webHostSwitcher": "웹 호스트",
++  "webHostSwitcherHint": "입력한 DSH 웹 주소에 바로 연결합니다",
++  "webHostConnect": "저장하고 연결"
+ }

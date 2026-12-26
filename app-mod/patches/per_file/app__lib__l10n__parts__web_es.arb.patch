@@ -1,0 +1,21 @@
+diff --git a/app/lib/l10n/parts/web_es.arb b/app/lib/l10n/parts/web_es.arb
+index 8cdfb82f4..ad6feb089 100644
+--- a/app/lib/l10n/parts/web_es.arb
++++ b/app/lib/l10n/parts/web_es.arb
+@@ -40,5 +40,15 @@
+   "webTargetNewChatFailed": "No se pudo iniciar un chat nuevo. Estás en la página de inicio de DSH Web.",
+   "webTargetPageFailed": "No se pudo abrir esta página. Estás en la página de inicio de DSH Web.",
+   "webConnectHostFirst": "Conéctate a \"{name}\" para abrir DSH Web",
+-  "webTargetTabMissing": "No se encontró esta pestaña. Puede que su plugin esté desactivado."
++  "webTargetTabMissing": "No se encontró esta pestaña. Puede que su plugin esté desactivado.",
++  "webCustomLinkTitle": "Enlace web",
++  "webCustomLinkRowHint": "Escribe cualquier dirección web y ábrela en esta app",
++  "webCustomLinkField": "Dirección web",
++  "webCustomLinkDialogHint": "Pega la dirección web de DSH, con su ?token=… si lo tiene. La dirección solo se guarda en este teléfono.",
++  "webCustomLinkOpen": "Abrir",
++  "webCustomLinkInvalid": "Dirección no válida: debe empezar por http:// o https://",
++  "webHostNoToken": "La dirección no tiene token: añade ?token=… al final del enlace",
++  "webHostSwitcher": "Host web",
++  "webHostSwitcherHint": "Conecta directamente a la dirección web de DSH que escribiste",
++  "webHostConnect": "Guardar y conectar"
+ }

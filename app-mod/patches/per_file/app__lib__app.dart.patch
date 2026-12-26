@@ -1,16 +1,16 @@
 diff --git a/app/lib/app.dart b/app/lib/app.dart
-index 2897c0884..5157cfc58 100644
+index 565d4d1c5..e24742571 100644
 --- a/app/lib/app.dart
 +++ b/app/lib/app.dart
-@@ -10,6 +10,7 @@ import 'companion/companion_initiative_owner.dart' show companionInitiativeProvi
- import 'companion/companion_always_on.dart' show companionAlwaysOnOwnerProvider;
+@@ -11,6 +11,7 @@ import 'companion/companion_always_on.dart' show companionAlwaysOnOwnerProvider;
  import 'companion/companion_residency.dart' show companionResidencyProvider;
  import 'companion/companion_state.dart' show companionPhoneSessionsBridgeProvider;
+ import 'desktop/ui/mac_window_insets.dart';
 +import 'state/phone_bridge_state.dart' show phoneBridgeProvider;
  import 'state/phone_operator_state.dart' show phoneOperatorBridgeProvider;
  import 'pets/pet_overlay_bridge.dart' show petOverlayBridgeProvider;
  import 'pets/pet_sheets.dart';
-@@ -93,6 +94,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
+@@ -112,6 +113,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
      if (ref.read(starPromptGateProvider)) ref.read(starPromptProvider);
      // 伙伴小屋: her invitation ledger is read now, so it is known before the room opens.
      ref.read(companionInitiativeProvider);

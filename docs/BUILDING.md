@@ -31,13 +31,13 @@ DSH_WS_MODULE=$PWD/node_modules/ws/index.js node plugin/tests/test-lan.mjs      
 
 ## 2. DSH Go 修改版 App
 
-基线：官方 DSH Go `v2.0.0`，commit `1d00824abdc13aaec5f3e96c2fbe6e873042e27c`。
+基线：官方 DSH Go `v2.3.3`，commit `da15c4d81b3c56b58c070838898fcb7a3df33d73`。
 
 ```sh
 git clone <official dsh-go repo> /path/to/dsh-go-2.0
 cd /path/to/dsh-go-2.0
-git checkout 1d00824abdc13aaec5f3e96c2fbe6e873042e27c
-bash /path/to/dsh-go-phone/app-mod/scripts/apply-port.sh /path/to/dsh-go-2.0 /path/to/dsh-go-2.0.0-official.apk
+git checkout da15c4d81dc13aaec5f3e96c2fbe6e873042e27c
+bash /path/to/dsh-go-phone/app-mod/scripts/apply-port.sh /path/to/dsh-go-2.0 /path/to/dsh-go-2.3.3-official.apk
 # 编译
 cd /path/to/dsh-go-2.0/app
 export JAVA_HOME=$HOME/dev/jdk-17
@@ -55,12 +55,12 @@ flutter build apk --release --flavor arm64 --no-pub
 - 官方 APK 校验值见 `app-mod/runtime-fix/official-2.0.0.sha256`。
 - 必须用 `flutter build apk --release --flavor arm64 --no-pub`；直接调用 `gradlew`
   会导致 versionName 变成 `1.0`。
-- 成功产物的 versionCode 应为 `12172115`；若升级 Flutter 后 versionCode 变化，需更新
+- 成功产物的 versionCode 应为 `12261719`；若升级 Flutter 后 versionCode 变化，需更新
   README/Release 记录，并在 Release 校验更新后的 sha256。
 - 更详细移植步骤与文件清单见 [`app-mod/README.md`](../app-mod/README.md)。
 
 > 也可以直接使用最新版修改版资源包的源码压缩包
-> `app-mod/dsh-go-mod-port-kit-source.zip`（205 文件，已脱敏并重建 MANIFEST）：
+> `app-mod/dsh-go-mod-port-kit-source.zip`（271 文件，已脱敏并重建 MANIFEST）：
 > `unzip app-mod/dsh-go-mod-port-kit-source.zip -d /path/to/kit` 后即可得到
 > `dsh-go-mod-port-kit/` 目录；完整版 full 包（含 `release/` 二进制）由该目录 +
 > Release 中的 APK / KSU zip 组成。
@@ -103,8 +103,8 @@ App APK 不在本仓库构建产物中自动发布；KSU zip 与 LSPosed APK 分
 把手机侧产物按通道打包成两个压缩包，再连同电脑端插件 tgz 一起作为 Release 资产：
 
 ```sh
-cd release-v2.0.0-phonebridge
-zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.0.0-phonebridge.apk dsh-stage-release.apk
+cd release-v2.3.3-phonebridge
+zip -6 -j 'dsh-go-channel.zip' DSH-Go-2.3.3-phonebridge.apk dsh-stage-release.apk
 cp 'dsh-go-ksu-1.4.12.zip' 'ksu-channel.zip'   # KSU 通道包就是模块包本身，不再套一层
 sha256sum 'dsh-go-channel.zip' 'ksu-channel.zip' dsh-go-phone-1.0.7.tgz > SHA256SUMS
 ```

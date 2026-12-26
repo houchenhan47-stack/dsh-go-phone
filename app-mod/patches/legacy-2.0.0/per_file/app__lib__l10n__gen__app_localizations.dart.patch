@@ -1,0 +1,385 @@
+diff --git a/app/lib/l10n/gen/app_localizations.dart b/app/lib/l10n/gen/app_localizations.dart
+index 136b6f6c9..df90158b1 100644
+--- a/app/lib/l10n/gen/app_localizations.dart
++++ b/app/lib/l10n/gen/app_localizations.dart
+@@ -34254,6 +34254,282 @@ abstract class L10n {
+   /// **'Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。'**
+   String get phonePrivilegedRootRiskBody;
+ 
++  /// No description provided for @phoneBridgeTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'手机桥'**
++  String get phoneBridgeTitle;
++
++  /// No description provided for @phoneBridgeSubtitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'让电脑上的 DSH 在这台手机上执行命令，可选 root、Shizuku/ADB 或普通应用权限。关掉开关就立刻断开'**
++  String get phoneBridgeSubtitle;
++
++  /// No description provided for @phoneBridgePairCode.
++  ///
++  /// In zh, this message translates to:
++  /// **'配对码'**
++  String get phoneBridgePairCode;
++
++  /// No description provided for @phoneBridgeTokenUnset.
++  ///
++  /// In zh, this message translates to:
++  /// **'未填写'**
++  String get phoneBridgeTokenUnset;
++
++  /// No description provided for @phoneBridgeStatus.
++  ///
++  /// In zh, this message translates to:
++  /// **'连接状态'**
++  String get phoneBridgeStatus;
++
++  /// No description provided for @phoneBridgePhaseOff.
++  ///
++  /// In zh, this message translates to:
++  /// **'已关闭'**
++  String get phoneBridgePhaseOff;
++
++  /// No description provided for @phoneBridgePhaseConnecting.
++  ///
++  /// In zh, this message translates to:
++  /// **'正在连接'**
++  String get phoneBridgePhaseConnecting;
++
++  /// No description provided for @phoneBridgePhaseConnected.
++  ///
++  /// In zh, this message translates to:
++  /// **'已连接'**
++  String get phoneBridgePhaseConnected;
++
++  /// No description provided for @phoneBridgePhaseRetrying.
++  ///
++  /// In zh, this message translates to:
++  /// **'正在重连'**
++  String get phoneBridgePhaseRetrying;
++
++  /// No description provided for @phoneBridgePhaseFailed.
++  ///
++  /// In zh, this message translates to:
++  /// **'连接失败'**
++  String get phoneBridgePhaseFailed;
++
++  /// No description provided for @phoneBridgeAudit.
++  ///
++  /// In zh, this message translates to:
++  /// **'最近执行的命令'**
++  String get phoneBridgeAudit;
++
++  /// No description provided for @phoneBridgeAuditEmpty.
++  ///
++  /// In zh, this message translates to:
++  /// **'还没有执行过命令'**
++  String get phoneBridgeAuditEmpty;
++
++  /// No description provided for @phoneBridgeTokenTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'手机桥配对码'**
++  String get phoneBridgeTokenTitle;
++
++  /// No description provided for @phoneBridgeTokenHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'与电脑端 DSH 插件 dsh-go-phone 配置的 token 一致'**
++  String get phoneBridgeTokenHint;
++
++  /// No description provided for @phoneBridgeTokenInvalid.
++  ///
++  /// In zh, this message translates to:
++  /// **'配对码不能为空'**
++  String get phoneBridgeTokenInvalid;
++
++  /// No description provided for @phoneBridgeNoHost.
++  ///
++  /// In zh, this message translates to:
++  /// **'先在远程主机里填网页版链接'**
++  String get phoneBridgeNoHost;
++
++  /// No description provided for @phoneBridgeDevice.
++  ///
++  /// In zh, this message translates to:
++  /// **'设备'**
++  String get phoneBridgeDevice;
++
++  /// No description provided for @phoneBridgeExecCount.
++  ///
++  /// In zh, this message translates to:
++  /// **'已执行'**
++  String get phoneBridgeExecCount;
++
++  /// No description provided for @phoneBridgeCommands.
++  ///
++  /// In zh, this message translates to:
++  /// **'{count} 条命令'**
++  String phoneBridgeCommands(int count);
++
++  /// No description provided for @phoneBridgeTokenDialogHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'这个配对码只用于手机桥，和网页版启动令牌不是同一个。'**
++  String get phoneBridgeTokenDialogHint;
++
++  /// No description provided for @phoneBridgeRootCheck.
++  ///
++  /// In zh, this message translates to:
++  /// **'Root 环境'**
++  String get phoneBridgeRootCheck;
++
++  /// No description provided for @phoneBridgeRootInstalled.
++  ///
++  /// In zh, this message translates to:
++  /// **'检测到 su，命令优先以 root 执行'**
++  String get phoneBridgeRootInstalled;
++
++  /// No description provided for @phoneBridgeRootMissing.
++  ///
++  /// In zh, this message translates to:
++  /// **'未检测到 su，命令以普通应用权限执行'**
++  String get phoneBridgeRootMissing;
++
++  /// No description provided for @phoneBridgeRunMode.
++  ///
++  /// In zh, this message translates to:
++  /// **'执行身份'**
++  String get phoneBridgeRunMode;
++
++  /// No description provided for @phoneBridgeRunModeRoot.
++  ///
++  /// In zh, this message translates to:
++  /// **'root'**
++  String get phoneBridgeRunModeRoot;
++
++  /// No description provided for @phoneBridgeRunModePrivileged.
++  ///
++  /// In zh, this message translates to:
++  /// **'Shizuku / ADB'**
++  String get phoneBridgeRunModePrivileged;
++
++  /// No description provided for @phoneBridgeRunModeUser.
++  ///
++  /// In zh, this message translates to:
++  /// **'普通用户'**
++  String get phoneBridgeRunModeUser;
++
++  /// No description provided for @phoneBridgeTier.
++  ///
++  /// In zh, this message translates to:
++  /// **'权限档位'**
++  String get phoneBridgeTier;
++
++  /// No description provided for @phoneBridgeTierHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'选择手机桥可用的最高权限；root 需要 su，第二档需要 Shizuku 或 ADB 授权，普通档只能以应用身份运行'**
++  String get phoneBridgeTierHint;
++
++  /// No description provided for @phoneBridgeTierDialogTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'手机桥权限档位'**
++  String get phoneBridgeTierDialogTitle;
++
++  /// No description provided for @phoneBridgeTierAuto.
++  ///
++  /// In zh, this message translates to:
++  /// **'自动'**
++  String get phoneBridgeTierAuto;
++
++  /// No description provided for @phoneBridgeTierRoot.
++  ///
++  /// In zh, this message translates to:
++  /// **'Root'**
++  String get phoneBridgeTierRoot;
++
++  /// No description provided for @phoneBridgeTierPrivileged.
++  ///
++  /// In zh, this message translates to:
++  /// **'Shizuku / ADB'**
++  String get phoneBridgeTierPrivileged;
++
++  /// No description provided for @phoneBridgeTierUser.
++  ///
++  /// In zh, this message translates to:
++  /// **'普通用户'**
++  String get phoneBridgeTierUser;
++
++  /// No description provided for @phoneBridgeTierAutoHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'有 su 时用 root，否则在 Shizuku/ADB 就绪时用它，最后回退普通用户'**
++  String get phoneBridgeTierAutoHint;
++
++  /// No description provided for @phoneBridgeTierRootHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'只用 su；手机没有 su 或未就绪时自动降级到可用档位'**
++  String get phoneBridgeTierRootHint;
++
++  /// No description provided for @phoneBridgeTierPrivilegedHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'走 Shizuku 或无线 ADB 的 shell，uid 通常是 shell；选择这一档会自动开启并连接该 shell 能力'**
++  String get phoneBridgeTierPrivilegedHint;
++
++  /// No description provided for @phoneBridgeTierUserHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'只能以 App 自身权限执行普通命令'**
++  String get phoneBridgeTierUserHint;
++
++  /// No description provided for @phoneBridgeShellPermissionNotice.
++  ///
++  /// In zh, this message translates to:
++  /// **'需授权 ADB / Shizuku 权限'**
++  String get phoneBridgeShellPermissionNotice;
++
++  /// No description provided for @phoneBridgeWsTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'自定义 WS 地址'**
++  String get phoneBridgeWsTitle;
++
++  /// No description provided for @phoneBridgeWsHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'留空则从网页版链接推导；发布给别人用时填写完整 ws(s) 地址'**
++  String get phoneBridgeWsHint;
++
++  /// No description provided for @phoneBridgeWsUnset.
++  ///
++  /// In zh, this message translates to:
++  /// **'跟随网页版链接'**
++  String get phoneBridgeWsUnset;
++
++  /// No description provided for @phoneBridgeWsSet.
++  ///
++  /// In zh, this message translates to:
++  /// **'已设置'**
++  String get phoneBridgeWsSet;
++
++  /// No description provided for @phoneBridgeWsInvalid.
++  ///
++  /// In zh, this message translates to:
++  /// **'地址无效，需要 ws://、wss:// 或 http(s) 地址'**
++  String get phoneBridgeWsInvalid;
++
++  /// No description provided for @phoneBridgeWsDialogTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'自定义 WS 地址'**
++  String get phoneBridgeWsDialogTitle;
++
++  /// No description provided for @phoneBridgeWsDialogHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'例如 wss://dsh.example.com/dsh-go/phone；留空表示跟随网页版链接'**
++  String get phoneBridgeWsDialogHint;
++
+   /// No description provided for @phoneKeepTitle.
+   ///
+   /// In zh, this message translates to:
+@@ -50688,6 +50964,12 @@ abstract class L10n {
+   /// **'读不到剪贴板，请重试或手动输入'**
+   String get statePasteFailed;
+ 
++  /// No description provided for @stateHostWebLabel.
++  ///
++  /// In zh, this message translates to:
++  /// **'{name} · 网页'**
++  String stateHostWebLabel(String name);
++
+   /// No description provided for @systemActionsTitle.
+   ///
+   /// In zh, this message translates to:
+@@ -63260,6 +63542,84 @@ abstract class L10n {
+   /// **'没找到这个标签页，可能它的插件没开'**
+   String get webTargetTabMissing;
+ 
++  /// No description provided for @webCustomLinkTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'网页版链接'**
++  String get webCustomLinkTitle;
++
++  /// No description provided for @webCustomLinkRowHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'输入任意网页版地址，直接在本 App 打开'**
++  String get webCustomLinkRowHint;
++
++  /// No description provided for @webCustomLinkField.
++  ///
++  /// In zh, this message translates to:
++  /// **'网页版地址'**
++  String get webCustomLinkField;
++
++  /// No description provided for @webCustomLinkDialogHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'粘贴 DSH 网页版地址，可带 ?token=…。地址只保存在本机。'**
++  String get webCustomLinkDialogHint;
++
++  /// No description provided for @webCustomLinkOpen.
++  ///
++  /// In zh, this message translates to:
++  /// **'打开'**
++  String get webCustomLinkOpen;
++
++  /// No description provided for @webCustomLinkInvalid.
++  ///
++  /// In zh, this message translates to:
++  /// **'地址无效，需要以 http:// 或 https:// 开头'**
++  String get webCustomLinkInvalid;
++
++  /// No description provided for @webCustomLinkKeywords.
++  ///
++  /// In zh, this message translates to:
++  /// **'网址,链接,网页,地址,url,自定义'**
++  String get webCustomLinkKeywords;
++
++  /// No description provided for @webHostNoToken.
++  ///
++  /// In zh, this message translates to:
++  /// **'地址里没有 token：请在链接末尾加上 ?token=…'**
++  String get webHostNoToken;
++
++  /// No description provided for @webHostSwitcher.
++  ///
++  /// In zh, this message translates to:
++  /// **'网页主机'**
++  String get webHostSwitcher;
++
++  /// No description provided for @webHostSwitcherHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'直接连接你填写的 DSH 网页版地址'**
++  String get webHostSwitcherHint;
++
++  /// No description provided for @webHostConnect.
++  ///
++  /// In zh, this message translates to:
++  /// **'保存并连接'**
++  String get webHostConnect;
++
++  /// No description provided for @remoteCustomWebTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'自定义 Web UI 地址'**
++  String get remoteCustomWebTitle;
++
++  /// No description provided for @remoteCustomWebHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。'**
++  String get remoteCustomWebHint;
++
+   /// No description provided for @workshopTitle.
+   ///
+   /// In zh, this message translates to:

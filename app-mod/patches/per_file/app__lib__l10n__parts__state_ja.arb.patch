@@ -1,0 +1,12 @@
+diff --git a/app/lib/l10n/parts/state_ja.arb b/app/lib/l10n/parts/state_ja.arb
+index 2b5b7adfd..5da916fa7 100644
+--- a/app/lib/l10n/parts/state_ja.arb
++++ b/app/lib/l10n/parts/state_ja.arb
+@@ -382,5 +382,6 @@
+   "statePasteEmpty": "クリップボードに貼り付け可能なテキストがありません",
+   "statePasteDenied": "貼り付け権限が許可されませんでした。もう一度「貼り付け」をタップしてください",
+   "statePasteBusy": "貼り付け確認ダイアログがまだ閉じていません。完了またはキャンセルしてから再試行してください",
+-  "statePasteFailed": "クリップボードを読み取れませんでした。再試行するか手動で入力してください"
++  "statePasteFailed": "クリップボードを読み取れませんでした。再試行するか手動で入力してください",
++  "stateHostWebLabel": "{name} · Web"
+ }

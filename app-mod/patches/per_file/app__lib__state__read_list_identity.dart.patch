@@ -1,5 +1,5 @@
 diff --git a/app/lib/state/read_list_identity.dart b/app/lib/state/read_list_identity.dart
-index 64b54bfd0..f7054c2f9 100644
+index 4883497d5..9623a6367 100644
 --- a/app/lib/state/read_list_identity.dart
 +++ b/app/lib/state/read_list_identity.dart
 @@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +10,7 @@ index 64b54bfd0..f7054c2f9 100644
  import '../runtime/runtime_bridge.dart';
  import '../runtime/runtime_state.dart';
  import 'account_state.dart';
-@@ -218,6 +219,15 @@ final readListIdentityProvider = Provider<ReadListIdentity?>((ref) {
+@@ -221,6 +222,15 @@ final readListIdentityProvider = Provider<ReadListIdentity?>((ref) {
        if ((connection?.workingDirectory?.length ?? 0) > 4096) return null;
        final resolved = ref.watch(_resolvedDirectoriesProvider).observe(config.digest, connection);
        return ReadListIdentity.of([config.digest, resolved]);

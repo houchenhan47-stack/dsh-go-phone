@@ -1,8 +1,8 @@
 diff --git a/app/lib/ui/remote/remote_screen.dart b/app/lib/ui/remote/remote_screen.dart
-index 4efa76c3f..e2385a456 100644
+index 1e81b5b32..a9438306e 100644
 --- a/app/lib/ui/remote/remote_screen.dart
 +++ b/app/lib/ui/remote/remote_screen.dart
-@@ -5,7 +5,10 @@ import 'package:flutter/services.dart';
+@@ -6,7 +6,10 @@ import 'package:flutter/services.dart';
  import 'package:flutter_riverpod/flutter_riverpod.dart';
  
  import '../../l10n/l10n.dart';
@@ -13,16 +13,16 @@ index 4efa76c3f..e2385a456 100644
  import '../../runtime/local_footprint.dart';
  import '../../runtime/runtime_state.dart';
  import '../../state/account_api.dart' show AccountProfile;
-@@ -13,6 +16,8 @@ import '../../state/app_info.dart';
- import '../../state/connection_state.dart';
- import '../../state/device_hub_state.dart';
+@@ -16,6 +19,8 @@ import '../../state/device_hub_state.dart';
+ import '../../state/computers_state.dart';
  import '../../state/hosts_state.dart';
+ import '../../state/unified_hosts.dart';
 +import '../../state/phone_bridge_state.dart';
 +import '../../state/settings_state.dart';
  import '../account/account_widgets.dart' show AccountAvatar;
  import '../common/app_dialog.dart';
  import '../common/ask_ai.dart';
-@@ -22,8 +27,11 @@ import '../settings/settings_widgets.dart';
+@@ -25,8 +30,11 @@ import '../settings/settings_widgets.dart';
  import '../shell/page_frame.dart';
  import '../theme/app_icons.dart';
  import '../theme/theme.dart';
@@ -34,7 +34,7 @@ index 4efa76c3f..e2385a456 100644
  import 'host_key_dialog.dart';
  import 'host_status.dart';
  import 'link_progress.dart';
-@@ -134,12 +142,210 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+@@ -191,12 +199,211 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
      if (nothingHere && ref.read(activeHostProvider).isLocal) await _use(HostRef.ssh(saved.id));
    }
  
@@ -242,10 +242,11 @@ index 4efa76c3f..e2385a456 100644
 +    final phoneToken = ref.watch(settingsProvider.select((s) => s.phoneBridgeToken));
 +    final phoneTier = ref.watch(settingsProvider.select((s) => s.phoneBridgeTier));
 +    final phoneWsUrl = ref.watch(settingsProvider.select((s) => s.phoneBridgeWsUrl));
++    final phoneEnabled = ref.watch(settingsProvider.select((s) => s.phoneBridgeEnabled));
      final (signedIn, refreshing) = ref.watch(
        relayAccountProvider.select((a) => (a.value?.signedIn ?? false, a.value?.refreshing ?? false)),
      );
-@@ -188,11 +394,86 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+@@ -263,11 +470,86 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
              ),
            ],
          ),
@@ -279,7 +280,7 @@ index 4efa76c3f..e2385a456 100644
 +              icon: AppIcons.command,
 +              title: l10n.phoneBridgeTitle,
 +              subtitle: l10n.phoneBridgeSubtitle,
-+              value: bridge.phase != PhoneBridgePhase.off,
++              value: phoneEnabled,
 +              onChanged: (value) => unawaited(ref.read(phoneBridgeProvider.notifier).setEnabled(value)),
 +            ),
 +            SettingsTile(
@@ -333,7 +334,7 @@ index 4efa76c3f..e2385a456 100644
                SettingsSwitchTile(
                  key: const ValueKey('remote-auto-connect'),
                  spot: Spots.remoteAutoConnect,
-@@ -536,6 +817,38 @@ class _SshRow extends ConsumerWidget {
+@@ -949,6 +1231,38 @@ class _SshRow extends ConsumerWidget {
    }
  }
  
@@ -371,4 +372,4 @@ index 4efa76c3f..e2385a456 100644
 +
  // ── DSH Remote hosts ─────────────────────────────────────────────────────────
  
- /// The signed-in account's hosts (the account itself is [_AccountCard]).
+ /// The signed-in account's hosts not already unified into [_ComputersSection]

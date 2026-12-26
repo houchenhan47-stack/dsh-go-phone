@@ -1,0 +1,13 @@
+diff --git a/app/lib/l10n/parts/remote_web_es.arb b/app/lib/l10n/parts/remote_web_es.arb
+index f574cd16c..f73f8ad0b 100644
+--- a/app/lib/l10n/parts/remote_web_es.arb
++++ b/app/lib/l10n/parts/remote_web_es.arb
+@@ -12,5 +12,7 @@
+   "remoteWebSessionExpired": "La conexión web ha caducado. Inténtalo de nuevo.",
+   "remoteWebPlatformUnavailable": "Esta plataforma aún no admite este acceso web. Usa la interfaz remota nativa.",
+   "remoteWebTryAgain": "No se puede abrir la página temporalmente. Revisa la conexión del host e inténtalo de nuevo.",
+-  "remoteWebUnavailable": "No disponible temporalmente. Inténtalo más tarde."
++  "remoteWebUnavailable": "No disponible temporalmente. Inténtalo más tarde.",
++  "remoteCustomWebTitle": "Dirección personalizada de la interfaz web",
++  "remoteCustomWebHint": "Indica la dirección web de DSH (con ?token=…). No hace falta SSH; al guardarla se añade como host remoto."
+ }

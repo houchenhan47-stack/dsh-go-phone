@@ -1,0 +1,61 @@
+diff --git a/app/lib/l10n/parts/phone_bridge_ru.arb b/app/lib/l10n/parts/phone_bridge_ru.arb
+new file mode 100644
+index 000000000..7329419af
+--- /dev/null
++++ b/app/lib/l10n/parts/phone_bridge_ru.arb
+@@ -0,0 +1,55 @@
++{
++  "phoneBridgeTitle": "Мост телефона",
++  "phoneBridgeSubtitle": "Разрешить DSH на компьютере выполнять команды на этом телефоне: root, Shizuku/ADB или права приложения. Выключите переключатель — связь сразу прервётся",
++  "phoneBridgePairCode": "Код сопряжения",
++  "phoneBridgeTokenUnset": "Не задан",
++  "phoneBridgeStatus": "Состояние связи",
++  "phoneBridgePhaseOff": "Выкл.",
++  "phoneBridgePhaseConnecting": "Подключение",
++  "phoneBridgePhaseConnected": "Подключено",
++  "phoneBridgePhaseRetrying": "Переподключение",
++  "phoneBridgePhaseFailed": "Ошибка подключения",
++  "phoneBridgeAudit": "Последние команды",
++  "phoneBridgeAuditEmpty": "Команды ещё не выполнялись",
++  "phoneBridgeTokenTitle": "Код сопряжения моста телефона",
++  "phoneBridgeTokenHint": "Должен совпадать с token в плагине dsh-go-phone на компьютере",
++  "phoneBridgeTokenInvalid": "Код сопряжения не может быть пустым",
++  "phoneBridgeNoHost": "Сначала укажите веб-адрес в разделе «Удалённые хосты»",
++  "phoneBridgeDevice": "Устройство",
++  "phoneBridgeExecCount": "Выполнено",
++  "phoneBridgeCommands": "команд: {count}",
++  "@phoneBridgeCommands": {
++    "placeholders": {
++      "count": {
++        "type": "int"
++      }
++    }
++  },
++  "phoneBridgeTokenDialogHint": "Этот код только для моста телефона; это не токен запуска веб-версии.",
++  "phoneBridgeRootCheck": "Среда Root",
++  "phoneBridgeRootInstalled": "Найден su; команды по возможности выполняются от root",
++  "phoneBridgeRootMissing": "su не найден; команды выполняются с правами приложения",
++  "phoneBridgeRunMode": "От имени",
++  "phoneBridgeRunModeRoot": "root",
++  "phoneBridgeRunModePrivileged": "Shizuku / ADB",
++  "phoneBridgeRunModeUser": "Пользователь приложения",
++  "phoneBridgeTier": "Уровень прав",
++  "phoneBridgeTierHint": "Наивысшие права для моста: root нужен su, второму уровню — Shizuku или ADB, базовый работает от приложения",
++  "phoneBridgeTierDialogTitle": "Уровень прав моста телефона",
++  "phoneBridgeTierAuto": "Авто",
++  "phoneBridgeTierRoot": "Root",
++  "phoneBridgeTierPrivileged": "Shizuku / ADB",
++  "phoneBridgeTierUser": "Пользователь приложения",
++  "phoneBridgeTierAutoHint": "root при наличии su, иначе Shizuku/ADB, когда готов, иначе пользователь приложения",
++  "phoneBridgeTierRootHint": "Только su; при отсутствии su или неготовности автоматически переключается на доступный уровень",
++  "phoneBridgeTierPrivilegedHint": "Shell через Shizuku или беспроводной ADB (обычно uid shell); выбор уровня включает и подключает этот shell",
++  "phoneBridgeTierUserHint": "Только обычные команды с правами самого приложения",
++  "phoneBridgeShellPermissionNotice": "Сначала выдайте доступ ADB / Shizuku",
++  "phoneBridgeWsTitle": "Свой WS-адрес",
++  "phoneBridgeWsHint": "Пусто — выводится из веб-адреса; для публикации укажите полный ws(s)-адрес",
++  "phoneBridgeWsUnset": "Следовать веб-адресу",
++  "phoneBridgeWsSet": "Задан",
++  "phoneBridgeWsInvalid": "Неверный адрес: нужен ws://, wss:// или http(s)-адрес",
++  "phoneBridgeWsDialogTitle": "Свой WS-адрес",
++  "phoneBridgeWsDialogHint": "Например, wss://dsh.example.com/dsh-go/phone; пусто — следовать веб-адресу"
++}

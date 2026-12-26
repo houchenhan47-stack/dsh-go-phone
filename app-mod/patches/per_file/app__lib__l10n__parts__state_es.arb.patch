@@ -1,0 +1,12 @@
+diff --git a/app/lib/l10n/parts/state_es.arb b/app/lib/l10n/parts/state_es.arb
+index ec4eb1364..4db17375a 100644
+--- a/app/lib/l10n/parts/state_es.arb
++++ b/app/lib/l10n/parts/state_es.arb
+@@ -382,5 +382,6 @@
+   "statePasteEmpty": "No hay texto en el portapapeles para pegar",
+   "statePasteDenied": "No se permitió pegar. Toca Pegar de nuevo.",
+   "statePasteBusy": "El aviso de pegado aún se está cerrando. Complétalo o cancélalo y vuelve a intentarlo.",
+-  "statePasteFailed": "No se pudo leer el portapapeles. Inténtalo de nuevo o escríbelo."
++  "statePasteFailed": "No se pudo leer el portapapeles. Inténtalo de nuevo o escríbelo.",
++  "stateHostWebLabel": "{name} · Web"
+ }

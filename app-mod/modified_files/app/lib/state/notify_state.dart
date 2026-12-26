@@ -555,6 +555,7 @@ class ChatAlertsController extends Notifier<ChatAlert?> {
       HostKind.ssh => HostRef.ssh(id),
       HostKind.web => HostRef.web,
       HostKind.relay => HostRef.relay(id, name: active.id == id ? active.name : null),
+      HostKind.computer => HostRef.computer(id),
     };
   }
 

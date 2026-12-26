@@ -1,8 +1,8 @@
 diff --git a/app/lib/l10n/parts/web_zh.arb b/app/lib/l10n/parts/web_zh.arb
-index 54ff24d7d..ea5748b6a 100644
+index 54ff24d7d..c0259a90e 100644
 --- a/app/lib/l10n/parts/web_zh.arb
 +++ b/app/lib/l10n/parts/web_zh.arb
-@@ -47,5 +47,18 @@
+@@ -47,5 +47,15 @@
        }
      }
    },
@@ -14,11 +14,8 @@ index 54ff24d7d..ea5748b6a 100644
 +  "webCustomLinkDialogHint": "粘贴 DSH 网页版地址，可带 ?token=…。地址只保存在本机。",
 +  "webCustomLinkOpen": "打开",
 +  "webCustomLinkInvalid": "地址无效，需要以 http:// 或 https:// 开头",
-+  "webCustomLinkKeywords": "网址,链接,网页,地址,url,自定义",
 +  "webHostNoToken": "地址里没有 token：请在链接末尾加上 ?token=…",
 +  "webHostSwitcher": "网页主机",
 +  "webHostSwitcherHint": "直接连接你填写的 DSH 网页版地址",
-+  "webHostConnect": "保存并连接",
-+  "remoteCustomWebTitle": "自定义 Web UI 地址",
-+  "remoteCustomWebHint": "填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。"
++  "webHostConnect": "保存并连接"
  }

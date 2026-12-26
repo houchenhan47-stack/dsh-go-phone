@@ -1,0 +1,13 @@
+diff --git a/app/lib/l10n/parts/remote_web_ru.arb b/app/lib/l10n/parts/remote_web_ru.arb
+index fc02df975..37f18783a 100644
+--- a/app/lib/l10n/parts/remote_web_ru.arb
++++ b/app/lib/l10n/parts/remote_web_ru.arb
+@@ -12,5 +12,7 @@
+   "remoteWebSessionExpired": "Веб-сессия истекла. Попробуйте снова.",
+   "remoteWebPlatformUnavailable": "Эта платформа пока не поддерживает веб-вход. Используйте нативный интерфейс удалённого доступа.",
+   "remoteWebTryAgain": "Временно не удаётся открыть страницу. Проверьте подключение к хосту и попробуйте снова.",
+-  "remoteWebUnavailable": "Временно не удаётся открыть. Попробуйте позже."
++  "remoteWebUnavailable": "Временно не удаётся открыть. Попробуйте позже.",
++  "remoteCustomWebTitle": "Свой адрес веб-интерфейса",
++  "remoteCustomWebHint": "Укажите веб-адрес DSH (с ?token=…). SSH не нужен; после сохранения он станет удалённым хостом."
+ }

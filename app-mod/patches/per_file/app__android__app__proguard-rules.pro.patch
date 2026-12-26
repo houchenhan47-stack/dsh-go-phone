@@ -1,11 +1,10 @@
 diff --git a/app/android/app/proguard-rules.pro b/app/android/app/proguard-rules.pro
-index b1a92447d..54a8e50ca 100644
+index dab156df3..cc5c26299 100644
 --- a/app/android/app/proguard-rules.pro
 +++ b/app/android/app/proguard-rules.pro
-@@ -26,3 +26,6 @@
- -dontwarn org.bouncycastle.**
- -keep class org.conscrypt.** { *; }
- -keep class io.github.muntashirakon.adb.** { *; }
-+
+@@ -35,3 +35,5 @@
+ -keep class io.github.ccch1mneyyy.dsh_app.phone.skydive.** { *; }
+ -keep class org.webrtc.** { *; }
+ -dontwarn org.webrtc.**
 +# Long-lived touch injector entry started by class name via app_process.
 +-keep class io.github.ccch1mneyyy.dsh_app.phone.bridge.TouchInjectorMain { *; }

@@ -1,0 +1,12 @@
+diff --git a/app/lib/l10n/parts/state_ru.arb b/app/lib/l10n/parts/state_ru.arb
+index b0912b938..806e35ad1 100644
+--- a/app/lib/l10n/parts/state_ru.arb
++++ b/app/lib/l10n/parts/state_ru.arb
+@@ -382,5 +382,6 @@
+   "statePasteEmpty": "В буфере обмена нет текста для вставки",
+   "statePasteDenied": "Вставка не разрешена. Нажмите «Вставить» ещё раз.",
+   "statePasteBusy": "Запрос вставки ещё закрывается. Завершите или отмените его, затем попробуйте снова.",
+-  "statePasteFailed": "Не удалось прочитать буфер обмена. Повторите попытку или введите вручную."
++  "statePasteFailed": "Не удалось прочитать буфер обмена. Повторите попытку или введите вручную.",
++  "stateHostWebLabel": "{name} · Веб"
+ }

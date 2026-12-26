@@ -1,8 +1,8 @@
 diff --git a/app/lib/l10n/gen/app_localizations_zh.dart b/app/lib/l10n/gen/app_localizations_zh.dart
-index 1554238fe..3dfbec879 100644
+index c5c032d6d..9d59e764e 100644
 --- a/app/lib/l10n/gen/app_localizations_zh.dart
 +++ b/app/lib/l10n/gen/app_localizations_zh.dart
-@@ -18523,6 +18523,146 @@ class L10nZh extends L10n {
+@@ -21519,6 +21519,146 @@ class L10nZh extends L10n {
    String get phonePrivilegedRootRiskBody =>
        'Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。';
  
@@ -149,7 +149,20 @@ index 1554238fe..3dfbec879 100644
    @override
    String phoneKeepTitle(String mode) {
      String _temp0 = intl.Intl.selectLogic(mode, {
-@@ -27615,6 +27755,11 @@ class L10nZh extends L10n {
+@@ -26595,6 +26735,12 @@ class L10nZh extends L10n {
+   @override
+   String get remoteWebUnavailable => '暂时无法打开，请稍后重试';
+ 
++  @override
++  String get remoteCustomWebTitle => '自定义 Web UI 地址';
++
++  @override
++  String get remoteCustomWebHint => '填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。';
++
+   @override
+   String get riskDontShowAgain => '不再提示';
+ 
+@@ -31231,6 +31377,11 @@ class L10nZh extends L10n {
    @override
    String get statePasteFailed => '读不到剪贴板，请重试或手动输入';
  
@@ -161,7 +174,7 @@ index 1554238fe..3dfbec879 100644
    @override
    String get systemActionsTitle => '系统操作';
  
-@@ -34738,6 +34883,45 @@ class L10nZh extends L10n {
+@@ -38363,6 +38514,36 @@ class L10nZh extends L10n {
    @override
    String get webTargetTabMissing => '没找到这个标签页，可能它的插件没开';
  
@@ -184,9 +197,6 @@ index 1554238fe..3dfbec879 100644
 +  String get webCustomLinkInvalid => '地址无效，需要以 http:// 或 https:// 开头';
 +
 +  @override
-+  String get webCustomLinkKeywords => '网址,链接,网页,地址,url,自定义';
-+
-+  @override
 +  String get webHostNoToken => '地址里没有 token：请在链接末尾加上 ?token=…';
 +
 +  @override
@@ -197,12 +207,6 @@ index 1554238fe..3dfbec879 100644
 +
 +  @override
 +  String get webHostConnect => '保存并连接';
-+
-+  @override
-+  String get remoteCustomWebTitle => '自定义 Web UI 地址';
-+
-+  @override
-+  String get remoteCustomWebHint => '填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。';
 +
    @override
    String get workshopTitle => '创意工坊';

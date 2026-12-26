@@ -1,0 +1,21 @@
+diff --git a/app/lib/l10n/parts/web_ja.arb b/app/lib/l10n/parts/web_ja.arb
+index 071c84e8b..587ae6773 100644
+--- a/app/lib/l10n/parts/web_ja.arb
++++ b/app/lib/l10n/parts/web_ja.arb
+@@ -40,5 +40,15 @@
+   "webTargetNewChatFailed": "新しいチャットを作成できませんでした。DSH Webのホームページを表示しています",
+   "webTargetPageFailed": "このページを直接開けませんでした。DSH Webのホームページを表示しています",
+   "webConnectHostFirst": "「{name}」に未接続です。接続してからDSH Webを開いてください",
+-  "webTargetTabMissing": "このタブが見つかりませんでした。対応プラグインが無効になっている可能性があります"
++  "webTargetTabMissing": "このタブが見つかりませんでした。対応プラグインが無効になっている可能性があります",
++  "webCustomLinkTitle": "Web リンク",
++  "webCustomLinkRowHint": "任意の Web アドレスを入力して、このアプリで直接開きます",
++  "webCustomLinkField": "Web アドレス",
++  "webCustomLinkDialogHint": "DSH Web アドレスを貼り付けます（?token=… 付きでも可）。アドレスはこの端末にのみ保存されます。",
++  "webCustomLinkOpen": "開く",
++  "webCustomLinkInvalid": "無効なアドレスです。http:// または https:// で始まる必要があります",
++  "webHostNoToken": "アドレスに token がありません。リンクの末尾に ?token=… を付けてください",
++  "webHostSwitcher": "Web ホスト",
++  "webHostSwitcherHint": "入力した DSH Web アドレスに直接接続します",
++  "webHostConnect": "保存して接続"
+ }

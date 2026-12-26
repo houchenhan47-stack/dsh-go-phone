@@ -1,0 +1,213 @@
+diff --git a/app/lib/l10n/gen/app_localizations_ja.dart b/app/lib/l10n/gen/app_localizations_ja.dart
+index 807b0918a..779c343a8 100644
+--- a/app/lib/l10n/gen/app_localizations_ja.dart
++++ b/app/lib/l10n/gen/app_localizations_ja.dart
+@@ -21585,6 +21585,146 @@ class L10nJa extends L10n {
+   String get phonePrivilegedRootRiskBody =>
+       'Magisk・KernelSU・APatch の承認ダイアログが表示されます。許可すると、DSH Go はバックグラウンドサービスを root 権限で実行します。\n\n「root チャンネルを維持」をオンにしている場合のみ、切断や再起動後に自動で再申請します。';
+ 
++  @override
++  String get phoneBridgeTitle => 'フォンブリッジ';
++
++  @override
++  String get phoneBridgeSubtitle => 'パソコンの DSH がこのスマホでコマンドを実行できるようにします。root・Shizuku/ADB・アプリ権限から選べます。スイッチを切ると即座に切断されます';
++
++  @override
++  String get phoneBridgePairCode => 'ペアリングコード';
++
++  @override
++  String get phoneBridgeTokenUnset => '未入力';
++
++  @override
++  String get phoneBridgeStatus => '接続状態';
++
++  @override
++  String get phoneBridgePhaseOff => 'オフ';
++
++  @override
++  String get phoneBridgePhaseConnecting => '接続中';
++
++  @override
++  String get phoneBridgePhaseConnected => '接続済み';
++
++  @override
++  String get phoneBridgePhaseRetrying => '再接続中';
++
++  @override
++  String get phoneBridgePhaseFailed => '接続失敗';
++
++  @override
++  String get phoneBridgeAudit => '最近実行したコマンド';
++
++  @override
++  String get phoneBridgeAuditEmpty => 'まだコマンドは実行されていません';
++
++  @override
++  String get phoneBridgeTokenTitle => 'フォンブリッジのペアリングコード';
++
++  @override
++  String get phoneBridgeTokenHint => 'パソコンの DSH プラグイン dsh-go-phone に設定した token と同じものにしてください';
++
++  @override
++  String get phoneBridgeTokenInvalid => 'ペアリングコードは空にできません';
++
++  @override
++  String get phoneBridgeNoHost => '先にリモートホストで Web アドレスを入力してください';
++
++  @override
++  String get phoneBridgeDevice => 'デバイス';
++
++  @override
++  String get phoneBridgeExecCount => '実行数';
++
++  @override
++  String phoneBridgeCommands(int count) {
++    return '$count 件のコマンド';
++  }
++
++  @override
++  String get phoneBridgeTokenDialogHint => 'このペアリングコードはフォンブリッジ専用です。Web 起動トークンとは別のものです。';
++
++  @override
++  String get phoneBridgeRootCheck => 'Root 環境';
++
++  @override
++  String get phoneBridgeRootInstalled => 'su を検出しました。コマンドは root で優先実行されます';
++
++  @override
++  String get phoneBridgeRootMissing => 'su がありません。コマンドは通常のアプリ権限で実行されます';
++
++  @override
++  String get phoneBridgeRunMode => '実行ユーザー';
++
++  @override
++  String get phoneBridgeRunModeRoot => 'root';
++
++  @override
++  String get phoneBridgeRunModePrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeRunModeUser => 'アプリユーザー';
++
++  @override
++  String get phoneBridgeTier => '権限クラス';
++
++  @override
++  String get phoneBridgeTierHint => 'フォンブリッジが使える最高権限を選びます。root には su、2 番目には Shizuku または ADB の許可、通常はアプリ権限で実行します';
++
++  @override
++  String get phoneBridgeTierDialogTitle => 'フォンブリッジの権限クラス';
++
++  @override
++  String get phoneBridgeTierAuto => '自動';
++
++  @override
++  String get phoneBridgeTierRoot => 'Root';
++
++  @override
++  String get phoneBridgeTierPrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeTierUser => 'アプリユーザー';
++
++  @override
++  String get phoneBridgeTierAutoHint => 'su があれば root、なければ Shizuku/ADB が使えるときにそれ、最後はアプリユーザーにフォールバック';
++
++  @override
++  String get phoneBridgeTierRootHint => 'su のみ。su がない・使えないときは利用可能なクラスに自動で下がります';
++
++  @override
++  String get phoneBridgeTierPrivilegedHint => 'Shizuku またはワイヤレス ADB の shell を使います（通常 uid は shell）。選ぶと自動で有効化して接続します';
++
++  @override
++  String get phoneBridgeTierUserHint => 'アプリ自身の権限で通常コマンドのみ実行できます';
++
++  @override
++  String get phoneBridgeShellPermissionNotice => '先に ADB / Shizuku の権限を許可してください';
++
++  @override
++  String get phoneBridgeWsTitle => 'カスタム WS アドレス';
++
++  @override
++  String get phoneBridgeWsHint => '空にすると Web アドレスから導出します。他の人に配布する場合は完全な ws(s) アドレスを入力してください';
++
++  @override
++  String get phoneBridgeWsUnset => 'Web アドレスに従う';
++
++  @override
++  String get phoneBridgeWsSet => '設定済み';
++
++  @override
++  String get phoneBridgeWsInvalid => '無効なアドレスです。ws://、wss:// または http(s) アドレスを指定してください';
++
++  @override
++  String get phoneBridgeWsDialogTitle => 'カスタム WS アドレス';
++
++  @override
++  String get phoneBridgeWsDialogHint => '例: wss://dsh.example.com/dsh-go/phone。空なら Web アドレスに従います';
++
+   @override
+   String phoneKeepTitle(String mode) {
+     String _temp0 = intl.Intl.selectLogic(mode, {
+@@ -26671,6 +26811,12 @@ class L10nJa extends L10n {
+   @override
+   String get remoteWebUnavailable => '一時的に開けません。しばらくしてからお試しください';
+ 
++  @override
++  String get remoteCustomWebTitle => 'カスタム Web UI アドレス';
++
++  @override
++  String get remoteCustomWebHint => 'DSH Web アドレス（?token=… 付き）を入力します。SSH 不要で、保存するとリモートホストとして追加されます。';
++
+   @override
+   String get riskDontShowAgain => '今後表示しない';
+ 
+@@ -31329,6 +31475,11 @@ class L10nJa extends L10n {
+   @override
+   String get statePasteFailed => 'クリップボードを読み取れませんでした。再試行するか手動で入力してください';
+ 
++  @override
++  String stateHostWebLabel(String name) {
++    return '$name · Web';
++  }
++
+   @override
+   String get systemActionsTitle => 'システム操作';
+ 
+@@ -38477,6 +38628,36 @@ class L10nJa extends L10n {
+   @override
+   String get webTargetTabMissing => 'このタブが見つかりませんでした。対応プラグインが無効になっている可能性があります';
+ 
++  @override
++  String get webCustomLinkTitle => 'Web リンク';
++
++  @override
++  String get webCustomLinkRowHint => '任意の Web アドレスを入力して、このアプリで直接開きます';
++
++  @override
++  String get webCustomLinkField => 'Web アドレス';
++
++  @override
++  String get webCustomLinkDialogHint => 'DSH Web アドレスを貼り付けます（?token=… 付きでも可）。アドレスはこの端末にのみ保存されます。';
++
++  @override
++  String get webCustomLinkOpen => '開く';
++
++  @override
++  String get webCustomLinkInvalid => '無効なアドレスです。http:// または https:// で始まる必要があります';
++
++  @override
++  String get webHostNoToken => 'アドレスに token がありません。リンクの末尾に ?token=… を付けてください';
++
++  @override
++  String get webHostSwitcher => 'Web ホスト';
++
++  @override
++  String get webHostSwitcherHint => '入力した DSH Web アドレスに直接接続します';
++
++  @override
++  String get webHostConnect => '保存して接続';
++
+   @override
+   String get workshopTitle => 'ワークショップ';
+ 

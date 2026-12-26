@@ -10,7 +10,7 @@
 
 > **这是一个 DeepSeek Harness（DSH）插件项目**：`plugin/` 就是可直接装进 DSH 的电脑端插件
 > `dsh-go-phone`（在 DSH 侧边栏提供「手机桥」面板，并向 agent 暴露 7 个工具）；
-> 其余组件都是为这个 DSH 插件服务的手机端配套，围绕 **DSH Go v2.0.0** 修改：
+> 其余组件都是为这个 DSH 插件服务的手机端配套，围绕 **DSH Go v2.3.3** 修改：
 > DSH Go 修改版 App、KernelSU 模块 `dsh_phone`、LSPosed 模块 `dsh-stage`（虚拟屏熄屏保活，可选）。
 
 > ### App 通道与 KSU 通道互相独立
@@ -58,9 +58,9 @@ dsh-go-phone/
 │   ├── lib/adb-wire.js  # 内置 ADB 协议客户端
 │   ├── client/client.js # 网页控制台 UI
 │   └── tests/           # mock/协议回归测试（harness / 发送文件 / 隧道 / 局域网 WS 开关）
-├── app-mod/             # DSH Go 2.0.0 修改版 App 的补丁与源码材料
-│   ├── modified_files/  # 45 个修改/新增的完整源文件
-│   ├── patches/         # 完整补丁 + per-file 补丁（基线 v2.0.0）
+├── app-mod/             # DSH Go 2.3.3 修改版 App 的补丁与源码材料
+│   ├── modified_files/  # 71 个修改/新增的完整源文件
+│   ├── patches/         # 完整补丁 + per-file 补丁（基线 v2.3.3）
 │   ├── reference_1.6.1/ # 最初的 1.6.1 参考实现
 │   ├── scripts/         # apply-port / build-apk / make-patches 等
 │   ├── runtime-fix/     # 本地引擎 runtime 资产修复
@@ -73,9 +73,9 @@ dsh-go-phone/
 └── .github/workflows/   # 插件 CI（语法检查 + 协议回归）
 ```
 
-> `app-mod/dsh-go-mod-port-kit-source.zip`（3,026,120 字节，sha256
-> `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b`）是
-> **最新版 DSH Go 修改版资源包**的源码压缩包：与 `app-mod/` 内容同源，共 205 个文件，
+> `app-mod/dsh-go-mod-port-kit-source.zip`（20,086,486 字节，sha256
+> `a1f4e9a7ea63175723f3b730f1db33a36bcde4a9e213c201ea5c24c1ef572457`）是
+> **最新版 DSH Go 修改版资源包**的源码压缩包：与 `app-mod/` 内容同源，共 271 个文件，
 > 含 `modified_files/`、`patches/`（含补丁 zip）、`reference_1.6.1/`、`scripts/`、
 > `runtime-fix/`、`gradle-wrapper/`、`ksu-module/` 与资源包 README/MANIFEST。
 > 包内已将开发机路径替换为占位符、作者字段匿名化为 `dsh-go-mod`，并重建了 `MANIFEST.sha256`。完整版资源包
@@ -127,7 +127,7 @@ dsh-go-phone/
 
 当前 `plugin/` 源码版本为 **1.0.7**（新增局域网 WS 一键开关）；可先在 `plugin/` 执行 `npm pack` 生成
 `dsh-go-phone-1.0.7.tgz` 后安装：`"dsh-go-phone": "file:/path/to/dsh-go-phone-1.0.7.tgz"`。
-GitHub Release `v2.0.0-phonebridge` 中的 `dsh-go-phone-1.0.7.tgz` 即为当前版本（含局域网开关）。
+GitHub Release `v2.3.3-phonebridge` 中的 `dsh-go-phone-1.0.7.tgz` 即为当前版本（含局域网开关）。
 
 重启 DSH 后，侧边栏出现「手机桥」。首次启动会在 `~/.dsh/dsh-go-phone.json`（0600）
 生成随机配对码，侧边栏可查看/修改。
@@ -146,7 +146,7 @@ GitHub Release `v2.0.0-phonebridge` 中的 `dsh-go-phone-1.0.7.tgz` 即为当前
 
 > 只使用 KSU 通道的用户可跳过本节（不安装 App 也能完整使用 KSU 通道）。
 
-从 GitHub Releases 下载 `dsh-go-channel.zip`，解压得到 `DSH-Go-2.0.0-phonebridge.apk`（以及可选的 `dsh-stage-release.apk`），安装 APK（`adb install -r` 或
+从 GitHub Releases 下载 `dsh-go-channel.zip`，解压得到 `DSH-Go-2.3.3-phonebridge.apk`（以及可选的 `dsh-stage-release.apk`），安装 APK（`adb install -r` 或
 任意文件传输方式）。打开 App →「远程主机 → 手机桥」→ 打开开关、填电脑侧配对码与
 WS 地址（`ws://<host>/dsh-go/phone`，通过反向代理时用 `wss://`）。
 
@@ -188,25 +188,25 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 
 - **插件**：无需构建；`node --check plugin/lib/index.js plugin/client/client.js`，
   回归测试见 [plugin/tests/test-harness.mjs](plugin/tests/test-harness.mjs)。
-- **App**：以官方 DSH Go `v2.0.0`（commit `1d00824ab`）为基线应用 `app-mod/patches/`
+- **App**：以官方 DSH Go `v2.3.3`（commit `da15c4d81b3c`）为基线应用 `app-mod/patches/`
   补丁，再按 `app-mod/runtime-fix/` 补齐 runtime 资产，最后用 Flutter 构建。
   完整步骤见 [app-mod/README.md](app-mod/README.md) 与 [docs/BUILDING.md](docs/BUILDING.md)。
 - **LSPosed 模块**：`cd lsp-module && ./build.sh release`（JDK 17 + Android SDK platform-36 + build-tools 36.0.0；个人激进版可用 `./build.sh lite`）。
 - **KernelSU 模块**：先构建 `lsp-module`，再 `cd ksu-module && VERSION=1.4.12 bash build.sh release`
   （Go + Android NDK 28.2.13676358）。
 
-> App 的完整源码不存放在本仓库：本仓库只包含相对官方 `v2.0.0` 的补丁与修改文件。
+> App 的完整源码不存放在本仓库：本仓库只包含相对官方 `v2.3.3` 的补丁与修改文件。
 > 官方源码仓库见 [NOTICE.md](NOTICE.md)。
 
 ## 用修改版资源包适配最新官方 DSH Go
 
 `app-mod/` 与 `app-mod/dsh-go-mod-port-kit-source.zip`（最新版 **DSH Go 修改版资源包**源码快照，
-205 个文件，sha256 `4a3603a57e911102e2144afb6711eda02e67ad6ae6007c27acb88172e5ec8a3b`）就是给用户
+271 个文件，sha256 `a1f4e9a7ea63175723f3b730f1db33a36bcde4a9e213c201ea5c24c1ef572457`）就是给用户
 **自己把本插件的 App 侧适配到官方 DSH Go 最新版**用的。资源包内含：
 
-- `modified_files/app/`：相对官方 `v2.0.0` 的 45 个修改/新增完整源文件（Kotlin + Dart + Gradle/Manifest）；
-- `patches/`：`dsh-go-2.0.0-phonebridge-full.patch` 全量补丁、`per_file/*.patch` 按文件拆分补丁、
-  `legacy-1.9.1/` 历史补丁归档；
+- `modified_files/app/`：相对官方 `v2.3.3` 的 71 个修改/新增完整源文件（Kotlin + Dart + Gradle/Manifest）；
+- `patches/`：`dsh-go-2.3.3-phonebridge-full.patch` 全量补丁、`per_file/*.patch` 按文件拆分补丁、
+  `legacy-2.0.0/`、`legacy-1.9.1/` 历史补丁归档；
 - `reference_1.6.1/`：最初从手机提取的 1.6.1 参考实现（功能与界面依据）；
 - `scripts/`：`apply-port.sh`、`build-apk.sh`、`make-patches.sh`、`verify-kit.sh`、`pack-kit.sh`、
   `fetch-official-apk.sh`；
@@ -214,9 +214,9 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 
 适配流程（详见 [app-mod/README.md](app-mod/README.md) 与资源包内 README）：
 
-1. 从官方仓库（见 [NOTICE.md](NOTICE.md)）检出最新的 DSH Go 源码（当前基线 `v2.0.0` /
-   commit `1d00824ab`；官方发布新版本后改用对应的 tag/commit）。
-2. 直接尝试套用补丁：`git apply <资源包>/patches/dsh-go-2.0.0-phonebridge-full.patch`，或把
+1. 从官方仓库（见 [NOTICE.md](NOTICE.md)）检出最新的 DSH Go 源码（当前基线 `v2.3.3` /
+   commit `da15c4d81`；官方发布新版本后改用对应的 tag/commit）。
+2. 直接尝试套用补丁：`git apply <资源包>/patches/dsh-go-2.3.3-phonebridge-full.patch`，或把
    `modified_files/app/` 按相对路径覆盖到官方源码树；也可以运行
    `bash scripts/apply-port.sh <DSH_GO_SOURCE_DIR> <OFFICIAL_ARM64_APK>` 一次完成补丁、
    gradle wrapper 与内置 runtime 的移植（官方 APK 可用
@@ -238,14 +238,14 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 
 | 资产 | 大小 | SHA-256 |
 | --- | --- | --- |
-| `dsh-go-channel.zip` | 281,643,680 | `8a28da9505687abf80e1226955b7063da0ebf757a7e157f1a3b3a9d183b2b6a3` |
+| `dsh-go-channel.zip` | 286,097,764 | `69dea9338e1e39afa6c3bbb6abb76c3fd356022e630c69193460478b088ea3a9` |
 | `ksu-channel.zip` | 2,748,466 | `23e92c17f729a139fa1d5ae41806f8cbc9a54e79e4cd8ef22913668e76695fb3` |
 | `dsh-go-phone-1.0.7.tgz` | 86,875 | `6ba079854e6b57180c958d515b812a2ff1b45d9f8888406dabb6f828d8401a5e` |
 
 压缩包内容：
 
-- `dsh-go-channel.zip`（App 通道）：`DSH-Go-2.0.0-phonebridge.apk`（283,643,934 字节，SHA-256
-  `6bcd0dca9a213e2436f31d53f21f55201657b946ccc7b89682e7adce27afa9f8`）+
+- `dsh-go-channel.zip`（App 通道）：`DSH-Go-2.3.3-phonebridge.apk`（286,619,395 字节，SHA-256
+  `7166105bda81aa60c5eec637868b638fbce683a2ebacfae6b10d2a3a318a058d`）+
   `dsh-stage-release.apk`（70,764 字节，SHA-256
   `167ec5bd3af548bd6c5f8e19dc66ad3f8e4665b3a9c036c31c86f87749c9afe3`）。
 - `ksu-channel.zip`（KSU 通道）：它就是 KernelSU 模块包本身（不再套一层，zip 根目录即 `module.prop`），
@@ -258,7 +258,7 @@ KSU 通道固定为 root。虚拟屏需要 Root 或 Shizuku/ADB 档；常驻触�
 
 APK 为同一 debug 证书重签的脱敏版（仅替换内嵌构建路径字符串），versionName/versionCode 与证书指纹不变，可覆盖安装手机上同版本。
 
-Release 标签：`v2.0.0-phonebridge`（App 2.0.0 / versionCode 12172115 / 插件 1.0.7 /
+Release 标签：`v2.3.3-phonebridge`（App 2.3.3 / versionCode 12261719 / 插件 1.0.7 /
 KSU 1.4.11 / dsh-stage 1.0.10）；`ksu-channel.zip` 已更新到 `v2.0.1-ksu`（KSU 1.4.12，可直接刷入）。Release 资产共 3 个：`dsh-go-channel.zip`、`ksu-channel.zip`
 和电脑端插件 `dsh-go-phone-1.0.7.tgz`（`lite` 激进版不发布）。详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)。
 
@@ -288,7 +288,7 @@ KSU 1.4.11 / dsh-stage 1.0.10）；`ksu-channel.zip` 已更新到 `v2.0.1-ksu`�
 **DSH Go**：`dsh-go-phone`。
 
 **特别感谢 DSH Go 官方项目**（[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)）：
-本项目的修改版 App 完全基于官方 DSH Go v2.0.0 源码制作，App 的架构、界面与绝大多数能力都
+本项目的修改版 App 完全基于官方 DSH Go v2.3.3 源码制作，App 的架构、界面与绝大多数能力都
 来自官方；本仓库只包含相对官方基线的修改文件与补丁（见 `app-mod/` 与 [NOTICE.md](NOTICE.md)）。
 没有官方 DSH Go，就没有这个项目。
 

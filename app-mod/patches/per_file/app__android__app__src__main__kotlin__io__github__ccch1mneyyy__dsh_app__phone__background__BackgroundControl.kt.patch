@@ -1,8 +1,8 @@
 diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt
-index dcd93407f..969fc4876 100644
+index ff8903415..5fd6e2cd5 100644
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundControl.kt
-@@ -156,9 +156,14 @@ class BackgroundControl private constructor(context: Context) {
+@@ -262,9 +262,14 @@ class BackgroundControl private constructor(context: Context) {
      @Volatile private var previewTargets = emptyMap<Long, BackgroundPreviewTarget>()
      @Volatile var onPreviewChanged: () -> Unit = {}
      @Volatile internal var localOcrAllowed: (PhoneAppIdentity) -> Boolean = { false }
@@ -17,7 +17,7 @@ index dcd93407f..969fc4876 100644
      internal fun ownsTask(owner: PhoneTasks.Owner): Boolean = taskResource.owned(owner) != null
  
      internal fun handoffToMain(owner: PhoneTasks.Owner, allowed: () -> Boolean): BackgroundTaskHandoff {
-@@ -640,6 +645,7 @@ class BackgroundControl private constructor(context: Context) {
+@@ -756,6 +761,7 @@ class BackgroundControl private constructor(context: Context) {
      internal fun prepareForTask(owner: PhoneTasks.Owner, currentOwner: () -> Boolean): String? {
          if (!currentOwner()) return AppStrings.get(app, R.string.background_selection_cancelled)
          if (mode == "off" || !androidOk()) return unavailableReason()
@@ -25,7 +25,7 @@ index dcd93407f..969fc4876 100644
          synchronized(this) {
              // Reuse does not create a slot or replace a peer. Other WSS users must not revoke it.
              if (taskResource.find(owner) != null) return null
-@@ -715,7 +721,7 @@ class BackgroundControl private constructor(context: Context) {
+@@ -831,7 +837,7 @@ class BackgroundControl private constructor(context: Context) {
      fun driverForTask(owner: PhoneTasks.Owner, currentOwner: () -> Boolean,
                        admitOwner: ((() -> Unit) -> Boolean)): BackgroundDisplay? {
          fun current() = currentOwner() && !Thread.currentThread().isInterrupted
@@ -33,8 +33,8 @@ index dcd93407f..969fc4876 100644
 +        if (mode == "off" || !androidOk() || screenActive) return null
          val selection = synchronized(this) {
              synchronized(keepGuard) {
-                 if (selfCheckBorrow != null || interruptRequested || !current()) return null
-@@ -836,6 +842,21 @@ class BackgroundControl private constructor(context: Context) {
+                 if (borrowActive || interruptRequested || !current()) return null
+@@ -959,6 +965,21 @@ class BackgroundControl private constructor(context: Context) {
  
      // ---- channel plumbing --------------------------------------------------
  

@@ -131,32 +131,37 @@ class PhoneBridgeController extends Notifier<PhoneBridgeView> {
   }
 
   Future<void> _start() async {
-    final settings = ref.read(settingsProvider);
-    final endpoint = phoneBridgeEndpoint(settings.customWebUrl, customWsUrl: settings.phoneBridgeWsUrl);
-    if (endpoint == null) {
-      _fail('先在远程主机里填网页版链接');
-      return;
+    try {
+      final settings = ref.read(settingsProvider);
+      final endpoint = phoneBridgeEndpoint(settings.customWebUrl, customWsUrl: settings.phoneBridgeWsUrl);
+      if (endpoint == null) {
+        _fail('先在远程主机里填网页版链接');
+        return;
+      }
+      if (settings.phoneBridgeToken.trim().isEmpty) {
+        _fail('先填配对码');
+        return;
+      }
+      final link = await resolvePhoneBridgeLink(preference: settings.phoneBridgeTier, endpoint: endpoint);
+      if (!ref.mounted) return;
+      final client = PhoneBridgeClient(
+        endpoint: endpoint,
+        token: settings.phoneBridgeToken.trim(),
+        device: await _device(),
+        link: link,
+        onStatus: (status) {
+          state = PhoneBridgeView(status: status, audit: state.audit);
+        },
+        onAudit: (entry) {
+          final audit = [entry, ...state.audit].take(50).toList(growable: false);
+          state = PhoneBridgeView(status: state.status, audit: audit);
+        },
+      );
+      _client = client;
+      await client.start();
+    } catch (error) {
+      _fail('$error');
     }
-    if (settings.phoneBridgeToken.trim().isEmpty) {
-      _fail('先填配对码');
-      return;
-    }
-    final link = await resolvePhoneBridgeLink(preference: settings.phoneBridgeTier, endpoint: endpoint);
-    final client = PhoneBridgeClient(
-      endpoint: endpoint,
-      token: settings.phoneBridgeToken.trim(),
-      device: await _device(),
-      link: link,
-      onStatus: (status) {
-        state = PhoneBridgeView(status: status, audit: state.audit);
-      },
-      onAudit: (entry) {
-        final audit = [entry, ...state.audit].take(50).toList(growable: false);
-        state = PhoneBridgeView(status: state.status, audit: audit);
-      },
-    );
-    _client = client;
-    await client.start();
   }
 
   Future<void> _stop() async {

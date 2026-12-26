@@ -1,0 +1,21 @@
+diff --git a/app/lib/l10n/parts/web_ru.arb b/app/lib/l10n/parts/web_ru.arb
+index 49a92715c..404660ac3 100644
+--- a/app/lib/l10n/parts/web_ru.arb
++++ b/app/lib/l10n/parts/web_ru.arb
+@@ -40,5 +40,15 @@
+   "webTargetNewChatFailed": "Не удалось создать чат. Открыта главная страница DSH Web.",
+   "webTargetPageFailed": "Не удалось открыть эту страницу. Открыта главная страница DSH Web.",
+   "webConnectHostFirst": "Сначала подключитесь к «{name}», чтобы открыть DSH Web",
+-  "webTargetTabMissing": "Эта вкладка не найдена — возможно, её плагин выключен."
++  "webTargetTabMissing": "Эта вкладка не найдена — возможно, её плагин выключен.",
++  "webCustomLinkTitle": "Веб-ссылка",
++  "webCustomLinkRowHint": "Введите любой веб-адрес и откройте его прямо в приложении",
++  "webCustomLinkField": "Веб-адрес",
++  "webCustomLinkDialogHint": "Вставьте веб-адрес DSH (можно с ?token=…). Адрес хранится только на этом телефоне.",
++  "webCustomLinkOpen": "Открыть",
++  "webCustomLinkInvalid": "Неверный адрес: должен начинаться с http:// или https://",
++  "webHostNoToken": "В адресе нет token: добавьте ?token=… в конец ссылки",
++  "webHostSwitcher": "Веб-хост",
++  "webHostSwitcherHint": "Прямое подключение к указанному веб-адресу DSH",
++  "webHostConnect": "Сохранить и подключить"
+ }

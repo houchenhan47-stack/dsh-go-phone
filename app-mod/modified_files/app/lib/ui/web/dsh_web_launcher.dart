@@ -67,6 +67,8 @@ final dshWebAccessProvider = Provider.autoDispose<DshWebAccess>((ref) {
   switch (host.kind) {
     case HostKind.local:
       return const LocalDshWeb();
+    case HostKind.computer:
+      return NoDshWeb(appL10n.webConnectHostFirst(ref.watch(hostNameProvider(host)) ?? appL10n.commonRemoteHost));
     case HostKind.web:
       final target = WebHostTarget.parse(ref.watch(settingsProvider.select((s) => s.customWebUrl)));
       if (target == null) return NoDshWeb(appL10n.webHostUnavailable);

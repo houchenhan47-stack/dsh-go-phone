@@ -1,0 +1,221 @@
+diff --git a/app/lib/l10n/gen/app_localizations_es.dart b/app/lib/l10n/gen/app_localizations_es.dart
+index b0ba33ba1..92cc88306 100644
+--- a/app/lib/l10n/gen/app_localizations_es.dart
++++ b/app/lib/l10n/gen/app_localizations_es.dart
+@@ -22790,6 +22790,152 @@ class L10nEs extends L10n {
+   String get phonePrivilegedRootRiskBody =>
+       'Magisk, KernelSU o APatch mostrarán un aviso de autorización. Si lo permites, DSH Go ejecutará su servicio en segundo plano como root.\n\nSolo volverá a solicitarlo automáticamente tras una desconexión o reinicio si \"Mantener canal root\" está activado.';
+ 
++  @override
++  String get phoneBridgeTitle => 'Puente del teléfono';
++
++  @override
++  String get phoneBridgeSubtitle =>
++      'Deja que DSH en el ordenador ejecute comandos en este teléfono con root, Shizuku/ADB o permisos de app. Si apagas el interruptor, se corta al instante';
++
++  @override
++  String get phoneBridgePairCode => 'Código de emparejamiento';
++
++  @override
++  String get phoneBridgeTokenUnset => 'Sin definir';
++
++  @override
++  String get phoneBridgeStatus => 'Estado del enlace';
++
++  @override
++  String get phoneBridgePhaseOff => 'Apagado';
++
++  @override
++  String get phoneBridgePhaseConnecting => 'Conectando';
++
++  @override
++  String get phoneBridgePhaseConnected => 'Conectado';
++
++  @override
++  String get phoneBridgePhaseRetrying => 'Reconectando';
++
++  @override
++  String get phoneBridgePhaseFailed => 'Error de conexión';
++
++  @override
++  String get phoneBridgeAudit => 'Comandos recientes';
++
++  @override
++  String get phoneBridgeAuditEmpty => 'Aún no se ha ejecutado ningún comando';
++
++  @override
++  String get phoneBridgeTokenTitle => 'Código de emparejamiento del puente del teléfono';
++
++  @override
++  String get phoneBridgeTokenHint => 'Debe coincidir con el token del plugin dsh-go-phone en el ordenador';
++
++  @override
++  String get phoneBridgeTokenInvalid => 'El código de emparejamiento no puede estar vacío';
++
++  @override
++  String get phoneBridgeNoHost => 'Primero pon la dirección web en Hosts remotos';
++
++  @override
++  String get phoneBridgeDevice => 'Dispositivo';
++
++  @override
++  String get phoneBridgeExecCount => 'Ejecutados';
++
++  @override
++  String phoneBridgeCommands(int count) {
++    return '$count comandos';
++  }
++
++  @override
++  String get phoneBridgeTokenDialogHint =>
++      'Este código solo sirve para el puente del teléfono; no es el token de inicio de la web.';
++
++  @override
++  String get phoneBridgeRootCheck => 'Entorno Root';
++
++  @override
++  String get phoneBridgeRootInstalled => 'Se encontró su; los comandos se ejecutan como root si es posible';
++
++  @override
++  String get phoneBridgeRootMissing => 'No se encontró su; los comandos se ejecutan como usuario de la app';
++
++  @override
++  String get phoneBridgeRunMode => 'Ejecutar como';
++
++  @override
++  String get phoneBridgeRunModeRoot => 'root';
++
++  @override
++  String get phoneBridgeRunModePrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeRunModeUser => 'Usuario de la app';
++
++  @override
++  String get phoneBridgeTier => 'Nivel de permiso';
++
++  @override
++  String get phoneBridgeTierHint =>
++      'El permiso máximo que puede usar el puente: root necesita su, el segundo nivel Shizuku o ADB, y el básico ejecuta como la app';
++
++  @override
++  String get phoneBridgeTierDialogTitle => 'Nivel de permiso del puente del teléfono';
++
++  @override
++  String get phoneBridgeTierAuto => 'Automático';
++
++  @override
++  String get phoneBridgeTierRoot => 'Root';
++
++  @override
++  String get phoneBridgeTierPrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeTierUser => 'Usuario de la app';
++
++  @override
++  String get phoneBridgeTierAutoHint =>
++      'Root si hay su; si no, Shizuku/ADB cuando esté listo; por último, el usuario de la app';
++
++  @override
++  String get phoneBridgeTierRootHint => 'Solo su; si falta o no está listo, baja automáticamente al nivel disponible';
++
++  @override
++  String get phoneBridgeTierPrivilegedHint =>
++      'Shell de Shizuku o ADB inalámbrico (normalmente uid shell); al elegir este nivel se activa y conecta esa capacidad';
++
++  @override
++  String get phoneBridgeTierUserHint => 'Solo comandos normales con los permisos de la propia app';
++
++  @override
++  String get phoneBridgeShellPermissionNotice => 'Primero concede permiso de ADB / Shizuku';
++
++  @override
++  String get phoneBridgeWsTitle => 'Dirección WS personalizada';
++
++  @override
++  String get phoneBridgeWsHint =>
++      'Vacío: se deriva de la dirección web; al compartir con otros, pon la dirección ws(s) completa';
++
++  @override
++  String get phoneBridgeWsUnset => 'Seguir la dirección web';
++
++  @override
++  String get phoneBridgeWsSet => 'Definida';
++
++  @override
++  String get phoneBridgeWsInvalid => 'Dirección no válida: usa ws://, wss:// o una dirección http(s)';
++
++  @override
++  String get phoneBridgeWsDialogTitle => 'Dirección WS personalizada';
++
++  @override
++  String get phoneBridgeWsDialogHint => 'p. ej. wss://dsh.example.com/dsh-go/phone; vacío para seguir la dirección web';
++
+   @override
+   String phoneKeepTitle(String mode) {
+     String _temp0 = intl.Intl.selectLogic(mode, {
+@@ -28199,6 +28345,13 @@ class L10nEs extends L10n {
+   @override
+   String get remoteWebUnavailable => 'No disponible temporalmente. Inténtalo más tarde.';
+ 
++  @override
++  String get remoteCustomWebTitle => 'Dirección personalizada de la interfaz web';
++
++  @override
++  String get remoteCustomWebHint =>
++      'Indica la dirección web de DSH (con ?token=…). No hace falta SSH; al guardarla se añade como host remoto.';
++
+   @override
+   String get riskDontShowAgain => 'No volver a mostrar';
+ 
+@@ -33152,6 +33305,11 @@ class L10nEs extends L10n {
+   @override
+   String get statePasteFailed => 'No se pudo leer el portapapeles. Inténtalo de nuevo o escríbelo.';
+ 
++  @override
++  String stateHostWebLabel(String name) {
++    return '$name · Web';
++  }
++
+   @override
+   String get systemActionsTitle => 'Acciones del sistema';
+ 
+@@ -40897,6 +41055,37 @@ class L10nEs extends L10n {
+   @override
+   String get webTargetTabMissing => 'No se encontró esta pestaña. Puede que su plugin esté desactivado.';
+ 
++  @override
++  String get webCustomLinkTitle => 'Enlace web';
++
++  @override
++  String get webCustomLinkRowHint => 'Escribe cualquier dirección web y ábrela en esta app';
++
++  @override
++  String get webCustomLinkField => 'Dirección web';
++
++  @override
++  String get webCustomLinkDialogHint =>
++      'Pega la dirección web de DSH, con su ?token=… si lo tiene. La dirección solo se guarda en este teléfono.';
++
++  @override
++  String get webCustomLinkOpen => 'Abrir';
++
++  @override
++  String get webCustomLinkInvalid => 'Dirección no válida: debe empezar por http:// o https://';
++
++  @override
++  String get webHostNoToken => 'La dirección no tiene token: añade ?token=… al final del enlace';
++
++  @override
++  String get webHostSwitcher => 'Host web';
++
++  @override
++  String get webHostSwitcherHint => 'Conecta directamente a la dirección web de DSH que escribiste';
++
++  @override
++  String get webHostConnect => 'Guardar y conectar';
++
+   @override
+   String get workshopTitle => 'Taller';
+ 

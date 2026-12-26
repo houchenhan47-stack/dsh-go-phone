@@ -1,8 +1,8 @@
 diff --git a/app/lib/l10n/parts/web_en.arb b/app/lib/l10n/parts/web_en.arb
-index 9a1a99cbf..a5eda3168 100644
+index 9a1a99cbf..42b387d04 100644
 --- a/app/lib/l10n/parts/web_en.arb
 +++ b/app/lib/l10n/parts/web_en.arb
-@@ -40,5 +40,18 @@
+@@ -40,5 +40,15 @@
    "webTargetNewChatFailed": "Couldn’t start a chat. You’re on the DSH Web home page.",
    "webTargetPageFailed": "Couldn’t open this page. You’re on the DSH Web home page.",
    "webConnectHostFirst": "Connect to “{name}” to open DSH Web",
@@ -14,11 +14,8 @@ index 9a1a99cbf..a5eda3168 100644
 +  "webCustomLinkDialogHint": "Paste the DSH Web address, with its ?token=… if it has one. The address stays on this phone.",
 +  "webCustomLinkOpen": "Open",
 +  "webCustomLinkInvalid": "Not a web address: it must start with http:// or https://",
-+  "webCustomLinkKeywords": "url,link,web,address,custom",
 +  "webHostNoToken": "The address carries no token: append ?token=… to the link",
 +  "webHostSwitcher": "Web host",
 +  "webHostSwitcherHint": "Connect straight to the DSH Web address you typed",
-+  "webHostConnect": "Save and connect",
-+  "remoteCustomWebTitle": "Custom web UI address",
-+  "remoteCustomWebHint": "Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts."
++  "webHostConnect": "Save and connect"
  }

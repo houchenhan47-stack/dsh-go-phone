@@ -1,8 +1,8 @@
 diff --git a/app/lib/l10n/gen/app_localizations.dart b/app/lib/l10n/gen/app_localizations.dart
-index 136b6f6c9..df90158b1 100644
+index 903ba11ab..2d4e160f2 100644
 --- a/app/lib/l10n/gen/app_localizations.dart
 +++ b/app/lib/l10n/gen/app_localizations.dart
-@@ -34254,6 +34254,282 @@ abstract class L10n {
+@@ -39539,6 +39539,282 @@ abstract class L10n {
    /// **'Magisk、KernelSU 或 APatch 将弹出授权。允许后，DSH Go 以 root 运行后台服务。\n\n仅开启「保持 root 通道」时，断开或重启后才自动重新申请。'**
    String get phonePrivilegedRootRiskBody;
  
@@ -285,7 +285,26 @@ index 136b6f6c9..df90158b1 100644
    /// No description provided for @phoneKeepTitle.
    ///
    /// In zh, this message translates to:
-@@ -50688,6 +50964,12 @@ abstract class L10n {
+@@ -48605,6 +48881,18 @@ abstract class L10n {
+   /// **'暂时无法打开，请稍后重试'**
+   String get remoteWebUnavailable;
+ 
++  /// No description provided for @remoteCustomWebTitle.
++  ///
++  /// In zh, this message translates to:
++  /// **'自定义 Web UI 地址'**
++  String get remoteCustomWebTitle;
++
++  /// No description provided for @remoteCustomWebHint.
++  ///
++  /// In zh, this message translates to:
++  /// **'填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。'**
++  String get remoteCustomWebHint;
++
+   /// No description provided for @riskDontShowAgain.
+   ///
+   /// In zh, this message translates to:
+@@ -57149,6 +57437,12 @@ abstract class L10n {
    /// **'读不到剪贴板，请重试或手动输入'**
    String get statePasteFailed;
  
@@ -298,7 +317,7 @@ index 136b6f6c9..df90158b1 100644
    /// No description provided for @systemActionsTitle.
    ///
    /// In zh, this message translates to:
-@@ -63260,6 +63542,84 @@ abstract class L10n {
+@@ -69739,6 +70033,66 @@ abstract class L10n {
    /// **'没找到这个标签页，可能它的插件没开'**
    String get webTargetTabMissing;
  
@@ -338,12 +357,6 @@ index 136b6f6c9..df90158b1 100644
 +  /// **'地址无效，需要以 http:// 或 https:// 开头'**
 +  String get webCustomLinkInvalid;
 +
-+  /// No description provided for @webCustomLinkKeywords.
-+  ///
-+  /// In zh, this message translates to:
-+  /// **'网址,链接,网页,地址,url,自定义'**
-+  String get webCustomLinkKeywords;
-+
 +  /// No description provided for @webHostNoToken.
 +  ///
 +  /// In zh, this message translates to:
@@ -367,18 +380,6 @@ index 136b6f6c9..df90158b1 100644
 +  /// In zh, this message translates to:
 +  /// **'保存并连接'**
 +  String get webHostConnect;
-+
-+  /// No description provided for @remoteCustomWebTitle.
-+  ///
-+  /// In zh, this message translates to:
-+  /// **'自定义 Web UI 地址'**
-+  String get remoteCustomWebTitle;
-+
-+  /// No description provided for @remoteCustomWebHint.
-+  ///
-+  /// In zh, this message translates to:
-+  /// **'填 DSH 网页版地址（带 ?token=…），无需 SSH，保存后作为远程主机接入。'**
-+  String get remoteCustomWebHint;
 +
    /// No description provided for @workshopTitle.
    ///

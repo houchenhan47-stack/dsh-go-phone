@@ -28,7 +28,7 @@
   "stateAlertTurnDone": "This turn finished",
   "stateAlertOutputLimit": "Ended · Output limit reached",
   "stateAlertTurnBlocked": "This turn was blocked",
-  "stateAlertEngineRestarted": "Interrupted · Engine restarted",
+  "stateAlertEngineRestarted": "Interrupted · Turn did not finish",
   "stateAlertMissingKey": "Error · No API key set",
   "stateAlertTurnFailed": "This turn failed",
   "stateRunCommand": "Run command",
@@ -390,6 +390,5 @@
   "statePasteDenied": "Paste wasn’t allowed. Tap Paste again.",
   "statePasteBusy": "The paste prompt is still closing. Finish or cancel it, then retry.",
   "statePasteFailed": "Couldn’t read clipboard. Retry or type it in.",
-  "stateHostWebLabel": "{name} · Web",
-  "@stateHostWebLabel": {"placeholders": {"name": {"type": "String"}}}
+  "stateHostWebLabel": "{name} · Web"
 }

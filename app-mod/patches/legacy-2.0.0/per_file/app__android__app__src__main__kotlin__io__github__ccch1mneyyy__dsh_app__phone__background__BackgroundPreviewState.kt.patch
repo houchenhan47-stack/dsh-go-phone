@@ -1,0 +1,88 @@
+diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPreviewState.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPreviewState.kt
+index 4c7aaab57..61a059ef4 100644
+--- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPreviewState.kt
++++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/BackgroundPreviewState.kt
+@@ -3,7 +3,10 @@ package io.github.ccch1mneyyy.dsh_app.phone.background
+ /** In-memory preview ownership. No Android objects or agent observation identifiers live here. */
+ internal class BackgroundPreviewState {
+     data class RawFrame(val width: Int, val height: Int, val pixels: ByteArray)
+-    data class Frame(val width: Int, val height: Int, val pixels: IntArray, val jpeg: ByteArray)
++    // A published frame only needs identity for deduplication; keeping the full pixel array here
++    // meant allocating and retaining another multi-megabyte buffer for every frame.
++    data class Frame(val width: Int, val height: Int, val pixelHash: Long, val jpeg: ByteArray)
++    data class Tuning(val intervalMs: Long, val shortSide: Int, val quality: Int, val maxBytes: Int)
+     data class Snapshot(val generation: Long, val sequence: Long, val state: String,
+         val reason: String? = null, val frame: Frame? = null)
+     class Ticket internal constructor(val readerEpoch: Long, val candidate: RawFrame?)
+@@ -17,9 +20,23 @@ internal class BackgroundPreviewState {
+     private var pending: Ticket? = null
+     private var candidate: RawFrame? = null
+     private var lastStarted: Long? = null
+-    private var lastPublished: Long? = null
++    private var tuning = Tuning(INTERVAL_MS, 360, 65, MAX_BYTES)
+ 
+     @Synchronized fun snapshot(): Snapshot = snapshot
++    @Synchronized fun tuning(): Tuning = tuning
++    @Synchronized fun configureTuning(intervalMs: Long, shortSide: Int, quality: Int) {
++        val side = shortSide.coerceIn(360, 1080)
++        val next = Tuning(
++            // 60 fps is allowed for short bursts; the default stream targets 30 fps.
++            intervalMs = intervalMs.coerceIn(16L, 200L),
++            shortSide = side,
++            quality = quality.coerceIn(40, 90),
++            // A busy 720p screen can easily exceed 256 KiB. The bridge is only open while the
++            // console is watching, and the tunnel has headroom, so prefer a complete frame.
++            maxBytes = if (side >= 720) 1024 * 1024 else 512 * 1024,
++        )
++        if (next != tuning) tuning = next
++    }
+     @Synchronized fun acceptsCandidate(): Boolean = enabled && !blocked
+ 
+     @Synchronized fun configure(value: Boolean) {
+@@ -47,7 +64,7 @@ internal class BackgroundPreviewState {
+ 
+     /** An Agent capture found no usable frame; an earlier picture must not mask that outcome. */
+     @Synchronized fun observationUnavailable(reason: String?) {
+-        if (!enabled || blocked) return
++        if (!enabled) return
+         readerEpoch++ // Capture can fail before readerChanged; a late encoder must not restore its old frame.
+         candidate = null
+         update(if (reason == null) "waiting" else "unavailable", reason)
+@@ -68,8 +85,14 @@ internal class BackgroundPreviewState {
+     }
+ 
+     @Synchronized fun begin(now: Long): Ticket? {
+-        if (!enabled || blocked || pending != null || lastStarted?.let { now - it < INTERVAL_MS } == true ||
+-            lastPublished?.let { now - it < INTERVAL_MS } == true) return null
++        // Keep the requested cadence even on a still screen. The change detector still suppresses
++        // duplicate JPEGs, but a tap or scroll must show up on the next frame instead of waiting
++        // for a 150 ms idle backoff to expire.
++        val interval = tuning.intervalMs
++        // Only throttle the *start* of a capture. Also checking the last publish time
++        // made a 30 fps request publish only every other frame once encode took longer
++        // than the remaining interval (observed as a hard 15 fps ceiling).
++        if (!enabled || blocked || pending != null || lastStarted?.let { now - it < interval } == true) return null
+         lastStarted = now
+         return Ticket(readerEpoch, candidate).also { pending = it }
+     }
+@@ -81,17 +104,14 @@ internal class BackgroundPreviewState {
+         if (current(ticket)) candidate = null
+     }
+ 
+-    @Synchronized fun changed(ticket: Ticket, pixels: IntArray, width: Int, height: Int): Boolean {
++    @Synchronized fun changed(ticket: Ticket, pixelHash: Long, width: Int, height: Int): Boolean {
+         if (!current(ticket)) return false
+         val old = snapshot.frame
+-        return old == null || old.width != width || old.height != height || !old.pixels.contentEquals(pixels)
++        return old == null || old.width != width || old.height != height || old.pixelHash != pixelHash
+     }
+ 
+     @Synchronized fun publish(ticket: Ticket, frame: Frame, now: Long) {
+-        if (current(ticket)) {
+-            lastPublished = now
+-            update("frame", frame = frame)
+-        }
++        if (current(ticket)) update("frame", frame = frame)
+     }
+ 
+     @Synchronized fun unavailable(ticket: Ticket, reason: String) {

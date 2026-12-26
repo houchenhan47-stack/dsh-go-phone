@@ -1,0 +1,13 @@
+diff --git a/app/lib/l10n/parts/remote_web_en.arb b/app/lib/l10n/parts/remote_web_en.arb
+index fb6b2bfec..9f3f46ec7 100644
+--- a/app/lib/l10n/parts/remote_web_en.arb
++++ b/app/lib/l10n/parts/remote_web_en.arb
+@@ -12,5 +12,7 @@
+   "remoteWebSessionExpired": "The web connection expired. Try again.",
+   "remoteWebPlatformUnavailable": "This platform does not yet support this web entry. Use the native remote interface.",
+   "remoteWebTryAgain": "Temporarily unable to open the page. Check the Host connection and try again.",
+-  "remoteWebUnavailable": "Temporarily unable to open. Please try again later."
++  "remoteWebUnavailable": "Temporarily unable to open. Please try again later.",
++  "remoteCustomWebTitle": "Custom web UI address",
++  "remoteCustomWebHint": "Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts."
+ }

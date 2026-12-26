@@ -1,5 +1,5 @@
 diff --git a/app/lib/ui/plugins/islands/island_gate.dart b/app/lib/ui/plugins/islands/island_gate.dart
-index db5cea1d5..96a63a1a0 100644
+index 812308223..0347f9b41 100644
 --- a/app/lib/ui/plugins/islands/island_gate.dart
 +++ b/app/lib/ui/plugins/islands/island_gate.dart
 @@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +15,7 @@ index db5cea1d5..96a63a1a0 100644
  /// (the route guard, §9).
 @@ -44,6 +46,7 @@ bool islandHostAllowed(
  }) => switch (kind) {
-   HostKind.relay => false,
+   HostKind.relay || HostKind.computer => false,
    HostKind.ssh => true,
 +  HostKind.web => true,
    HostKind.local => override || (reported == true && probed == RouteGuard.present),
@@ -29,6 +29,6 @@ index db5cea1d5..96a63a1a0 100644
 +      final target = WebHostTarget.parse(ref.watch(settingsProvider.select((s) => s.customWebUrl)));
 +      if (target == null) return null;
 +      return islandLaunchUri(target.baseUri.toString(), target.token);
-     case HostKind.relay:
+     case HostKind.relay || HostKind.computer:
        return null;
    }

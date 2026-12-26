@@ -1,0 +1,13 @@
+diff --git a/app/lib/l10n/parts/remote_web_ja.arb b/app/lib/l10n/parts/remote_web_ja.arb
+index 4f610b0f8..d03eb4c1b 100644
+--- a/app/lib/l10n/parts/remote_web_ja.arb
++++ b/app/lib/l10n/parts/remote_web_ja.arb
+@@ -12,5 +12,7 @@
+   "remoteWebSessionExpired": "Web 接続の期限が切れました。もう一度お試しください。",
+   "remoteWebPlatformUnavailable": "現在のプラットフォームはこの Web 入口にまだ対応していません。ネイティブのリモート画面をご利用ください。",
+   "remoteWebTryAgain": "一時的にページを開けません。ホスト接続を確認してから再試行してください。",
+-  "remoteWebUnavailable": "一時的に開けません。しばらくしてからお試しください"
++  "remoteWebUnavailable": "一時的に開けません。しばらくしてからお試しください",
++  "remoteCustomWebTitle": "カスタム Web UI アドレス",
++  "remoteCustomWebHint": "DSH Web アドレス（?token=… 付き）を入力します。SSH 不要で、保存するとリモートホストとして追加されます。"
+ }

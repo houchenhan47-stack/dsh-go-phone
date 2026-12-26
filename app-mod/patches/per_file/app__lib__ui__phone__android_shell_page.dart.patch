@@ -1,8 +1,8 @@
 diff --git a/app/lib/ui/phone/android_shell_page.dart b/app/lib/ui/phone/android_shell_page.dart
-index 4fdac30bb..f0c1606df 100644
+index acdf69698..ad9e5a03f 100644
 --- a/app/lib/ui/phone/android_shell_page.dart
 +++ b/app/lib/ui/phone/android_shell_page.dart
-@@ -44,7 +44,10 @@ String androidShellErrorText(L10n l10n, String code) => switch (code) {
+@@ -48,7 +48,10 @@ String androidShellErrorText(L10n l10n, String code) => switch (code) {
  
  /// Setup is separate from screen control; only its master switch gates enabling.
  class AndroidShellPage extends ConsumerStatefulWidget {
@@ -14,7 +14,7 @@ index 4fdac30bb..f0c1606df 100644
  
    @override
    ConsumerState<AndroidShellPage> createState() => _AndroidShellPageState();
-@@ -73,6 +76,22 @@ class _AndroidShellPageState extends ConsumerState<AndroidShellPage> {
+@@ -77,6 +80,22 @@ class _AndroidShellPageState extends ConsumerState<AndroidShellPage> {
        },
      );
      unawaited(_refresh());

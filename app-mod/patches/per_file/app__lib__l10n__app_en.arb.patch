@@ -1,8 +1,8 @@
 diff --git a/app/lib/l10n/app_en.arb b/app/lib/l10n/app_en.arb
-index 7d673383b..42c009f9e 100644
+index 855f4e362..7b63f7890 100644
 --- a/app/lib/l10n/app_en.arb
 +++ b/app/lib/l10n/app_en.arb
-@@ -5690,6 +5690,52 @@
+@@ -6569,6 +6569,52 @@
    "phonePrivilegedSuggested": "Suggested",
    "phonePrivilegedRootRiskTitle": "Give DSH Go root access?",
    "phonePrivilegedRootRiskBody": "Magisk, KernelSU, or APatch will prompt you. Once allowed, DSH Go runs its background service as root.\n\nIt auto-renews after a disconnect or restart only if “Keep root channel” is on.",
@@ -55,7 +55,16 @@ index 7d673383b..42c009f9e 100644
    "phoneKeepTitle": "{mode, select, shizuku{Keep Shizuku channel} sui{Keep Sui channel} root{Keep root channel} adb{Keep Direct ADB channel} other{Keep this channel}}",
    "phoneKeepRootDescription": "After a drop, an app restart or a reboot, DSH Go asks your root manager again by itself. The manager still decides.",
    "phoneKeepSharedDescription": "After a drop, an app restart or a reboot, DSH Go reconnects with the permission it already has. It never asks for permission.",
-@@ -8429,6 +8475,7 @@
+@@ -8080,6 +8126,8 @@
+   "remoteWebPlatformUnavailable": "This platform does not yet support this web entry. Use the native remote interface.",
+   "remoteWebTryAgain": "Temporarily unable to open the page. Check the Host connection and try again.",
+   "remoteWebUnavailable": "Temporarily unable to open. Please try again later.",
++  "remoteCustomWebTitle": "Custom web UI address",
++  "remoteCustomWebHint": "Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts.",
+   "riskDontShowAgain": "Don’t show again",
+   "riskAskAi": "Not sure? Ask AI",
+   "riskConfirmAlwaysAction": "Skip confirmation",
+@@ -9504,6 +9552,7 @@
    "statePasteDenied": "Paste wasn’t allowed. Tap Paste again.",
    "statePasteBusy": "The paste prompt is still closing. Finish or cancel it, then retry.",
    "statePasteFailed": "Couldn’t read clipboard. Retry or type it in.",
@@ -63,7 +72,7 @@ index 7d673383b..42c009f9e 100644
    "systemActionsTitle": "System actions",
    "systemActionsSubtitle": "Let the AI open apps and system pages for you. Turn it off anytime",
    "systemActionsReady": "On",
-@@ -10523,6 +10570,19 @@
+@@ -11601,6 +11650,16 @@
    "webTargetPageFailed": "Couldn’t open this page. You’re on the DSH Web home page.",
    "webConnectHostFirst": "Connect to “{name}” to open DSH Web",
    "webTargetTabMissing": "Couldn’t find this tab. Its plugin may be off.",
@@ -73,13 +82,10 @@ index 7d673383b..42c009f9e 100644
 +  "webCustomLinkDialogHint": "Paste the DSH Web address, with its ?token=… if it has one. The address stays on this phone.",
 +  "webCustomLinkOpen": "Open",
 +  "webCustomLinkInvalid": "Not a web address: it must start with http:// or https://",
-+  "webCustomLinkKeywords": "url,link,web,address,custom",
 +  "webHostNoToken": "The address carries no token: append ?token=… to the link",
 +  "webHostSwitcher": "Web host",
 +  "webHostSwitcherHint": "Connect straight to the DSH Web address you typed",
 +  "webHostConnect": "Save and connect",
-+  "remoteCustomWebTitle": "Custom web UI address",
-+  "remoteCustomWebHint": "Point at a DSH Web address with its token. No SSH needed; it joins your remote hosts.",
    "workshopTitle": "Workshop",
    "workshopSubtitle": "Themes, pets and companions made by others. Install the ones you like",
    "workshopEntrySubtitle": "Find pets and companions made by others",

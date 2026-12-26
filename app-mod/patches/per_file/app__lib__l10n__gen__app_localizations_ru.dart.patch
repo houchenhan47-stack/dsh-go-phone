@@ -1,0 +1,220 @@
+diff --git a/app/lib/l10n/gen/app_localizations_ru.dart b/app/lib/l10n/gen/app_localizations_ru.dart
+index 46f1d2ce0..00e2dafe9 100644
+--- a/app/lib/l10n/gen/app_localizations_ru.dart
++++ b/app/lib/l10n/gen/app_localizations_ru.dart
+@@ -23355,6 +23355,151 @@ class L10nRu extends L10n {
+   String get phonePrivilegedRootRiskBody =>
+       'Magisk, KernelSU или APatch запросит подтверждение. После одобрения DSH Go запустит фоновую службу с правами Root.\n\nПовторный запрос после обрыва или перезагрузки выполняется только при включённой опции «Сохранять канал Root».';
+ 
++  @override
++  String get phoneBridgeTitle => 'Мост телефона';
++
++  @override
++  String get phoneBridgeSubtitle =>
++      'Разрешить DSH на компьютере выполнять команды на этом телефоне: root, Shizuku/ADB или права приложения. Выключите переключатель — связь сразу прервётся';
++
++  @override
++  String get phoneBridgePairCode => 'Код сопряжения';
++
++  @override
++  String get phoneBridgeTokenUnset => 'Не задан';
++
++  @override
++  String get phoneBridgeStatus => 'Состояние связи';
++
++  @override
++  String get phoneBridgePhaseOff => 'Выкл.';
++
++  @override
++  String get phoneBridgePhaseConnecting => 'Подключение';
++
++  @override
++  String get phoneBridgePhaseConnected => 'Подключено';
++
++  @override
++  String get phoneBridgePhaseRetrying => 'Переподключение';
++
++  @override
++  String get phoneBridgePhaseFailed => 'Ошибка подключения';
++
++  @override
++  String get phoneBridgeAudit => 'Последние команды';
++
++  @override
++  String get phoneBridgeAuditEmpty => 'Команды ещё не выполнялись';
++
++  @override
++  String get phoneBridgeTokenTitle => 'Код сопряжения моста телефона';
++
++  @override
++  String get phoneBridgeTokenHint => 'Должен совпадать с token в плагине dsh-go-phone на компьютере';
++
++  @override
++  String get phoneBridgeTokenInvalid => 'Код сопряжения не может быть пустым';
++
++  @override
++  String get phoneBridgeNoHost => 'Сначала укажите веб-адрес в разделе «Удалённые хосты»';
++
++  @override
++  String get phoneBridgeDevice => 'Устройство';
++
++  @override
++  String get phoneBridgeExecCount => 'Выполнено';
++
++  @override
++  String phoneBridgeCommands(int count) {
++    return 'команд: $count';
++  }
++
++  @override
++  String get phoneBridgeTokenDialogHint => 'Этот код только для моста телефона; это не токен запуска веб-версии.';
++
++  @override
++  String get phoneBridgeRootCheck => 'Среда Root';
++
++  @override
++  String get phoneBridgeRootInstalled => 'Найден su; команды по возможности выполняются от root';
++
++  @override
++  String get phoneBridgeRootMissing => 'su не найден; команды выполняются с правами приложения';
++
++  @override
++  String get phoneBridgeRunMode => 'От имени';
++
++  @override
++  String get phoneBridgeRunModeRoot => 'root';
++
++  @override
++  String get phoneBridgeRunModePrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeRunModeUser => 'Пользователь приложения';
++
++  @override
++  String get phoneBridgeTier => 'Уровень прав';
++
++  @override
++  String get phoneBridgeTierHint =>
++      'Наивысшие права для моста: root нужен su, второму уровню — Shizuku или ADB, базовый работает от приложения';
++
++  @override
++  String get phoneBridgeTierDialogTitle => 'Уровень прав моста телефона';
++
++  @override
++  String get phoneBridgeTierAuto => 'Авто';
++
++  @override
++  String get phoneBridgeTierRoot => 'Root';
++
++  @override
++  String get phoneBridgeTierPrivileged => 'Shizuku / ADB';
++
++  @override
++  String get phoneBridgeTierUser => 'Пользователь приложения';
++
++  @override
++  String get phoneBridgeTierAutoHint =>
++      'root при наличии su, иначе Shizuku/ADB, когда готов, иначе пользователь приложения';
++
++  @override
++  String get phoneBridgeTierRootHint =>
++      'Только su; при отсутствии su или неготовности автоматически переключается на доступный уровень';
++
++  @override
++  String get phoneBridgeTierPrivilegedHint =>
++      'Shell через Shizuku или беспроводной ADB (обычно uid shell); выбор уровня включает и подключает этот shell';
++
++  @override
++  String get phoneBridgeTierUserHint => 'Только обычные команды с правами самого приложения';
++
++  @override
++  String get phoneBridgeShellPermissionNotice => 'Сначала выдайте доступ ADB / Shizuku';
++
++  @override
++  String get phoneBridgeWsTitle => 'Свой WS-адрес';
++
++  @override
++  String get phoneBridgeWsHint => 'Пусто — выводится из веб-адреса; для публикации укажите полный ws(s)-адрес';
++
++  @override
++  String get phoneBridgeWsUnset => 'Следовать веб-адресу';
++
++  @override
++  String get phoneBridgeWsSet => 'Задан';
++
++  @override
++  String get phoneBridgeWsInvalid => 'Неверный адрес: нужен ws://, wss:// или http(s)-адрес';
++
++  @override
++  String get phoneBridgeWsDialogTitle => 'Свой WS-адрес';
++
++  @override
++  String get phoneBridgeWsDialogHint => 'Например, wss://dsh.example.com/dsh-go/phone; пусто — следовать веб-адресу';
++
+   @override
+   String phoneKeepTitle(String mode) {
+     String _temp0 = intl.Intl.selectLogic(mode, {
+@@ -29008,6 +29153,13 @@ class L10nRu extends L10n {
+   @override
+   String get remoteWebUnavailable => 'Временно не удаётся открыть. Попробуйте позже.';
+ 
++  @override
++  String get remoteCustomWebTitle => 'Свой адрес веб-интерфейса';
++
++  @override
++  String get remoteCustomWebHint =>
++      'Укажите веб-адрес DSH (с ?token=…). SSH не нужен; после сохранения он станет удалённым хостом.';
++
+   @override
+   String get riskDontShowAgain => 'Больше не показывать';
+ 
+@@ -34083,6 +34235,11 @@ class L10nRu extends L10n {
+   @override
+   String get statePasteFailed => 'Не удалось прочитать буфер обмена. Повторите попытку или введите вручную.';
+ 
++  @override
++  String stateHostWebLabel(String name) {
++    return '$name · Веб';
++  }
++
+   @override
+   String get systemActionsTitle => 'Системные действия';
+ 
+@@ -42215,6 +42372,37 @@ class L10nRu extends L10n {
+   @override
+   String get webTargetTabMissing => 'Эта вкладка не найдена — возможно, её плагин выключен.';
+ 
++  @override
++  String get webCustomLinkTitle => 'Веб-ссылка';
++
++  @override
++  String get webCustomLinkRowHint => 'Введите любой веб-адрес и откройте его прямо в приложении';
++
++  @override
++  String get webCustomLinkField => 'Веб-адрес';
++
++  @override
++  String get webCustomLinkDialogHint =>
++      'Вставьте веб-адрес DSH (можно с ?token=…). Адрес хранится только на этом телефоне.';
++
++  @override
++  String get webCustomLinkOpen => 'Открыть';
++
++  @override
++  String get webCustomLinkInvalid => 'Неверный адрес: должен начинаться с http:// или https://';
++
++  @override
++  String get webHostNoToken => 'В адресе нет token: добавьте ?token=… в конец ссылки';
++
++  @override
++  String get webHostSwitcher => 'Веб-хост';
++
++  @override
++  String get webHostSwitcherHint => 'Прямое подключение к указанному веб-адресу DSH';
++
++  @override
++  String get webHostConnect => 'Сохранить и подключить';
++
+   @override
+   String get workshopTitle => 'Мастерская';
+ 

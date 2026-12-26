@@ -1,5 +1,5 @@
 diff --git a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt
-index 9b27f0b91..5d41e4a16 100644
+index 3388db476..225366afe 100644
 --- a/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt
 +++ b/app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/phone/background/PrivilegedDisplayCore.kt
 @@ -104,8 +104,14 @@ class PrivilegedDisplayCore internal constructor(
@@ -17,7 +17,7 @@ index 9b27f0b91..5d41e4a16 100644
      @Volatile private var owner: String? = hosted?.owner
      @Volatile private var display: VirtualDisplay? = null
      @Volatile private var reader: ImageReader? = null
-@@ -363,7 +369,7 @@ class PrivilegedDisplayCore internal constructor(
+@@ -373,7 +379,7 @@ class PrivilegedDisplayCore internal constructor(
          }
          if (strictOwner && displayApiReleased) throw Fault("releasePending")
          if (strictOwner && (readerAllocationUncertain || display == null && (displayCreationAttempted || reader != null || pendingReader != null))) throw Fault("releaseUnconfirmed")
@@ -26,7 +26,7 @@ index 9b27f0b91..5d41e4a16 100644
          val pkg = request.getString(Proto.PKG).orEmpty()
          if (!PACKAGE.matches(pkg)) throw Fault("invalidArguments")
          val opening = op == Proto.OP_CREATE || op == Proto.OP_LAUNCH
-@@ -887,9 +893,19 @@ class PrivilegedDisplayCore internal constructor(
+@@ -897,9 +903,19 @@ class PrivilegedDisplayCore internal constructor(
              // Every flag must resolve; never silently make a focus-stealing display on an old ROM.
              // SECURE is deliberately not requested, so protected content stays protected.
              val flags = try {
@@ -47,7 +47,7 @@ index 9b27f0b91..5d41e4a16 100644
              } catch (_: ReflectiveOperationException) { throw Fault("displayUnsupported") }
              actionDeadline?.check()
              displayCreationAttempted = true
-@@ -1615,6 +1631,27 @@ class PrivilegedDisplayCore internal constructor(
+@@ -1638,6 +1654,27 @@ class PrivilegedDisplayCore internal constructor(
          } finally { /* reader kept for next frame; closed on release */ }
      }
  
@@ -75,7 +75,7 @@ index 9b27f0b91..5d41e4a16 100644
      private fun isMostlyBlack(bitmap: Bitmap): Boolean {
          val stepX = (bitmap.width / 24).coerceAtLeast(1)
          val stepY = (bitmap.height / 48).coerceAtLeast(1)
-@@ -1639,6 +1676,7 @@ class PrivilegedDisplayCore internal constructor(
+@@ -1662,6 +1699,7 @@ class PrivilegedDisplayCore internal constructor(
      private fun previewRequest(request: Bundle): Bundle {
          if (!request.containsKey(Proto.PREVIEW_ENABLED)) throw Fault("invalidArguments")
          val enabled = request.getBoolean(Proto.PREVIEW_ENABLED)
@@ -83,7 +83,7 @@ index 9b27f0b91..5d41e4a16 100644
          var work: Pair<ExecutorService, BackgroundPreviewState.Ticket>? = null
          // Disabling is a cleanup operation, never a cancellable shared-stream request.
          if (enabled) {
-@@ -1652,8 +1690,14 @@ class PrivilegedDisplayCore internal constructor(
+@@ -1675,8 +1713,14 @@ class PrivilegedDisplayCore internal constructor(
              requireDisplay()
              if (!enabled) stopPreview()
              else {
@@ -99,7 +99,7 @@ index 9b27f0b91..5d41e4a16 100644
                  else if (pendingReader == null && !readerAllocationUncertain) preview.begin(SystemClock.uptimeMillis())?.let { ticket ->
                      val worker = previewWorker.acquire()
                      if (worker == null) {
-@@ -1694,6 +1738,7 @@ class PrivilegedDisplayCore internal constructor(
+@@ -1717,6 +1761,7 @@ class PrivilegedDisplayCore internal constructor(
  
      /** Caller owns the display lock. Shutdown never waits for an encoder; its ticket is retired. */
      private fun stopPreview() {
@@ -107,7 +107,7 @@ index 9b27f0b91..5d41e4a16 100644
          preview.configure(false)
          previewWorker.stop()
      }
-@@ -1709,19 +1754,24 @@ class PrivilegedDisplayCore internal constructor(
+@@ -1732,19 +1777,24 @@ class PrivilegedDisplayCore internal constructor(
  
      private fun renderPreview(ticket: BackgroundPreviewState.Ticket) {
          var bitmap: Bitmap? = null
@@ -134,7 +134,7 @@ index 9b27f0b91..5d41e4a16 100644
                      val source = plane.buffer.duplicate()
                      for (row in 0 until height) {
                          val start = row * plane.rowStride
-@@ -1729,7 +1779,18 @@ class PrivilegedDisplayCore internal constructor(
+@@ -1752,7 +1802,18 @@ class PrivilegedDisplayCore internal constructor(
                          pixels.put(source)
                      }
                      pixels.flip()
@@ -154,7 +154,7 @@ index 9b27f0b91..5d41e4a16 100644
                      bitmap!!.copyPixelsFromBuffer(pixels)
                  } finally { image.close() }
                  // All Image/buffer access ends before releaseAll can close its ImageReader.
-@@ -1741,27 +1802,39 @@ class PrivilegedDisplayCore internal constructor(
+@@ -1764,27 +1825,39 @@ class PrivilegedDisplayCore internal constructor(
              }
              preview.consumed(ticket)
              val source = bitmap!!
